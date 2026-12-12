@@ -4,78 +4,111 @@
 
 # Merged
 
-**Your stocks. Your liquidity.**
+**Borrow USDC against tokenized stocks on Base without selling your shares, and let an autonomous onchain agent guard your loan while you sleep.**
 
-Merged is a non-custodial, open-ended lending protocol on Base that lets holders borrow USDC against allowlisted B20 tokenized stocks without selling their long-term equity exposure. It combines isolated single-stock markets and unified multi-stock portfolio credit under one deterministic onchain risk engine, backed by realized variable borrower interest and strict oracle fail-safes.
+Your stocks are climbing. You need cash today. Selling forfeits your upside and triggers a taxable event.
+Merged lets you lock allowlisted B20 tokenized stocks as non-custodial collateral, borrow open-ended USDC with zero origination fee and no repayment deadline, and keep 100% of your long-term equity exposure ([`PositionManager.borrow`](contracts/src/positions/PositionManager.sol#L140)).
+If prices slide overnight, you do not have to wake up liquidated: you can arm a bounded, non-custodial **Auto-Repay Guard** once, and the 24/7 Railway keeper calls [`MergedRepayAgent.executeAutoRepay`](contracts/src/agent/MergedRepayAgent.sol#L330) to pay down only enough USDC to lift your Health Factor back to your chosen target ([`scripts/repay-keeper.ts`](scripts/repay-keeper.ts)).
 
-| Field | Details |
-| --- | --- |
-| **Category** | Non-Custodial Tokenized Equity Lending Protocol (DeFi / RWA) |
-| **Status** | Live Testnet Prototype (Base Sepolia, `chainId: 84532`) |
-| **Hackathon Track** | Base Stocks Maxxing Season: Programmable Stock Markets |
-| **Live App URL** | [merged.devhub.forum](https://merged.devhub.forum) |
-| **Repository** | [github.com/OpeyemiMoses/merged](https://github.com/OpeyemiMoses/merged) |
-| **License** | [MIT](LICENSE) |
+App: **https://merged.devhub.forum** (works with MetaMask, Coinbase Wallet, OKX Wallet, or any EIP-6963 browser wallet on Base Sepolia)
 
----
+Built on Base Sepolia (`chainId: 84532`) for **Base Stocks Maxxing Season (Programmable Stock Markets)**:
 
-## Judges Guide (How to Test)
+- **6 tokenized stock markets + 1 Unified Portfolio pool** seeded with `$200,000+ mUSDC` live liquidity (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`)
+- **Non-custodial Autonomous Repay Agent** (`MergedRepayAgent`) controlled strictly by the borrower's onchain spending cap, trigger Health Factor, target Health Factor, and one-transaction revoke
+- **24/7 Railway autonomous keeper & live stock price relay** (`merged-repay-keeper`) polling armed guard policies every 20 seconds and syncing real-time stock prices and Chainlink Base Mainnet NAV feeds (`TSLAc`, `GOOGLc`) onchain
+- **ERC-4626 Supply Vaults** where supplier yield comes strictly from realized borrower interest (90% suppliers / 10% timelocked protocol reserve)
+- **Live Base ecosystem telemetry** reading the Coinbase Tokenized Stocks API (`/api/b20-directory`), Chainlink Base Mainnet B20 NAV feeds, Aerodrome B20/USDC liquidity pools, and Morpho Blue Base lending benchmarks (`/api/ecosystem-partners`)
+- **ERC-8021 Base Builder Codes** (`bc_gc42f3o2`) appended to every user write transaction and every autonomous keeper execution ([`src/lib/contracts/builderCode.ts`](src/lib/contracts/builderCode.ts))
 
-### Project Summary
+**What Merged makes live and verifiable on Base Sepolia:**
 
-- **What it does:** Enables holders of allowlisted B20 tokenized stocks (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL` on testnet) to deposit shares as non-custodial collateral and borrow USDC with no fixed maturity date or late fees.
-- **Problem solved:** Tokenized stock holders on Base must sell shares (losing long-term upside and triggering taxable events) just to access working USDC liquidity.
-- **Core innovation:** Dual lending modes (Isolated single-stock pools + Unified multi-stock portfolio credit with a 60% concentration cap) sharing a B20-multiplier-aware, Chainlink-guarded onchain risk engine where supplier yield comes strictly from realized borrower interest (90% suppliers / 10% timelocked protocol reserve).
-- **Why it matters:** Turns passive tokenized equities on Base into productive, composable collateral while enforcing institutional-grade accounting invariants onchain.
+1. **Dual lending modes under one risk engine.** Isolate single-stock risk inside dedicated markets (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`), or bundle multiple stocks into one Unified Portfolio credit line guarded by a 60% per-asset concentration cap ([`PositionManager._evaluateCollateral`](contracts/src/positions/PositionManager.sol#L279)).
+2. **Autonomous overnight loan defense.** Arm a policy once via [`MergedRepayAgent.setPolicy`](contracts/src/agent/MergedRepayAgent.sol#L100) with a bounded `mUSDC` allowance and a cooldown; the Railway keeper discovers armed policies from onchain events and executes `executeAutoRepay` hands-free when Health Factor drops below your trigger.
+3. **Self-serve wallet-signed testnet faucet.** Anyone can mint `10,000 mUSDC` and `50` each of all 6 mock B20 stocks directly from their connected wallet via [`MergedTestnetFaucet.claimBundle`](contracts/src/mocks/MergedTestnetFaucet.sol#L51) with zero server keys.
+4. **Real-time stock prices driving onchain Health Factors.** The live price relay ([`src/lib/oracle/livePriceRelay.ts`](src/lib/oracle/livePriceRelay.ts)) syncs live equity prices and Chainlink Base Mainnet NAV feeds onto Base Sepolia feeds so Health Factors, liquidation prices, and Auto-Repay Guards move with real markets.
+5. **Verified contracts and full invariant coverage.** Core contracts are Sourcify `exact_match` verified on chain `84532`, backed by `21/21` Foundry tests (256 fuzz runs + 2,048 stateful invariant calls across 20 protocol invariants) and `19/19` Vitest unit and live-chain integration tests.
 
-### Live Demo & Access
+## Two ways to borrow
 
-- **Live Web Application (Railway):** [https://merged.devhub.forum](https://merged.devhub.forum)
-- **Live 24/7 Autonomous Repay Keeper:** Running continuously on Railway (`merged-repay-keeper` worker), polling Base Sepolia every 20 seconds for armed `MergedRepayAgent` policies.
-- **Live Smart Contracts:** Deployed and seeded with `200,000+ mUSDC` liquidity across 7 active pools (6 Isolated + 1 Unified Portfolio) + `MergedRepayAgent` on **Base Sepolia** (`chainId: 84532`).
-- **Demo Video:** To be linked here once recorded for submission.
-- **Run Locally (Optional):**
+| Mode | Collateral | Terms & Guardrails |
+|---|---|---|
+| **Isolated stock pools** (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) | One allowlisted stock per pool | Dedicated `LendingPool` and `SupplyVault`, per-stock LTV (`45%` to `55%`), liquidation threshold (`65%` to `70%`), `0%` origination fee, open-ended duration. Volatility in one stock never spills into another pool |
+| **Unified portfolio credit** | Any combination of allowlisted B20 stocks in one position | Shared Health Factor and credit line across all deposited stocks, weighted by per-asset collateral factors with a hard `60%` single-stock concentration cap enforced on borrow and collateral withdrawal |
+
+Borrowers choose one-click presets (`Conservative 25%`, `Balanced 40%`, `Max`) on `/app/borrow`, preview exact Health Factor and Liquidation Price from the Solidity-parity BigInt risk engine ([`src/lib/risk/riskEngine.ts`](src/lib/risk/riskEngine.ts)), and repay partially or in full at any time with dust-safe `repayMax` semantics ([`PositionManager.repayMax`](contracts/src/positions/PositionManager.sol#L190)).
+
+## The limits are live and enforced
+
+Every safety rule is enforced onchain inside the contracts on Base Sepolia, before any funds move.
+
+**Lending & oracle rules: held by the protocol contracts.**
+
+| Rule | Enforced onchain | Code |
+|---|---|---|
+| Contract-address allowlist | Collateral is checked by verified contract address, never ticker string. Unlisted or paused collateral reverts | [`MarketRegistry.sol`](contracts/src/registry/MarketRegistry.sol) |
+| Fail-closed oracle & L2 sequencer guard | Stale prices, zero/invalid rounds, corporate-action halts, or Base sequencer downtime block new borrows and risky withdrawals while keeping repayments open | [`OracleAdapter.getPrice`](contracts/src/oracle/OracleAdapter.sol#L124) |
+| B20 multiplier accounting | Reads `balanceOfUI` (ERC-8056) and B20 multipliers cleanly without double-counting Chainlink total-return feeds | [`OracleAdapter.getCollateralValueUsd`](contracts/src/oracle/OracleAdapter.sol#L173) |
+| Post-action Health Factor & 60% cap | Every borrow and collateral withdrawal runs a full post-action solvency check (`HF > 1.00`) and portfolio concentration cap before releasing funds | [`PositionManager.withdrawCollateral`](contracts/src/positions/PositionManager.sol#L195) |
+| Permissionless liquidations | Any caller can liquidate an unhealthy position (`HF <= 1.00`) within strict close-factor and bonus bounds to protect suppliers | [`LiquidationEngine.liquidate`](contracts/src/liquidation/LiquidationEngine.sol#L65) |
+| Realized interest & free-liquidity bounds | Suppliers earn strictly `90%` of realized borrower interest (`10%` to timelocked `ProtocolReserve`) and withdrawals are capped by available pool cash | [`SupplyVault.sol`](contracts/src/vault/SupplyVault.sol), [`LendingPool.sol`](contracts/src/market/LendingPool.sol) |
+
+**Autonomous Repay Agent: held by `MergedRepayAgent` itself.**
+
+| Guardrail | What the contract enforces | Code |
+|---|---|---|
+| Non-custodial custody | The agent never holds user funds in advance; it only pulls `mUSDC` directly from the borrower's wallet into `PositionManager.repayOnBehalf` | [`MergedRepayAgent._pullAndRepay`](contracts/src/agent/MergedRepayAgent.sol#L373) |
+| Hard spending cap | Every auto-repay is bounded by `min(maxRepayPerAction, remainingAllowance, walletBalance, neededForTargetHF)` | [`MergedRepayAgent.previewAutoRepay`](contracts/src/agent/MergedRepayAgent.sol#L196) |
+| Trigger & cooldown | `executeAutoRepay` reverts unless the policy is active, current `HF < triggerHealthFactorWad`, and the borrower's cooldown has elapsed | [`MergedRepayAgent.executeAutoRepay`](contracts/src/agent/MergedRepayAgent.sol#L330) |
+| Instant revoke | The borrower can disable any policy in one transaction (`disablePolicy`) or set `mUSDC` allowance to zero at any time | [`MergedRepayAgent.disablePolicy`](contracts/src/agent/MergedRepayAgent.sol#L139) |
+
+## Autonomous Repay Agent
+
+The agent lives at `/app/agent` and works in two modes:
+
+1. **Repay anytime by plain-English command:** Type `"Repay $500 on AAPL"`, `"Restore HF to 2.2"`, or `"Repay all"`. The deterministic planner ([`src/lib/agent/repayPlanner.ts`](src/lib/agent/repayPlanner.ts)) resolves exact onchain amounts and builds a single non-custodial transaction.
+2. **24/7 Auto-Repay Guard:** Grant a bounded `mUSDC` spending cap, set your Trigger Health Factor (for example `1.55`), Target Health Factor (for example `2.00`), max per action, and cooldown. The always-on Railway worker ([`scripts/repay-keeper.ts`](scripts/repay-keeper.ts)) scans Base Sepolia every 20 seconds and executes eligible rescues hands-free.
+
+**Check the live APIs in 10 seconds, no wallet needed:**
 
 ```bash
-git clone https://github.com/OpeyemiMoses/merged.git
-cd merged
-pnpm install
-pnpm run dev
-# Open http://localhost:3000
+curl -s https://merged.devhub.forum/api/b20-directory | head -c 400; echo
+curl -s https://merged.devhub.forum/api/ecosystem-partners | head -c 400; echo
+curl -s https://merged.devhub.forum/api/stocks/sparklines | head -c 400; echo
 ```
 
-> **RPC Tip:** No private keys or `.env` edits are needed to run the frontend. The app defaults to `https://base-sepolia-rpc.publicnode.com`. If your browser wallet uses a slow or unreachable Base Sepolia RPC, point its Base Sepolia RPC URL to `https://base-sepolia-rpc.publicnode.com`.
+## The lender's side
 
-### How to Evaluate (Step-by-Step Walkthrough)
+USDC holders who do not own stocks can supply directly into any of the 6 isolated stock vaults or the Unified Portfolio vault at `/app/supply`:
 
-1. **Explore the Landing Page (`/`):** Test the live interactive Borrow Simulator sliders across all 6 stocks (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) backed by real Base Sepolia oracle prices and BigInt risk-engine math, and inspect all 7 live pools.
-2. **Connect Wallet (`/app/overview`):** Click **Connect Wallet** (MetaMask, Coinbase Wallet, OKX Wallet, or any EIP-6963 browser wallet) and switch to **Base Sepolia** (`84532`). You need a small amount of Base Sepolia ETH for gas.
-3. **Mint Free Test Assets (Wallet-Signed Faucet):** Open your connected wallet dropdown in the top right and click **Mint Test Bundle** to sign an onchain `claimBundle()` transaction on `MergedTestnetFaucet`. This mints `10,000 mUSDC` plus `50` each of `mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, and `mGOOGL` directly to your wallet (60-second cooldown). Click **Add mUSDC & all 6 stock tokens to wallet** right below to import all 7 test tokens in one click.
-4. **Supply USDC (`/app/supply`):** Choose any of the 7 vaults (6 Isolated single-stock pools + 1 Unified Portfolio pool), approve `mUSDC`, deposit, and verify your live claim and share balance.
-5. **Borrow Against Stock Collateral (`/app/borrow`):** Select a market, approve and deposit any of the 6 mock B20 stocks, inspect the live **Health Factor** and **Est. Liquidation Price** preview, and borrow `mUSDC`.
-6. **Use the Repay Agent (`/app/agent`):** Grant a bounded non-custodial `mUSDC` spending cap (revocable anytime), type plain-English commands like `"Repay $500 on AAPL"`, `"Restore HF to 2.2"`, or `"Repay all"`, or arm a 24/7 **Auto-Repay Guard Policy** so your loan automatically repays if Health Factor drops below your chosen trigger.
-7. **Manage & Repay (`/app/portfolio` -> `/app/positions/[positionId]`):** Inspect your combined portfolio metrics, make a partial repayment or click **Full Repay** (dust-safe repayment settling accrued debt to zero), and withdraw your shares.
-8. **Inspect Activity, Liquidations & Live Base B20 Directory (`/app/activity` and `/app/markets`):** Verify that `/app/activity` shows only your connected wallet's confirmed Base Sepolia transactions with BaseScan links, inspect borrower health on the permissionless **Liquidations** tab, and browse live Coinbase Base B20 stocks, Chainlink NAV feeds, and corporate actions on the **Base B20 Directory** tab.
+- **ERC-4626 vault shares:** Depositing `mUSDC` mints standard vault shares whose exchange rate increases strictly as borrowers accrue and repay interest.
+- **No fake emissions:** Yield comes 100% from real borrower interest (`90%` to suppliers, `10%` to the timelocked `ProtocolReserve`).
+- **Withdraw anytime:** Withdrawals settle directly against available pool free liquidity without lockup windows.
 
-### Key Features to Test
+## Live ecosystem & price relay
 
-- Wallet-signed onchain testnet faucet (`MergedTestnetFaucet.claimBundle()`) + one-click wallet token import
-- Isolated single-stock borrowing (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) and Unified Portfolio borrowing (60% per-asset concentration cap)
-- Live onchain Health Factor, LTV, Borrow Power, and exact Liquidation Price simulation
-- Real-time ERC-4626 USDC Supply Vaults with free-liquidity withdrawal bounds
-- Dust-safe partial and full repayment (`repayMax` semantics)
-- **Autonomous Repay Agent (`/app/agent` + `/api/agent/keeper` + `pnpm run agent:keeper`):** Non-custodial `MergedRepayAgent` smart contract + autonomous keeper runner (30s UI Auto-Pilot, on-demand cycle API, Vercel Cron `vercel.json`, and 24/7 standalone `pnpm run agent:keeper` loop) that discovers armed guard policies onchain and executes `executeAutoRepay` hands-free when Health Factor crosses your trigger
-- Permissionless liquidation scanner and atomic execution (`LiquidationEngine`)
-- Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Chainlink Base Mainnet NAV feed reads, real-time corporate actions feed, Aerodrome B20/USDC liquidity pools, and Morpho Blue Base lending benchmarks (`/api/ecosystem-partners`)
-- **Live Onchain Stock Price Relay (`/api/oracle/sync` + Railway 24/7 worker):** Relays real-time equity prices and Chainlink Base Mainnet B20 NAV prices (`GOOGLc`, `TSLAc`) into Base Sepolia feeds so Health Factors and Auto-Repay Guards react to live market moves
-- ERC-8021 Base Builder Codes transaction attribution suffix (`src/lib/contracts/builderCode.ts`) and ERC-8056 `balanceOfUI` adapter support
+- **Coinbase Tokenized Stocks Directory (`/api/b20-directory`):** Live directory of 100 Base B20 tokenized stocks, issuer metadata, Chainlink NAV feed addresses, and corporate actions surfaced on `/app/markets`.
+- **Base Mainnet Ecosystem Benchmarks (`/api/ecosystem-partners`):** Live read-only quotes from 6 Aerodrome Base Mainnet B20/USDC liquidity pools, 6 Morpho Blue Base lending markets, and 6 Chainlink Base Mainnet B20 NAV feeds.
+- **Onchain Price Relay (`/api/oracle/sync` + `scripts/repay-keeper.ts`):** Periodically relays real-time equity quotes and Chainlink Base Mainnet NAV prices (`GOOGLc`, `TSLAc`) into Base Sepolia feeds so testnet loans behave like live markets.
+- **Intraday Sparklines (`/api/stocks/sparklines`):** Real-time directional sparklines rendered across `/app/overview` and `/app/markets`.
 
-### Onchain Verification (Base Sepolia, `chainId: 84532`)
+## Try it in 2 minutes (Judges walkthrough)
 
-Core protocol contracts are verified via Sourcify on chain `84532` and live on BaseScan:
+1. Open **https://merged.devhub.forum** and try the live Borrow Simulator on the landing page across all 6 stocks.
+2. Click **Launch App**, connect your wallet on **Base Sepolia (`84532`)**, and open the top-right wallet menu.
+3. Click **Mint Test Bundle** to sign an onchain `claimBundle()` transaction on `MergedTestnetFaucet` (mints `10,000 mUSDC` plus `50` each of `mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`). Click **Add mUSDC & all 6 stock tokens to wallet** right below to import them in one click.
+4. Go to **`/app/borrow`**, pick a single stock (like `mGOOGL`) or **Unified Portfolio**, click **Balanced 40%**, approve and deposit stock collateral, and borrow `mUSDC`.
+5. Go to **`/app/agent`**, grant a bounded `mUSDC` cap, try a command like `"Restore HF to 2.2"`, or arm a 24/7 **Auto-Repay Guard Policy**.
+6. Go to **`/app/supply`** to deposit into any ERC-4626 USDC vault, **`/app/portfolio`** to manage or click **Full Repay** and withdraw your shares, and **`/app/activity`** to inspect your wallet's confirmed Base Sepolia transactions on BaseScan.
+
+> **RPC Tip:** No private keys or `.env` edits are required to run locally. If a browser wallet hits a slow Base Sepolia RPC, point its Base Sepolia RPC URL to `https://base-sepolia-rpc.publicnode.com`.
+
+## Onchain contracts (Base Sepolia, `84532`)
+
+Core protocol contracts are verified via Sourcify (`exact_match`) on chain `84532`. Full pool, vault, and oracle feed addresses are stored in [`config/base-sepolia.json`](config/base-sepolia.json).
 
 | Contract | Address | Explorer |
-| --- | --- | --- |
+|---|---|---|
 | `MarketRegistry` | `0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb` | [BaseScan](https://sepolia.basescan.org/address/0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb) |
 | `OracleAdapter` | `0xa9D1A59583691349D9612533768Aa7951572b4B5` | [BaseScan](https://sepolia.basescan.org/address/0xa9D1A59583691349D9612533768Aa7951572b4B5) |
 | `InterestRateModel` | `0xEEF02E8a5fA108478979E8982e43890517AA6c9C` | [BaseScan](https://sepolia.basescan.org/address/0xEEF02E8a5fA108478979E8982e43890517AA6c9C) |
@@ -86,278 +119,55 @@ Core protocol contracts are verified via Sourcify on chain `84532` and live on B
 | `MergedRepayAgent` | `0x91c3787a30F034990283d5E77Bc7820C6172e9C3` | [BaseScan](https://sepolia.basescan.org/address/0x91c3787a30F034990283d5E77Bc7820C6172e9C3) |
 | `MergedTestnetFaucet` (6-Stock V2) | `0x4cDd817a2BE4a824Cc07e185f9754CeA8a5f963E` | [BaseScan](https://sepolia.basescan.org/address/0x4cDd817a2BE4a824Cc07e185f9754CeA8a5f963E) |
 | `MockUSDC` (`mUSDC`) | `0x694d026698354D7958C350384BB6756C77D2Bc05` | [BaseScan](https://sepolia.basescan.org/address/0x694d026698354D7958C350384BB6756C77D2Bc05) |
-| `mAAPL` (Mock B20) | `0x01F7c215b1425C581136fB3E08E2741bf03f36B3` | [BaseScan](https://sepolia.basescan.org/address/0x01F7c215b1425C581136fB3E08E2741bf03f36B3) |
-| `mNVDA` (Mock B20) | `0xf7735e44356114F4836Cc2b5De4B29b0419A4165` | [BaseScan](https://sepolia.basescan.org/address/0xf7735e44356114F4836Cc2b5De4B29b0419A4165) |
-| `mMSFT` (Mock B20) | `0x0FfDDF4fd82F6817A3d09CdFDB9663a691E7B8c5` | [BaseScan](https://sepolia.basescan.org/address/0x0FfDDF4fd82F6817A3d09CdFDB9663a691E7B8c5) |
-| `mAMZN` (Mock B20) | `0x8DA0C6073D273e63Ca90831Ef3CEf2a846207765` | [BaseScan](https://sepolia.basescan.org/address/0x8DA0C6073D273e63Ca90831Ef3CEf2a846207765) |
-| `mTSLA` (Mock B20) | `0x22F29014D50156bf35aF4A2E5E26Ac97E185EF43` | [BaseScan](https://sepolia.basescan.org/address/0x22F29014D50156bf35aF4A2E5E26Ac97E185EF43) |
-| `mGOOGL` (Mock B20) | `0x1C9878cF357Fdb112A746bf0a4a57c869aCA2404` | [BaseScan](https://sepolia.basescan.org/address/0x1C9878cF357Fdb112A746bf0a4a57c869aCA2404) |
+| `mAAPL` / `mNVDA` / `mMSFT` / `mAMZN` / `mTSLA` / `mGOOGL` | See [`config/base-sepolia.json`](config/base-sepolia.json) | All 6 mock B20 contracts + feeds + vaults Sourcify verified |
 
-All pool, vault, and oracle feed addresses are stored in [config/base-sepolia.json](config/base-sepolia.json). Judges can independently verify live onchain reads and contract state by running:
+## How it runs
 
-```bash
-pnpm run test:live
-```
+| Part | Where |
+|---|---|
+| [`contracts/src/positions/PositionManager.sol`](contracts/src/positions/PositionManager.sol) | Core borrowing, repayment, collateral withdrawal, Health Factor, and 60% concentration cap enforcement |
+| [`contracts/src/agent/MergedRepayAgent.sol`](contracts/src/agent/MergedRepayAgent.sol) | Non-custodial onchain Repay Agent (`setPolicy`, `disablePolicy`, `executeRepayNow`, `executeAutoRepay`) |
+| [`contracts/src/oracle/OracleAdapter.sol`](contracts/src/oracle/OracleAdapter.sol) | Chainlink price freshness, L2 sequencer uptime check, corporate-action halt guard, and B20 multiplier valuation |
+| [`contracts/src/market/LendingPool.sol`](contracts/src/market/LendingPool.sol) | Per-second kinked interest accrual, borrow/repay accounting, and 90/10 realized interest split |
+| [`contracts/src/vault/SupplyVault.sol`](contracts/src/vault/SupplyVault.sol) | ERC-4626 USDC supplier vaults with free-liquidity withdrawal bounds |
+| [`contracts/src/liquidation/LiquidationEngine.sol`](contracts/src/liquidation/LiquidationEngine.sol) | Permissionless liquidation execution when `HF <= 1.00` |
+| [`contracts/src/mocks/MergedTestnetFaucet.sol`](contracts/src/mocks/MergedTestnetFaucet.sol) | Wallet-signed 6-stock + `mUSDC` testnet faucet (`claimBundle`) |
+| [`scripts/repay-keeper.ts`](scripts/repay-keeper.ts) | 24/7 Railway autonomous worker polling armed guard policies every 20s and relaying live stock prices every 180s |
+| [`src/lib/risk/riskEngine.ts`](src/lib/risk/riskEngine.ts) | Pure BigInt Solidity-parity Health Factor, Borrow Power, LTV, and Liquidation Price preview engine |
+| [`src/lib/agent/repayPlanner.ts`](src/lib/agent/repayPlanner.ts) | Natural-language command parser and deterministic transaction planner for the Repay Agent |
+| [`src/lib/oracle/livePriceRelay.ts`](src/lib/oracle/livePriceRelay.ts) | Real-time equity price and Chainlink Base Mainnet B20 NAV feed relay into Base Sepolia |
+| [`src/lib/contracts/builderCode.ts`](src/lib/contracts/builderCode.ts) | ERC-8021 Schema 0 Base Builder Code suffix builder (`bc_gc42f3o2`) |
+| [`src/app/api/`](src/app/api/) | Next.js API routes for Coinbase B20 directory, Aerodrome/Morpho/Chainlink ecosystem telemetry, live sparklines, oracle sync, keeper cycle, and dynamic OpenGraph previews |
+| [`docs/`](docs/) | Protocol specs: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [ECOSYSTEM.md](docs/ECOSYSTEM.md), [SECURITY_AND_RULES.md](docs/SECURITY_AND_RULES.md), [BRAND.md](docs/BRAND.md) |
 
-### Testing Evidence
+## Attribution
 
-- **Foundry Smart Contracts (`forge test`):** `21/21` tests passing, including `MergedRepayAgent` tests, 256 fuzz runs, and 2,048 stateful invariant calls validating all 20 protocol invariants.
-- **TypeScript SDK & Live Chain Integration (`vitest`):** `15/15` pure BigInt risk/oracle/allowlist/ERC-8021/B20/Agent-planner unit tests passing and `4/4` live Base Sepolia integration tests passing (`19/19` total).
-- **Build & Type Safety:** `tsc --noEmit` (`0` errors) and `next build` (`0` warnings, `0` errors across all routes).
+Every write transaction the web app and the autonomous Railway keeper send carries the registered ERC-8021 Schema 0 Base Builder Code **`bc_gc42f3o2`** (data suffix `0x62635f6763343266336f320b0080218021802180218021802180218021`, implemented in [`src/lib/contracts/builderCode.ts`](src/lib/contracts/builderCode.ts)).
 
-### Important Notes
-
-- **Unaudited Testnet Prototype:** Operating exclusively on Base Sepolia (`84532`). Base Mainnet (`8453`) is intentionally blocked in code (`src/config/chains.ts`) until independent audits and regulatory review are completed.
-- **Labeled Mock Assets:** `mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`, and `mUSDC` are Base Sepolia test tokens with no real financial value, built behind swappable B20 and Chainlink interfaces.
-- **Geographic Eligibility:** Per Base Stocks Maxxing Season rules, this protocol is not intended for US users.
-
----
-
-## Problem Statement
-
-Long-term equity investors holding tokenized stocks on Base face an all-or-nothing liquidity trap: accessing USDC requires selling shares, forfeiting upside exposure, and potentially triggering taxable events. Generic crypto money markets are poorly suited for tokenized equities because they ignore B20 corporate-action multipliers, rely on ticker symbols instead of verified issuer contracts, lack L2 sequencer/corporate-action fail-safes, or expose every lender to cross-collateral contagion from a single volatile stock.
-
-## The Solution
-
-Merged provides purpose-built, non-custodial lending infrastructure designed specifically for B20 tokenized stocks on Base:
-
-- **Strict Contract-Address Allowlisting:** Collateral assets are verified by contract address and bytecode, never by ticker string.
-- **Dual Risk Modes:** Borrowers can isolate risk inside dedicated single-stock markets (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) or combine multiple allowlisted stocks inside one Unified Portfolio account governed by per-asset LTVs and a 60% concentration cap.
-- **B20 & Oracle Safety:** Reads corporate-action multipliers cleanly without double-counting Chainlink total-return feeds, and fails closed on stale prices, corporate-action halts, or L2 sequencer downtime while keeping repayments open.
-- **Real Yield Only:** USDC suppliers receive ERC-4626 vault shares backed strictly by 90% of realized borrower interest, with withdrawals enforced against pool free liquidity.
-
----
-
-## Key Features
-
-| Feature | How It Works | Why It Matters |
-| --- | --- | --- |
-| **Isolated Stock Pools** | Each allowlisted stock has its own USDC `LendingPool`, ERC-4626 `SupplyVault`, LTV, liquidation threshold, borrow cap, and pause flags. | Prevents risk in one equity from spilling over into other markets. |
-| **Unified Portfolio Credit** | Multi-asset account aggregating allowlisted B20 holdings under per-asset collateral factors, volatility haircuts, and a 60% concentration cap. | Gives diversified stock holders capital-efficient credit in one position. |
-| **Open-Ended Loans** | Per-second kinked interest accrual with no maturity date, no late fees, and dust-safe full repayment. | Borrowers hold as long as Health Factor stays above `1.00`. |
-| **Live Risk & Liquidation Preview** | Solidity-parity BigInt risk engine (`src/lib/risk/riskEngine.ts`) simulates Health Factor, LTV, Borrow Power, and exact Liquidation Price before signing. | Eliminates guesswork before submitting onchain transactions. |
-| **Permissionless Liquidations** | Anyone can inspect borrower health and atomically liquidate positions at or below `HF = 1.00` within strict close-factor and bonus bounds. | Protects USDC suppliers from bad debt during market drawdowns. |
-| **Wallet-Signed Testnet Faucet** | `MergedTestnetFaucet.claimBundle()` lets testers mint `10,000 mUSDC` and `50` each of all 6 mock stocks directly from their connected wallet with zero server keys. | Instant, self-serve evaluation on Base Sepolia. |
-
----
-
-## How It Works
-
-1. **Supply USDC:** Suppliers deposit `USDC` into an isolated or unified `SupplyVault` and receive ERC-4626 vault shares whose exchange rate rises strictly from realized borrower interest.
-2. **Deposit Verified Stock Collateral:** Borrowers approve and deposit allowlisted B20 stock tokens into `CollateralVault` via `PositionManager`.
-3. **Borrow USDC:** `PositionManager` accrues interest, queries `OracleAdapter` for fresh prices and sequencer health, checks borrow caps and post-borrow Health Factor (`> 1.00`), and transfers USDC from `LendingPool`.
-4. **Repay & Withdraw:** Borrowers repay partially or in full at any time. Collateral withdrawals run a full post-withdrawal health check (including portfolio concentration caps) before releasing shares.
-5. **Liquidate if Unhealthy:** If price drops or accrued interest push `HF <= 1.00`, any liquidator can call `LiquidationEngine` to repay debt and claim discounted collateral atomically.
-
-```mermaid
-flowchart LR
-  Supplier["USDC Supplier"] -->|"Deposit / Withdraw"| Vault["SupplyVault (ERC-4626)"]
-  Vault <--> Pool["LendingPool (USDC + Rate Index)"]
-  Borrower["B20 Stock Holder"] -->|"Deposit / Borrow / Repay"| PM["PositionManager"]
-  PM -->|"Custody"| CV["CollateralVault"]
-  PM <--> Pool
-  PM -->|"Price + Freshness + Sequencer"| Oracle["OracleAdapter"]
-  PM -->|"Allowlist + Caps + Pauses"| Reg["MarketRegistry"]
-  Liquidator["Permissionless Liquidator"] -->|"Liquidate HF <= 1.0"| Liq["LiquidationEngine"]
-  Liq --> PM
-  Pool -->|"10% Interest Split"| Res["ProtocolReserve (Timelocked)"]
-```
-
----
-
-## System Architecture
-
-Merged separates deterministic onchain accounting (`contracts/src/`), a pure BigInt TypeScript SDK (`src/lib/`), and a Next.js 15 App Router frontend (`src/app/`):
-
-- **Smart Contracts (`contracts/src/`):** 9 modular Solidity `0.8.24` contracts built with OpenZeppelin `v5.1.0` (`ReentrancyGuard`, `SafeERC20`, `ERC4626`, `AccessControl`). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for contract boundaries and fixed-point math (`WAD = 1e18`, `RAY = 1e27`).
-- **SDK & Indexing (`src/lib/`):** Typed Foundry ABI exports (`abis.ts`), 7-step B20 verification (`b20/stockDiscovery.ts`), B20 multiplier adapter (`b20/b20Adapter.ts`), Chainlink oracle service (`oracle/oracleService.ts`), Solidity-parity risk engine (`risk/riskEngine.ts`), transaction builders (`contracts/transactionService.ts`), and chunked onchain event indexing from deployment block `70,577,080` (`indexer/marketIndexer.ts`).
-- **Web Application (`src/app/`):** Client-rendered wallet flows powered by `wagmi` + `viem` + TanStack Query, Framer Motion kinetic typography, shimmer skeleton reveals, and per-route OpenGraph/Twitter link previews. See [docs/UI_ARCHITECTURE.md](docs/UI_ARCHITECTURE.md) and [docs/BRAND.md](docs/BRAND.md).
-
----
-
-## Technology Stack
-
-| Layer | Technologies | Role |
-| --- | --- | --- |
-| **Smart Contracts** | Solidity `0.8.24`, Foundry (`forge`/`cast`), OpenZeppelin `v5.1.0` | Core lending pools, ERC-4626 vaults, risk math, fuzz & invariant tests |
-| **Frontend** | Next.js `15.2.4` (App Router), React `19`, TypeScript `5.7`, Tailwind CSS `4` | Landing page, multi-route DeFi workspace, responsive UI, SEO metadata |
-| **Web3 & Data** | `wagmi 2.14`, `viem 2.23`, `@tanstack/react-query 5.69`, `zod 3.24` | Wallet connections (EIP-6963), live RPC reads, transaction signing |
-| **Motion & Charts** | `framer-motion 15`, `recharts 2.15`, `lucide-react` | Kinetic text/metric animations, interactive rate curves, icons |
-| **Testing** | Foundry (`forge test`), `vitest 3.0.5` | Smart contract unit/fuzz/invariant suites + TS unit & live integration tests |
-
----
-
-## Integrations and Ecosystem
-
-| Integration | Status | Usage |
-| --- | --- | --- |
-| **Base (`Base Sepolia 84532`)** | Deployed | Primary L2 execution environment for all contracts and lending markets |
-| **Coinbase Tokenized Stocks API** | Live Integrated (`/api/b20-directory`) | Real-time directory of 100 Base B20 stocks, Chainlink NAV feed mappings, prospectuses, and corporate actions |
-| **Base Builder Codes (ERC-8021)** | Integrated (`bc_gc42f3o2`) | Appends registered ERC-8021 Schema 0 `dataSuffix` (`0x62635f6763343266336f320b0080218021802180218021802180218021`) to all user write transactions |
-| **Base B20 / ERC-8056 Standard** | Adapter Implemented (Mock B20 on Testnet) | Supports `balanceOfUI` (ERC-8056) and `scaledBalanceOf` with 7-step allowlist verification (`src/lib/b20/`) |
-| **Chainlink (`AggregatorV3Interface`)** | Integrated (Mock Feeds on Testnet) | Price feeds, freshness checks, and L2 sequencer uptime validation (`OracleAdapter.sol`) |
-| **OpenZeppelin `v5.1.0`** | Integrated | Audited base primitives for ERC-4626, AccessControl, ReentrancyGuard, SafeERC20 |
-| **Sourcify** | Verified | Independent smart contract source verification on Base Sepolia (`84532`) |
-| **Official Base Mainnet B20 & Feeds** | Planned (Post-Audit) | Drop-in address config swap once audited and approved for mainnet |
-
-Full ecosystem notes are documented in [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md).
-
----
-
-## Application Routes
-
-| Route | Purpose |
-| --- | --- |
-| `/` | Landing page with live interactive Borrow Simulator, protocol stats, and market showcase |
-| `/app/overview` | Protocol liquidity summary, interactive metric tooltips, featured markets, and wallet summary |
-| `/app/markets` | Full market comparison table (Isolated / Unified Portfolio) + permissionless **Liquidations** tab |
-| `/app/markets/[marketId]` | Individual market telemetry, interactive kinked interest rate curve, and oracle/risk parameters |
-| `/app/borrow` | Guided deposit + borrow flow with real-time allowance checks, Health Factor, and Liquidation Price |
-| `/app/supply` | ERC-4626 USDC deposit and free-liquidity-bounded withdrawal flow across all 3 vaults |
-| `/app/agent` | Non-custodial Repay Agent console (repay anytime by command) + 24/7 Auto-Repay Guard policies & runner |
-| `/app/portfolio` | Combined supplier claims, locked collateral, active debt, and available borrow capacity |
-| `/app/positions/[positionId]` | Position health monitor, partial/full dust-safe repayment, add collateral, safe max withdrawal |
-| `/app/activity` | Connected wallet's personal Base Sepolia transaction history with direct BaseScan links |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js `20+` and `pnpm 9+`
-- [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `cast`) for contract builds/tests
-
-### Installation & Local Run
+## Develop
 
 ```bash
 git clone https://github.com/OpeyemiMoses/merged.git
 cd merged
 pnpm install
-pnpm run dev
-```
-
-Open `http://localhost:3000`. No private keys are required to run the web app against the live Base Sepolia contracts.
-
-### Optional Environment Variables
-
-Copy `.env.example` to `.env` only if you want custom RPC endpoints, a custom `NEXT_PUBLIC_SITE_URL` for link previews, or contract deployment credentials (never commit `.env`):
-
-```bash
-cp .env.example .env
-```
-
-### Production Build
-
-```bash
 pnpm run typecheck
-pnpm run test
+pnpm run test          # 15/15 pure BigInt risk, B20, oracle, ERC-8021, and agent-planner tests
+pnpm run test:live     # 4/4 live Base Sepolia onchain integration checks (read-only, no keys)
 pnpm run build
-pnpm run start -p 3000
+pnpm run dev           # http://localhost:3000, no secrets needed
 ```
 
-### Smart Contract Commands
+Run the Solidity unit, fuzz (256 runs), and stateful invariant suite (`21/21` passing across 20 protocol invariants):
 
 ```bash
 cd contracts
-forge build
 forge test -vv
 ```
 
----
+**Notes:** Unaudited testnet prototype operating strictly on Base Sepolia (`84532`). Base Mainnet (`8453`) is intentionally blocked in [`src/config/chains.ts`](src/config/chains.ts) until independent audits and regulatory review are completed. Per Base Stocks Maxxing Season rules, this protocol is not intended for US users.
 
-## Deployment & Infrastructure
-
-- **Onchain Layer:** Live on Base Sepolia (`84532`), configured via [config/base-sepolia.json](config/base-sepolia.json) and verified on Sourcify.
-- **Frontend & API (`merged-web` on Railway):** Hosted live at [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app) on Next.js 15.5.29 with OpenGraph/Twitter link previews and live Coinbase Tokenized Stocks API proxy (`/api/b20-directory`).
-- **Autonomous Worker (`merged-repay-keeper` on Railway):** Dedicated 24/7 background service running `pnpm run agent:keeper`, scanning Base Sepolia every 20 seconds and executing eligible `MergedRepayAgent.executeAutoRepay()` calls hands-free with Base Builder Code `bc_gc42f3o2`.
-
----
-
-## Security and Trust
-
-- **Role Separation:** `MarketRegistry` and `ProtocolReserve` separate configuration, pause, and timelocked governance roles with no arbitrary owner drain.
-- **Fail-Closed Oracles:** Stale prices, invalid/zero rounds, corporate-action halts, or L2 sequencer downtime block new borrows and risky withdrawals while keeping debt repayments open.
-- **20 Tested Accounting Invariants:** Covering cash conservation, interest split (`90%` supplier / `10%` reserve), vault solvency, health-factor bounds, and liquidation safety.
-
-See [SECURITY.md](SECURITY.md) and [docs/SECURITY_AND_RULES.md](docs/SECURITY_AND_RULES.md) for full details and responsible disclosure instructions.
-
----
-
-## Testing and Verification
-
-```bash
-# TypeScript typecheck
-pnpm run typecheck
-
-# Pure BigInt risk engine, allowlist, and oracle unit tests (9/9)
-pnpm run test
-
-# Live Base Sepolia onchain integration tests (4/4)
-pnpm run test:live
-
-# Foundry unit, fuzz (256 runs), and stateful invariant tests (17/17)
-cd contracts && forge test -vv
-```
-
----
-
-## Roadmap
-
-### Completed
-
-- Core Solidity protocol (`10` modules incl. `MergedRepayAgent`) + 20-invariant Foundry test suite (`21/21` passing)
-- Live Base Sepolia deployment, liquidity seeding, E2E smoke test, and Sourcify verification
-- Wallet-signed `MergedTestnetFaucet` (`10,000 mUSDC`, `50 mAAPL`, `50 mNVDA`)
-- Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Base Builder Codes (`bc_gc42f3o2`), and ERC-8056 `balanceOfUI` adapter support (`19/19` Vitest tests passing)
-- Full Next.js 15 web app (10 routes), custom Stock Ninja brand suite, kinetic typography, shimmer skeleton reveals, and per-route OpenGraph/Twitter previews
-- Live Railway production deployment (`merged-web` + 24/7 `merged-repay-keeper` worker)
-
-### In Progress
-
-- Demo video walkthrough & final hackathon submission form
-
-### Planned
-
-- Independent smart contract security audits and formal verification
-- Additional allowlisted B20 equities (`MSFT`, `AMZN`, `TSLA`) when official feeds launch
-- Base Mainnet readiness review and legal/geographic compliance gating
-
----
-
-## Limitations and Known Issues
-
-- **Testnet Only:** Currently runs strictly on Base Sepolia (`84532`) with mock B20 tokens (`mAAPL`, `mNVDA`) and mock price feeds.
-- **RPC Rate Limits:** Public Base Sepolia RPCs can occasionally throttle rapid log queries; the indexer mitigates this with chunked `45,000`-block scans and automatic retry/fallback handling.
-- **No Mainnet Audits Yet:** Contracts are unaudited and must not be deployed to mainnet as-is.
-
----
-
-## Developer & SDK Usage
-
-External developers can import the pure BigInt risk engine, typed ABIs, and transaction builders directly:
-
-- `pnpm run export:abis`: Regenerates `src/lib/contracts/abis.ts` from Foundry build artifacts.
-- `src/lib/risk/riskEngine.ts`: Deterministic `previewPositionRisk()` and `previewMaxSafeCollateralWithdraw()` functions matching Solidity rounding semantics.
-- `src/lib/contracts/transactionService.ts`: Typed `viem` calldata builders for supply, withdraw, deposit collateral, borrow, repay, liquidate, and faucet claims.
-
----
-
-## Contributing
-
-Contributions are welcome. Please review [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request, and use the templates in `.github/ISSUE_TEMPLATE/` for bugs or feature proposals.
-
----
+Node 20+ and `pnpm 9+`. See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md) for disclosure and contribution guidelines.
 
 ## License
 
-Released under the [MIT License](LICENSE).
-
----
-
-## Contact & Links
-
-- **Live App:** [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app)
-- **GitHub:** [github.com/OpeyemiMoses/merged](https://github.com/OpeyemiMoses/merged)
-- **Onchain Registry (BaseScan):** [0x1c04...1aBb](https://sepolia.basescan.org/address/0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb)
-- **Architecture Docs:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md) | [docs/SECURITY_AND_RULES.md](docs/SECURITY_AND_RULES.md) | [docs/BRAND.md](docs/BRAND.md) | [docs/UI_ARCHITECTURE.md](docs/UI_ARCHITECTURE.md)
+MIT

@@ -21,8 +21,9 @@
 
 ## Current Repository Status
 
-* **Implemented:** Smart contract architecture (`contracts/src/`), Base Sepolia mock B20 & oracle adapters, unit/fuzz/invariant test suite covering all 20 accounting & risk invariants (`contracts/test/`), Base Sepolia deployment script (`contracts/script/`), and ecosystem/architecture/rules documentation (`docs/`).
-* **Deferred by Request:** Frontend UI is intentionally not built yet (`src/` will be implemented in a subsequent phase).
+* **Implemented (Phase B — Smart Contracts & Base Sepolia Deployment):** Full Solidity contract architecture (`contracts/src/`), labeled Base Sepolia mocks, 17/17 Foundry unit/fuzz/20-invariant tests, live Base Sepolia deployment (`config/base-sepolia.json`), and confirmed Base Sepolia E2E smoke transactions (`contracts/script/SmokeTestBaseSepolia.s.sol`).
+* **Implemented (Phase C — B20 Discovery, Pricing, Risk & SDK Layer):** Typed Foundry ABI exports (`src/lib/contracts/abis.ts`), strict contract-address allowlist (`src/config/assets.ts`), 7-step B20 stock discovery & verification pipeline (`src/lib/b20/stockDiscovery.ts`), B20 multiplier adapter (`src/lib/b20/b20Adapter.ts`), Chainlink/sequencer oracle status service (`src/lib/oracle/oracleService.ts`), Solidity-parity BigInt risk engine (`src/lib/risk/riskEngine.ts`), live Base Sepolia reader/indexer/transaction builder, plus 13/13 unit + live Base Sepolia integration tests.
+* **Deferred by Request (Phase D — UI):** Frontend UI is intentionally not built yet so the entire underlying onchain & TypeScript architecture is verified first.
 
 ---
 
@@ -57,6 +58,16 @@ Merged supports **two distinct lending market modes** sharing a unified onchain 
 * [docs/SECURITY_AND_RULES.md](docs/SECURITY_AND_RULES.md) — Strict protocol rules, the 20 tested accounting invariants, and pre-mainnet requirements.
 
 ---
+
+## Quick Start (TypeScript SDK & Live Base Sepolia Verification)
+
+```bash
+pnpm install
+pnpm run export:abis
+pnpm run typecheck
+pnpm run test        # Pure BigInt risk, allowlist, and oracle unit tests
+pnpm run test:live   # Live integration tests against deployed Base Sepolia contracts
+```
 
 ## Quick Start (Contracts)
 

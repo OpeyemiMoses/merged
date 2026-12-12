@@ -35,6 +35,53 @@ export function ScrollReveal({
   );
 }
 
+export function DashboardEntrance({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function DashboardCardMotion({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -4 }}
+      transition={{
+        opacity: { duration: 0.42, delay, ease: [0.16, 1, 0.3, 1] },
+        y: { type: "spring", stiffness: 320, damping: 24, delay: 0 },
+        scale: { duration: 0.42, delay, ease: [0.16, 1, 0.3, 1] },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function OrbInteractive({
   src,
   alt,
@@ -168,7 +215,7 @@ export function InteractiveLandingSimulator({
           </div>
         </div>
 
-        <div className="inline-flex p-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+        <div className="inline-flex p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
           {(["mAAPL", "mNVDA"] as const).map((sym) => (
             <button
               key={sym}
@@ -178,10 +225,10 @@ export function InteractiveLandingSimulator({
                 if (sym === "mNVDA" && ltvPct > 50) setLtvPct(45);
               }}
               className={cn(
-                "px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                 selectedAsset === sym
                   ? "bg-[#0047FF] text-white shadow-sm"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] hover:text-[#0047FF]"
               )}
             >
               {sym}

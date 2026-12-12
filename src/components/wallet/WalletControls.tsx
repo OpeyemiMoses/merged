@@ -49,7 +49,7 @@ export function WalletControls() {
         type="button"
         onClick={toggleTheme}
         aria-label={`Switch to ${mounted && theme === "dark" ? "light" : "dark"} mode`}
-        className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+        className="p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors cursor-pointer"
       >
         {mounted && theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
@@ -65,13 +65,13 @@ export function WalletControls() {
             Wrong Network · Switch
           </Button>
         ) : (
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 text-[var(--text-secondary)]">
             <span className="w-2 h-2 rounded-full bg-[#0052FF]" aria-hidden="true" />
             Base Sepolia
           </span>
         )
       ) : (
-        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 text-[var(--text-secondary)]">
           <span className="w-2 h-2 rounded-full bg-[#0052FF]" aria-hidden="true" />
           Base Sepolia
         </span>

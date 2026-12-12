@@ -2,7 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
+import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import {
   Button,
   Card,
@@ -27,10 +29,10 @@ export default function MarketsPage() {
   }, [markets, filter]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Lending Markets</h1>
+    <DashboardEntrance className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Lending Markets</h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Compare isolated single-stock markets and the unified B20 portfolio pool on Base
             Sepolia.
@@ -40,7 +42,7 @@ export default function MarketsPage() {
         <div
           role="tablist"
           aria-label="Filter markets by type"
-          className="inline-flex p-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] self-start"
+          className="inline-flex items-center gap-6 self-start pb-1"
         >
           {(["ALL", "ISOLATED", "PORTFOLIO"] as const).map((tab) => (
             <button
@@ -49,10 +51,10 @@ export default function MarketsPage() {
               aria-selected={filter === tab}
               onClick={() => setFilter(tab)}
               className={cn(
-                "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                "pb-1.5 text-xs font-semibold transition-colors cursor-pointer merged-underline-hover",
                 filter === tab
-                  ? "bg-[#0052FF] text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  ? "text-[#0047FF] merged-underline-active"
+                  : "text-[var(--text-secondary)] hover:text-[#0047FF]"
               )}
             >
               {tab === "ALL" ? "All Markets" : tab === "ISOLATED" ? "Isolated" : "Unified Portfolio"}
@@ -86,7 +88,7 @@ export default function MarketsPage() {
                     </td>
                   </tr>
                 ))
-              : filtered.map((m) => {
+              : filtered.map((m, idx) => {
                   const colAsset = m.descriptor.isolatedCollateralAddress
                     ? getAllowlistedAssetByAddress(m.descriptor.isolatedCollateralAddress)
                     : null;
@@ -97,30 +99,33 @@ export default function MarketsPage() {
                   const utilPct = Math.min(100, (Number(m.utilizationRay) / 1e27) * 100);
 
                   return (
-                    <tr
+                    <motion.tr
                       key={m.descriptor.id}
-                      className="hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.32, delay: idx * 0.06 }}
+                      className="hover:bg-[var(--bg-elevated)]/40 transition-colors"
                     >
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-3">
-                          <img
+                      <td className="py-5 px-5">
+                        <div className="flex items-center gap-3.5">
+                          <OrbInteractive
                             src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
                             alt={m.descriptor.name}
-                            width={38}
-                            height={38}
-                            className="w-9 h-9 object-contain shrink-0"
+                            size={40}
+                            tilt={idx % 2 === 0 ? -6 : 6}
+                            className="w-10 h-10 shrink-0"
                           />
                           <div className="space-y-0.5">
                             <Link
                               href={`/app/markets/${m.descriptor.key}`}
-                              className="font-semibold hover:text-[#3B82F6] transition-colors"
+                              className="font-semibold hover:text-[#0047FF] transition-colors"
                             >
                               {m.descriptor.name}
                             </Link>
                             <div className="flex items-center gap-1.5">
                               <span className="inline-flex items-center gap-1 text-[11px] text-[var(--status-healthy)]">
                                 <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-                                Allowlisted B20
+                                Verified Collateral
                               </span>
                             </div>
                           </div>
@@ -191,7 +196,7 @@ export default function MarketsPage() {
                           </Link>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
           </tbody>
@@ -260,16 +265,16 @@ export default function MarketsPage() {
         })}
       </div>
 
-      {/* Verified Allowlist Summary */}
-      <Card className="p-5 space-y-3">
-        <h2 className="text-sm font-semibold">Allowlisted B20 Collateral Registry (Base Sepolia)</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      {/* Verified Collateral Summary */}
+      <Card className="p-6 space-y-4">
+        <h2 className="text-sm font-semibold">Verified Collateral Assets</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           {ALLOWLISTED_ASSETS.map((a) => (
             <div
               key={a.tokenAddress}
-              className="p-3.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-3"
+              className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-3"
             >
-              <div className="space-y-0.5 min-w-0">
+              <div className="space-y-1 min-w-0">
                 <div className="font-semibold flex items-center gap-2">
                   <span>{a.displayName}</span>
                   <span className="font-mono text-[var(--text-muted)]">{a.symbol}</span>
@@ -288,6 +293,6 @@ export default function MarketsPage() {
           ))}
         </div>
       </Card>
-    </div>
+    </DashboardEntrance>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { BlueDottedParticles } from "@/components/motion/BlueDottedParticles";
 import { WrongNetworkBanner } from "@/components/ui/Primitives";
 import { WalletControls } from "@/components/wallet/WalletControls";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,6 @@ const APP_NAV = [
   { href: "/app/supply", label: "Supply" },
   { href: "/app/portfolio", label: "Portfolio" },
   { href: "/app/activity", label: "Activity" },
-  { href: "/app/transparency", label: "Transparency" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -24,16 +24,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 min-w-0">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
+      {/* Animated Blue Dotted Particles Background */}
+      <BlueDottedParticles density={44} />
+
+      {/* Blended Sticky Top Navigation (No solid bar background) */}
+      <header className="sticky top-0 z-40 merged-nav-blend">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-10 min-w-0">
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Merged Home">
               <BrandLogo />
             </Link>
 
-            <nav aria-label="Primary application navigation" className="hidden lg:flex items-center gap-1">
+            <nav
+              aria-label="Primary application navigation"
+              className="hidden lg:flex items-center gap-7"
+            >
               {APP_NAV.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
@@ -41,10 +47,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
+                      "py-1.5 text-sm font-medium transition-colors merged-underline-hover",
                       active
-                        ? "bg-[var(--brand-blue-tint)] text-[#3B82F6]"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                        ? "text-[#0047FF] merged-underline-active"
+                        : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                     )}
                   >
                     {item.label}
@@ -54,14 +60,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <WalletControls />
             <button
               type="button"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] cursor-pointer"
+              className="lg:hidden p-2 rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -72,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mobileMenuOpen ? (
           <nav
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 grid grid-cols-2 gap-1.5"
+            className="lg:hidden bg-[var(--bg-canvas)]/95 backdrop-blur-xl px-5 py-4 grid grid-cols-2 gap-3"
           >
             {APP_NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -82,10 +88,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "px-3 py-2 rounded-lg text-sm font-medium",
+                    "py-2 text-sm font-medium w-fit merged-underline-hover transition-colors",
                     active
-                      ? "bg-[var(--brand-blue-tint)] text-[#3B82F6]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                      ? "text-[#0047FF] merged-underline-active"
+                      : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                   )}
                 >
                   {item.label}
@@ -97,13 +103,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-12 space-y-8">
         <WrongNetworkBanner />
         {children}
       </main>
 
-      {/* Distinct Institutional Obsidian Footer */}
-      <footer className="bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] py-8 px-4 sm:px-6 text-xs mt-10">
+      {/* Institutional Obsidian Footer */}
+      <footer className="relative z-10 bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] py-8 px-5 sm:px-8 text-xs mt-14">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandLogo compact forceVariant="dark" />
@@ -111,10 +117,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Merged · Base Sepolia · Unaudited testnet · Not available to US users
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link href="/app/transparency" className="hover:text-white transition-colors">
-              Contracts &amp; Oracles
-            </Link>
+          <div className="flex flex-wrap items-center gap-6">
             <a
               href="https://github.com/OpeyemiMoses/merged"
               target="_blank"

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Coins, Droplets, Loader2 } from "lucide-react";
 import { formatUnits, parseUnits } from "viem";
 import { useAccount } from "wagmi";
+import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
 import {
   Button,
   Card,
@@ -115,10 +116,10 @@ function SupplyFlowInner() {
   const exceedsFreeWithdraw = mode === "withdraw" && parsedUsdc > maxWithdraw;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Supply USDC</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+    <DashboardEntrance className="space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">Supply USDC</h1>
+        <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
           Supply USDC into isolated or unified lending vaults to earn realized borrower interest
           (90% supplier / 10% protocol reserve).
         </p>
@@ -126,9 +127,9 @@ function SupplyFlowInner() {
 
       <TxFeedbackBanner state={txState} onReset={reset} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Vault Picker */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 space-y-4">
           <h2 className="text-sm font-semibold">Select Lending Vault</h2>
           <div className="space-y-3">
             {(markets ?? []).map((m) => {
@@ -197,8 +198,8 @@ function SupplyFlowInner() {
 
         {/* Deposit / Withdraw Panel */}
         <div className="lg:col-span-5">
-          <Card className="p-5 space-y-5 sticky top-24">
-            <div className="grid grid-cols-2 p-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <Card className="p-6 space-y-5 sticky top-24">
+            <div className="flex items-center gap-6 border-b border-[var(--border-subtle)] pb-3">
               <button
                 type="button"
                 onClick={() => {
@@ -206,8 +207,10 @@ function SupplyFlowInner() {
                   setAmountInput("");
                 }}
                 className={cn(
-                  "py-2 rounded-md text-xs font-semibold cursor-pointer transition-colors",
-                  mode === "deposit" ? "bg-[#0052FF] text-white" : "text-[var(--text-secondary)]"
+                  "pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
+                  mode === "deposit"
+                    ? "text-[#0047FF] merged-underline-active"
+                    : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                 )}
               >
                 Deposit USDC
@@ -219,8 +222,10 @@ function SupplyFlowInner() {
                   setAmountInput("");
                 }}
                 className={cn(
-                  "py-2 rounded-md text-xs font-semibold cursor-pointer transition-colors",
-                  mode === "withdraw" ? "bg-[#0052FF] text-white" : "text-[var(--text-secondary)]"
+                  "pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
+                  mode === "withdraw"
+                    ? "text-[#0047FF] merged-underline-active"
+                    : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                 )}
               >
                 Withdraw USDC
@@ -397,7 +402,7 @@ function SupplyFlowInner() {
           </Card>
         </div>
       </div>
-    </div>
+    </DashboardEntrance>
   );
 }
 

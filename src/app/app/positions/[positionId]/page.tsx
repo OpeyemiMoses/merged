@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { AlertTriangle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
+import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
 import {
   Button,
   Card,
@@ -241,17 +242,17 @@ export default function PositionDetailPage() {
   const ltvPct = Math.min(100, (position?.currentLtvBps ?? 0) / 100);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <DashboardEntrance className="space-y-8">
+      <div className="space-y-3">
         <Link
           href="/app/portfolio"
-          className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[#0047FF] pb-0.5 merged-underline-hover"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Portfolio
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{market.descriptor.name} Position</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{market.descriptor.name} Position</h1>
           {position ? <HealthBadge healthFactorWad={position.healthFactorWad} /> : null}
         </div>
       </div>
@@ -329,8 +330,8 @@ export default function PositionDetailPage() {
         </Card>
 
         {/* Right: Position Action Controls */}
-        <Card className="lg:col-span-7 p-5 space-y-5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-lg bg-[var(--bg-elevated)]">
+        <Card className="lg:col-span-7 p-6 space-y-6">
+          <div className="flex flex-wrap items-center gap-6 border-b border-[var(--border-subtle)] pb-3">
             {(
               [
                 ["repay", "Repay / Close"],
@@ -347,8 +348,10 @@ export default function PositionDetailPage() {
                   setAmountInput("");
                 }}
                 className={cn(
-                  "py-2 px-2 rounded-md text-xs font-medium cursor-pointer transition-colors",
-                  tab === key ? "bg-[#0052FF] text-white" : "text-[var(--text-secondary)]"
+                  "pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
+                  tab === key
+                    ? "text-[#0047FF] merged-underline-active"
+                    : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                 )}
               >
                 {label}
@@ -623,6 +626,6 @@ export default function PositionDetailPage() {
           ) : null}
         </Card>
       </div>
-    </div>
+    </DashboardEntrance>
   );
 }

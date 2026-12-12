@@ -5,6 +5,11 @@ import Link from "next/link";
 import { ArrowRight, RefreshCw, ShieldCheck } from "lucide-react";
 import { useAccount } from "wagmi";
 import {
+  DashboardCardMotion,
+  DashboardEntrance,
+  OrbInteractive,
+} from "@/components/motion/MotionPrimitives";
+import {
   Button,
   Card,
   EmptyState,
@@ -59,18 +64,18 @@ export default function OverviewPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <DashboardEntrance className="space-y-10">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Protocol Overview</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Live onchain liquidity, borrowing markets, and oracle status across isolated and unified
-            portfolio pools.
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Protocol Overview</h1>
+          <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
+            Live onchain liquidity, borrowing markets, and price feed status across isolated and
+            unified portfolio pools.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 shrink-0">
           <Button size="sm" variant="secondary" onClick={() => refreshAll()}>
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             Refresh
@@ -146,114 +151,116 @@ export default function OverviewPage() {
       </div>
 
       {/* Featured Markets */}
-      <section className="space-y-3">
+      <section className="space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">Featured Lending Markets</h2>
+          <h2 className="text-lg font-bold tracking-tight">Featured Lending Markets</h2>
           <Link
             href="/app/markets"
-            className="text-xs font-medium text-[#3B82F6] hover:underline inline-flex items-center gap-1"
+            className="text-xs font-semibold text-[#0047FF] pb-0.5 merged-underline-hover inline-flex items-center gap-1"
           >
             All markets <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {isLoading
             ? [0, 1, 2].map((i) => (
-                <Card key={i} className="p-5 space-y-4">
+                <Card key={i} className="p-6 space-y-4">
                   <Skeleton className="h-10 w-44" />
                   <Skeleton className="h-14 w-full" />
                   <Skeleton className="h-9 w-full" />
                 </Card>
               ))
-            : (markets ?? []).map((m) => {
+            : (markets ?? []).map((m, idx) => {
                 const oracleStatuses = Object.values(m.oracles);
                 const firstOracle = oracleStatuses[0];
                 const allHealthy = oracleStatuses.every((o) => o.status === "HEALTHY");
                 return (
-                  <Card key={m.descriptor.id} className="overflow-hidden flex flex-col justify-between">
-                    {/* Split-Top Ice-Wash Header Matching Landing Section 7 */}
-                    <div className="merged-card-top-wash px-5 py-5 flex items-center justify-between gap-3">
-                      <img
-                        src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
-                        alt={m.descriptor.name}
-                        width={64}
-                        height={64}
-                        className="w-16 h-16 object-contain"
-                      />
-                      <div className="flex flex-col items-end gap-1.5">
-                        {firstOracle ? (
-                          <OracleStatusBadge status={allHealthy ? "HEALTHY" : firstOracle.status} />
-                        ) : null}
-                        <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                          {m.descriptor.marketType}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                      <div className="space-y-3">
-                        <div>
-                          <h3 className="text-base font-bold">{m.descriptor.name}</h3>
-                          <p className="text-[11px] text-[var(--text-muted)]">
-                            Allowlisted B20 collateral · Base Sepolia
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3 text-xs pt-1 tabular-nums">
-                          <div className="p-2.5 rounded-xl bg-[var(--bg-elevated)]">
-                            <p className="text-[var(--text-muted)]">Available USDC</p>
-                            <p className="font-mono font-bold text-sm mt-0.5 text-[#0047FF]">
-                              {formatUsdc(m.availableLiquidity)}
-                            </p>
-                          </div>
-                          <div className="p-2.5 rounded-xl bg-[var(--bg-elevated)]">
-                            <p className="text-[var(--text-muted)]">Borrow APR</p>
-                            <p className="font-mono font-bold text-sm mt-0.5">
-                              {formatRayPercent(m.borrowAprRay)}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[var(--text-muted)]">Supply APR (Est. APY)</p>
-                            <p className="font-mono font-medium mt-0.5">
-                              {formatRayPercent(m.supplyAprRay)} ({formatRayPercent(m.estimatedSupplyApyRay)})
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[var(--text-muted)]">Utilization</p>
-                            <p className="font-mono font-medium mt-0.5">
-                              {formatRayPercent(m.utilizationRay)}
-                            </p>
-                          </div>
+                  <DashboardCardMotion key={m.descriptor.id} delay={idx * 0.07} className="h-full">
+                    <Card className="overflow-hidden flex flex-col justify-between h-full">
+                      {/* Split-Top Ice-Wash Header */}
+                      <div className="merged-card-top-wash px-6 py-5 flex items-center justify-between gap-3">
+                        <OrbInteractive
+                          src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                          alt={m.descriptor.name}
+                          size={64}
+                          tilt={idx % 2 === 0 ? -6 : 6}
+                          className="w-16 h-16"
+                        />
+                        <div className="flex flex-col items-end gap-1.5">
+                          {firstOracle ? (
+                            <OracleStatusBadge status={allHealthy ? "HEALTHY" : firstOracle.status} />
+                          ) : null}
+                          <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                            {m.descriptor.marketType}
+                          </span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--border-subtle)]">
-                        <Link href={`/app/markets/${m.descriptor.key}`}>
-                          <Button size="sm" variant="ghost" className="w-full">
-                            Details
-                          </Button>
-                        </Link>
-                        <Link href={`/app/supply?market=${m.descriptor.key}`}>
-                          <Button size="sm" variant="secondary" className="w-full">
-                            Supply
-                          </Button>
-                        </Link>
-                        <Link href={`/app/borrow?market=${m.descriptor.key}`}>
-                          <Button size="sm" className="w-full">
-                            Borrow
-                          </Button>
-                        </Link>
+                      <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                        <div className="space-y-4">
+                          <div className="space-y-1">
+                            <h3 className="text-base font-bold">{m.descriptor.name}</h3>
+                            <p className="text-xs text-[var(--text-muted)]">
+                              Verified B20 collateral · Base Sepolia
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3 text-xs pt-1 tabular-nums">
+                            <div className="p-3 rounded-xl bg-[var(--bg-elevated)]">
+                              <p className="text-[var(--text-muted)]">Available USDC</p>
+                              <p className="font-mono font-bold text-sm mt-1 text-[#0047FF]">
+                                {formatUsdc(m.availableLiquidity)}
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-xl bg-[var(--bg-elevated)]">
+                              <p className="text-[var(--text-muted)]">Borrow APR</p>
+                              <p className="font-mono font-bold text-sm mt-1">
+                                {formatRayPercent(m.borrowAprRay)}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[var(--text-muted)]">Supply APR (Est. APY)</p>
+                              <p className="font-mono font-medium mt-1">
+                                {formatRayPercent(m.supplyAprRay)} ({formatRayPercent(m.estimatedSupplyApyRay)})
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[var(--text-muted)]">Utilization</p>
+                              <p className="font-mono font-medium mt-1">
+                                {formatRayPercent(m.utilizationRay)}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2.5 pt-4 border-t border-[var(--border-subtle)] items-center">
+                          <Link href={`/app/markets/${m.descriptor.key}`}>
+                            <Button size="sm" variant="ghost" className="w-full">
+                              Details
+                            </Button>
+                          </Link>
+                          <Link href={`/app/supply?market=${m.descriptor.key}`}>
+                            <Button size="sm" variant="secondary" className="w-full">
+                              Supply
+                            </Button>
+                          </Link>
+                          <Link href={`/app/borrow?market=${m.descriptor.key}`}>
+                            <Button size="sm" className="w-full">
+                              Borrow
+                            </Button>
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  </Card>
+                    </Card>
+                  </DashboardCardMotion>
                 );
               })}
         </div>
       </section>
 
       {/* Connected User Positions & Supplied Vaults */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">Your Active Borrowing Positions</h2>
@@ -355,18 +362,21 @@ export default function OverviewPage() {
       </section>
 
       {/* Protocol Risk Status */}
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+      <Card className="p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
           <ShieldCheck className="w-4 h-4 text-[var(--status-healthy)] shrink-0" aria-hidden="true" />
           <span>
             All collateral assets are verified onchain before borrowing is enabled. Stale price
             feeds or network interruptions pause new borrows and risky withdrawals automatically.
           </span>
         </div>
-        <Link href="/app/transparency" className="text-[#3B82F6] font-medium hover:underline">
-          View Transparency Report →
+        <Link
+          href="/app/markets"
+          className="text-[#0047FF] font-semibold pb-0.5 merged-underline-hover shrink-0"
+        >
+          Compare Markets →
         </Link>
       </Card>
-    </div>
+    </DashboardEntrance>
   );
 }

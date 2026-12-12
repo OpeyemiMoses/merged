@@ -12,6 +12,7 @@ import {
   Sun,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { BlueDottedParticles } from "@/components/motion/BlueDottedParticles";
 import {
   InteractiveLandingSimulator,
   InteractiveOrbitalShowcase,
@@ -51,41 +52,43 @@ export default function LandingPage() {
   }, [markets]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Sticky Floating-Glass Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/82 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
+      <BlueDottedParticles density={42} />
+
+      {/* Blended Sticky Top Navigation (No background box) */}
+      <header className="sticky top-0 z-40 merged-nav-blend">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
           <Link href="/" aria-label="Merged Home" className="shrink-0">
             <BrandLogo />
           </Link>
 
           <nav
             aria-label="Primary landing navigation"
-            className="hidden md:flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)]"
+            className="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--text-secondary)]"
           >
             {[
               ["/app/overview", "Overview"],
               ["/app/markets", "Markets"],
               ["/app/borrow", "Borrow"],
               ["/app/supply", "Supply"],
-              ["/app/transparency", "Transparency"],
+              ["/app/portfolio", "Portfolio"],
             ].map(([href, label]) => (
               <Link
                 key={href}
                 href={href!}
-                className="px-3 py-1.5 rounded-full hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] transition-colors"
+                className="py-1.5 merged-underline-hover hover:text-[#0047FF] transition-colors"
               >
                 {label}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-              className="p-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#0047FF]/40 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors cursor-pointer"
             >
               {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
@@ -96,7 +99,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         {/* SECTION 1: Expressive Centered Hero with Playful Staggered 3D Orbs */}
         <section className="merged-hero-wash relative overflow-hidden pt-16 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6">
           {/* Soft floating ambient radial aura */}
@@ -540,7 +543,7 @@ export default function LandingPage() {
                         <Link href={`/app/borrow?market=${m.descriptor.key}`} className="block">
                           <button
                             type="button"
-                            className="w-full py-2.5 px-4 rounded-full bg-[var(--brand-blue-tint)] hover:bg-[#0047FF] text-[#0047FF] hover:text-white text-xs font-bold transition-all active:scale-[0.98] cursor-pointer"
+                            className="w-full py-2.5 px-4 rounded-xl bg-[var(--brand-blue-tint)] hover:bg-[#0047FF] text-[#0047FF] hover:text-white text-xs font-bold transition-all active:scale-[0.98] cursor-pointer"
                           >
                             Borrow Against Collateral
                           </button>
@@ -571,8 +574,8 @@ export default function LandingPage() {
                 interest accounting, and price protection work behind every position.
               </p>
               <div>
-                <Link href="/app/transparency">
-                  <Button size="md">View Transparency</Button>
+                <Link href="/app/markets">
+                  <Button size="md">Explore Markets</Button>
                 </Link>
               </div>
             </ScrollReveal>
@@ -730,12 +733,12 @@ export default function LandingPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <Link href="/app/transparency">
+              <Link href="/app/markets">
                 <button
                   type="button"
-                  className="px-5 py-2.5 rounded-full border border-white/35 text-white hover:bg-white/12 active:scale-[0.97] text-sm font-semibold transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl border border-white/35 text-white hover:border-white/75 active:scale-[0.98] text-sm font-semibold transition-all cursor-pointer"
                 >
-                  Transparency
+                  Explore Markets
                 </button>
               </Link>
             </div>
@@ -744,7 +747,7 @@ export default function LandingPage() {
       </main>
 
       {/* SECTION 12: DISTINCT ORIGINAL MERGED INSTITUTIONAL OBSIDIAN FOOTER */}
-      <footer className="bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF]">
+      <footer className="relative z-10 bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="md:col-span-5 space-y-4">
@@ -800,11 +803,6 @@ export default function LandingPage() {
                 <li>
                   <Link href="/app/activity" className="hover:text-white transition-colors">
                     Onchain Activity
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/app/transparency" className="hover:text-white transition-colors">
-                    Transparency
                   </Link>
                 </li>
               </ul>

@@ -28,22 +28,22 @@ export function Button({
   size?: "sm" | "md" | "lg";
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-150 active:scale-[0.97] hover:-translate-y-0.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0";
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
   const variants = {
     primary:
-      "bg-[#0047FF] hover:bg-[#0035CC] text-white shadow-[0_6px_20px_-6px_rgba(0,71,255,0.55)]",
+      "bg-[#0047FF] hover:bg-[#0035CC] hover:-translate-y-0.5 text-white shadow-[0_6px_20px_-6px_rgba(0,71,255,0.55)] disabled:hover:translate-y-0",
     secondary:
-      "bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)]",
+      "bg-transparent hover:bg-transparent text-[var(--text-primary)] hover:text-[#0047FF] border border-[var(--border-strong)] hover:border-transparent merged-underline-hover",
     ghost:
-      "bg-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+      "bg-transparent hover:bg-transparent text-[var(--text-secondary)] hover:text-[#0047FF] merged-underline-hover",
     danger: "bg-[#DC2626] hover:bg-[#B91C1C] text-white",
     white:
-      "bg-white hover:bg-[#EEF3FF] text-[#0047FF] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.22)]",
+      "bg-white hover:bg-[#EEF3FF] hover:-translate-y-0.5 text-[#0047FF] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.22)] disabled:hover:translate-y-0",
   };
   const sizes = {
-    sm: "text-xs px-3.5 py-1.5 min-h-[34px]",
-    md: "text-sm px-5 py-2 min-h-[40px]",
-    lg: "text-sm px-6 py-2.5 min-h-[44px]",
+    sm: "text-xs px-4 py-2 min-h-[36px]",
+    md: "text-sm px-5 py-2.5 min-h-[42px]",
+    lg: "text-sm px-6 py-3 min-h-[46px]",
   };
 
   return <button className={cn(base, variants[variant], sizes[size], className)} {...props} />;

@@ -106,16 +106,19 @@ export function useWalletTokenBalances() {
   });
 }
 
-export function useProtocolActivity(userOnly: boolean) {
+export function useProtocolActivity() {
   const { address } = useAccount();
   const client = useBaseSepoliaClient();
 
   return useQuery({
-    queryKey: ["merged", "activity", userOnly ? address : "all"],
-    queryFn: () =>
-      fetchProtocolActivity(client, {
-        user: userOnly && address ? address : undefined,
-      }),
+    queryKey: ["merged", "activity", address],
+    enabled: Boolean(address),
+    queryFn: async () => {
+      if (!address) return [];
+      return fetchProtocolActivity(client, {
+        user: address,
+      });
+    },
     refetchInterval: 30_000,
   });
 }

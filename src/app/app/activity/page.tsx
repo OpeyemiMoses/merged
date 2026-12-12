@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
+import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
 import { getMarketById } from "@/config/markets";
@@ -13,7 +16,7 @@ import { cn, shortenAddress } from "@/lib/utils";
 import type { ActivityEventType } from "@/types/protocol";
 
 const EVENT_FILTERS: { id: "ALL" | ActivityEventType; label: string }[] = [
-  { id: "ALL", label: "All Events" },
+  { id: "ALL", label: "All Activity" },
   { id: "SUPPLY", label: "Supply" },
   { id: "WITHDRAW", label: "Withdraw" },
   { id: "COLLATERAL_DEPOSITED", label: "Collateral In" },
@@ -24,11 +27,10 @@ const EVENT_FILTERS: { id: "ALL" | ActivityEventType; label: string }[] = [
 ];
 
 export default function ActivityPage() {
-  const { isConnected } = useAccount();
-  const [userOnly, setUserOnly] = useState(false);
+  const { address, isConnected } = useAccount();
   const [typeFilter, setTypeFilter] = useState<"ALL" | ActivityEventType>("ALL");
 
-  const { data: events, isLoading, error, refetch } = useProtocolActivity(userOnly);
+  const { data: events, isLoading, error, refetch } = useProtocolActivity();
 
   const filtered = useMemo(() => {
     if (!events) return [];
@@ -36,42 +38,36 @@ export default function ActivityPage() {
     return events.filter((e) => e.type === typeFilter);
   }, [events, typeFilter]);
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Onchain Activity</h1>
+  if (!isConnected || !address) {
+    return (
+      <DashboardEntrance className="space-y-8">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Your Activity</h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Live protocol events indexed directly from Base Sepolia. Every entry links to its
-            confirmed BaseScan transaction.
+            View your confirmed deposits, borrows, repayments, and withdrawals on Base Sepolia.
+          </p>
+        </div>
+        <EmptyState
+          title="Connect your wallet to view your activity"
+          description="Only your own confirmed transactions appear here. Connect your Base Sepolia wallet to inspect your personal history."
+        />
+      </DashboardEntrance>
+    );
+  }
+
+  return (
+    <DashboardEntrance className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Your Activity</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Confirmed transactions for{" "}
+            <span className="font-mono text-[var(--text-primary)]">{shortenAddress(address)}</span>.
+            Every entry links directly to BaseScan.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {isConnected ? (
-            <div className="inline-flex p-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-              <button
-                type="button"
-                onClick={() => setUserOnly(false)}
-                className={cn(
-                  "px-3 py-1 rounded-md text-xs font-medium cursor-pointer",
-                  !userOnly ? "bg-[#0052FF] text-white" : "text-[var(--text-secondary)]"
-                )}
-              >
-                All Protocol
-              </button>
-              <button
-                type="button"
-                onClick={() => setUserOnly(true)}
-                className={cn(
-                  "px-3 py-1 rounded-md text-xs font-medium cursor-pointer",
-                  userOnly ? "bg-[#0052FF] text-white" : "text-[var(--text-secondary)]"
-                )}
-              >
-                My Wallet
-              </button>
-            </div>
-          ) : null}
+        <div className="flex items-center gap-3">
           <Button size="sm" variant="secondary" onClick={() => refetch()}>
             <RefreshCw className="w-3.5 h-3.5" />
             Refresh
@@ -79,18 +75,18 @@ export default function ActivityPage() {
         </div>
       </div>
 
-      {/* Filter Chips */}
-      <div className="flex flex-wrap gap-1.5">
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-5 border-b border-[var(--border-subtle)] pb-3">
         {EVENT_FILTERS.map((f) => (
           <button
             key={f.id}
             type="button"
             onClick={() => setTypeFilter(f.id)}
             className={cn(
-              "px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors",
+              "pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
               typeFilter === f.id
-                ? "border-[#0052FF] bg-[var(--brand-blue-tint)] text-[#3B82F6]"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                ? "text-[#0047FF] merged-underline-active"
+                : "text-[var(--text-secondary)] hover:text-[#0047FF]"
             )}
           >
             {f.label}
@@ -99,37 +95,48 @@ export default function ActivityPage() {
       </div>
 
       {error ? (
-        <Card className="p-4 border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] text-sm">
-          Failed to index Base Sepolia logs: {error.message}
+        <Card className="p-5 border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] text-sm">
+          Failed to load your Base Sepolia activity: {error.message}
         </Card>
       ) : null}
 
       {isLoading ? (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-14 w-full" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          title="No matching onchain events"
-          description="No confirmed protocol transactions matched the active filter on Base Sepolia yet."
+          title="No activity yet"
+          description="You have not submitted any matching transactions with this wallet yet. Supply USDC or deposit stock collateral to get started."
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link href="/app/borrow">
+                <Button size="sm">Borrow USDC</Button>
+              </Link>
+              <Link href="/app/supply">
+                <Button size="sm" variant="secondary">
+                  Supply USDC
+                </Button>
+              </Link>
+            </div>
+          }
         />
       ) : (
         <Card className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                <th className="py-3 px-4">Event</th>
-                <th className="py-3 px-4">Market</th>
-                <th className="py-3 px-4">Amount</th>
-                <th className="py-3 px-4">Account</th>
-                <th className="py-3 px-4">Block</th>
-                <th className="py-3 px-4 text-right">Transaction</th>
+                <th className="py-4 px-5">Action</th>
+                <th className="py-4 px-5">Market</th>
+                <th className="py-4 px-5">Amount</th>
+                <th className="py-4 px-5">Block</th>
+                <th className="py-4 px-5 text-right">Transaction</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
-              {filtered.map((ev) => {
+              {filtered.map((ev, idx) => {
                 const market = getMarketById(ev.marketId);
                 const isCollateral =
                   ev.type === "COLLATERAL_DEPOSITED" || ev.type === "COLLATERAL_WITHDRAWN";
@@ -142,41 +149,41 @@ export default function ActivityPage() {
                   : `${formatUsdc(ev.amount)} mUSDC`;
 
                 return (
-                  <tr
+                  <motion.tr
                     key={`${ev.transactionHash}-${ev.logIndex}`}
-                    className="hover:bg-[var(--bg-elevated)]/60"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.32) }}
+                    className="hover:bg-[var(--bg-elevated)]/40 transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-semibold">{ev.type.replace(/_/g, " ")}</td>
-                    <td className="py-3.5 px-4 text-[var(--text-secondary)]">
+                    <td className="py-4 px-5 font-semibold">{ev.type.replace(/_/g, " ")}</td>
+                    <td className="py-4 px-5 text-[var(--text-secondary)]">
                       {market?.name ?? shortenAddress(ev.marketId)}
                     </td>
-                    <td className="py-3.5 px-4 font-mono tabular-nums font-medium">
+                    <td className="py-4 px-5 font-mono tabular-nums font-medium">
                       {formattedAmount}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-[var(--text-secondary)]">
-                      {shortenAddress(ev.actor)}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[var(--text-muted)] tabular-nums">
+                    <td className="py-4 px-5 font-mono text-[var(--text-muted)] tabular-nums">
                       #{ev.blockNumber.toString()}
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-4 px-5 text-right">
                       <a
                         href={ev.explorerUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[#3B82F6] hover:underline font-mono"
+                        className="inline-flex items-center gap-1 text-[#0047FF] hover:underline font-mono"
                       >
                         {shortenAddress(ev.transactionHash, 5)}
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     </td>
-                  </tr>
+                  </motion.tr>
                 );
               })}
             </tbody>
           </table>
         </Card>
       )}
-    </div>
+    </DashboardEntrance>
   );
 }

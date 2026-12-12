@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { formatUnits } from "viem";
 import { RateCurveChart } from "@/components/charts/RateCurveChart";
+import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import {
   Button,
   Card,
@@ -51,27 +52,27 @@ export default function MarketDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
+    <DashboardEntrance className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-5">
+        <div className="space-y-2.5">
           <Link
             href="/app/markets"
-            className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[#0047FF] pb-0.5 merged-underline-hover"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Markets
           </Link>
-          <div className="flex items-center gap-3">
-            <img
+          <div className="flex items-center gap-3.5">
+            <OrbInteractive
               src={getMascotForTokenAddress(market.descriptor.isolatedCollateralAddress)}
               alt={market.descriptor.name}
-              width={48}
-              height={48}
-              className="w-12 h-12 object-contain"
+              size={52}
+              tilt={-6}
+              className="w-13 h-13"
             />
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight">{market.descriptor.name}</h1>
-              <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{market.descriptor.name}</h1>
+              <p className="text-xs text-[var(--text-secondary)] font-mono mt-1">
                 Pool {shortenAddress(market.descriptor.poolAddress, 6)} · Vault{" "}
                 {shortenAddress(market.descriptor.supplyVaultAddress, 6)}
               </p>
@@ -79,7 +80,7 @@ export default function MarketDetailPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Link href={`/app/supply?market=${market.descriptor.key}`}>
             <Button variant="secondary">Supply USDC</Button>
           </Link>
@@ -254,6 +255,6 @@ export default function MarketDetailPage() {
           })}
         </div>
       </Card>
-    </div>
+    </DashboardEntrance>
   );
 }

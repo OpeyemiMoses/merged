@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Droplets, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
+import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
 import {
   Button,
   Card,
@@ -199,20 +200,20 @@ function BorrowFlowInner() {
   const borrowExceedsCurrent = parsedBorrowUsdc > currentMaxBorrow;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Borrow USDC</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Deposit allowlisted B20 stock collateral into an isolated market or unified portfolio and
-          borrow USDC with no fixed repayment deadline.
+    <DashboardEntrance className="space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">Borrow USDC</h1>
+        <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
+          Deposit verified stock collateral into an isolated market or unified portfolio and borrow
+          USDC with no fixed repayment deadline.
         </p>
       </div>
 
       <TxFeedbackBanner state={txState} onReset={reset} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Guided Step Flow */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-6">
           {/* Step 1: Choose Market */}
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
@@ -508,8 +509,8 @@ function BorrowFlowInner() {
         </div>
 
         {/* Right: Live Risk & Position Summary */}
-        <div className="lg:col-span-5 space-y-4">
-          <Card className="p-5 space-y-4 sticky top-24">
+        <div className="lg:col-span-5 space-y-5">
+          <Card className="p-6 space-y-5 sticky top-24">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">Live Position Preview</h2>
               {riskPreview ? <HealthBadge healthFactorWad={riskPreview.healthFactorWad} /> : null}
@@ -569,7 +570,7 @@ function BorrowFlowInner() {
           </Card>
         </div>
       </div>
-    </div>
+    </DashboardEntrance>
   );
 }
 

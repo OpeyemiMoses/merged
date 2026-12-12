@@ -364,18 +364,19 @@ function BorrowFlowInner() {
                   }}
                   className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono tabular-nums"
                 />
-                {walletAssetBalance && walletAssetBalance.rawBalance > 0n ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      setCollateralInput(formatUnits(walletAssetBalance.rawBalance, 18))
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={!walletAssetBalance || walletAssetBalance.rawBalance <= 0n}
+                  onClick={() => {
+                    if (walletAssetBalance) {
+                      setCollateralInput(formatUnits(walletAssetBalance.rawBalance, 18));
                     }
-                  >
-                    Max
-                  </Button>
-                ) : null}
+                  }}
+                >
+                  Max
+                </Button>
               </div>
 
               {exceedsWalletCollateral ? (
@@ -476,18 +477,26 @@ function BorrowFlowInner() {
                   onChange={(e) => setBorrowInput(e.target.value)}
                   className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono tabular-nums"
                 />
-                {currentMaxBorrow > 0n ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      setBorrowInput(formatUnits((currentMaxBorrow * 80n) / 100n, 6))
-                    }
-                  >
-                    80% Safe
-                  </Button>
-                ) : null}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={currentMaxBorrow <= 0n}
+                  onClick={() =>
+                    setBorrowInput(formatUnits((currentMaxBorrow * 80n) / 100n, 6))
+                  }
+                >
+                  80% Safe
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={currentMaxBorrow <= 0n}
+                  onClick={() => setBorrowInput(formatUnits(currentMaxBorrow, 6))}
+                >
+                  Max
+                </Button>
               </div>
 
               {borrowExceedsCurrent ? (

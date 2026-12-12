@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Flame, Search, ShieldCheck } from "lucide-react";
-import { isAddress, parseUnits, type Address } from "viem";
+import { formatUnits, isAddress, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
 import {
   Button,
@@ -284,15 +284,34 @@ export function LiquidationPanel() {
                 Your Wallet: {walletBalances ? formatUsdc(walletBalances.usdcBalance) : "--"}
               </span>
             </div>
-            <input
-              id="liq-repay"
-              type="number"
-              min="0"
-              step="any"
-              value={repayInput}
-              onChange={(e) => setRepayInput(e.target.value)}
-              className="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
-            />
+            <div className="flex gap-2">
+              <input
+                id="liq-repay"
+                type="number"
+                min="0"
+                step="any"
+                value={repayInput}
+                onChange={(e) => setRepayInput(e.target.value)}
+                className="flex-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={!selectedPosition || selectedPosition.debtAssets <= 0n}
+                onClick={() => {
+                  const maxClose =
+                    selectedPosition.debtAssets <= 10_000_000n
+                      ? selectedPosition.debtAssets
+                      : selectedPosition.debtAssets / 2n;
+                  const walletCap = walletBalances?.usdcBalance ?? maxClose;
+                  const cap = maxClose < walletCap ? maxClose : walletCap;
+                  setRepayInput(formatUnits(cap, 6));
+                }}
+              >
+                Max
+              </Button>
+            </div>
           </div>
 
           <div className="rounded-xl border border-[var(--status-warn)]/35 bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--text-secondary)] flex items-start gap-2">

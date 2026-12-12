@@ -398,18 +398,38 @@ export default function PositionDetailPage() {
                     {walletBalances ? formatUsdc(walletBalances.usdcBalance) : "--"}
                   </span>
                 </div>
-                <input
-                  id="pos-repay"
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="0.00"
-                  value={amountInput}
-                  onChange={(e) => {
-                    setAmountInput(e.target.value);
-                  }}
-                  className="w-full rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
-                />
+                <div className="flex gap-2">
+                  <input
+                    id="pos-repay"
+                    type="number"
+                    min="0"
+                    step="any"
+                    placeholder="0.00"
+                    value={amountInput}
+                    onChange={(e) => {
+                      setAmountInput(e.target.value);
+                    }}
+                    className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={
+                      debtAssets <= 0n || !walletBalances || walletBalances.usdcBalance <= 0n
+                    }
+                    onClick={() => {
+                      if (!walletBalances) return;
+                      const cap =
+                        debtAssets < walletBalances.usdcBalance
+                          ? debtAssets
+                          : walletBalances.usdcBalance;
+                      setAmountInput(formatUnits(cap, 6));
+                    }}
+                  >
+                    Max
+                  </Button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -493,9 +513,10 @@ export default function PositionDetailPage() {
                     type="button"
                     size="sm"
                     variant="secondary"
+                    disabled={safeMaxWithdraw <= 0n}
                     onClick={() => setAmountInput(formatUnits(safeMaxWithdraw, 18))}
                   >
-                    Safe Max
+                    Max
                   </Button>
                 </div>
               </div>
@@ -540,16 +561,15 @@ export default function PositionDetailPage() {
                     }}
                     className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
                   />
-                  {activeWalletCollateralRaw > 0n ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setAmountInput(formatUnits(activeWalletCollateralRaw, 18))}
-                    >
-                      Max
-                    </Button>
-                  ) : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={activeWalletCollateralRaw <= 0n}
+                    onClick={() => setAmountInput(formatUnits(activeWalletCollateralRaw, 18))}
+                  >
+                    Max
+                  </Button>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -598,16 +618,44 @@ export default function PositionDetailPage() {
                     Max: {position ? formatUsdc(position.maxBorrowAssets) : "$0.00"}
                   </span>
                 </div>
-                <input
-                  id="pos-bm"
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="0.00"
-                  value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
-                  className="w-full rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
-                />
+                <div className="flex gap-2">
+                  <input
+                    id="pos-bm"
+                    type="number"
+                    min="0"
+                    step="any"
+                    placeholder="0.00"
+                    value={amountInput}
+                    onChange={(e) => setAmountInput(e.target.value)}
+                    className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={!position || position.maxBorrowAssets <= 0n}
+                    onClick={() => {
+                      if (position) {
+                        setAmountInput(formatUnits((position.maxBorrowAssets * 80n) / 100n, 6));
+                      }
+                    }}
+                  >
+                    80% Safe
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={!position || position.maxBorrowAssets <= 0n}
+                    onClick={() => {
+                      if (position) {
+                        setAmountInput(formatUnits(position.maxBorrowAssets, 6));
+                      }
+                    }}
+                  >
+                    Max
+                  </Button>
+                </div>
               </div>
               <Button
                 size="lg"

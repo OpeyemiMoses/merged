@@ -313,6 +313,11 @@ function SupplyFlowInner() {
                   type="button"
                   size="sm"
                   variant="secondary"
+                  disabled={
+                    mode === "deposit"
+                      ? !walletBalances || walletBalances.usdcBalance <= 0n
+                      : maxWithdraw <= 0n
+                  }
                   onClick={() => {
                     if (mode === "deposit" && walletBalances) {
                       setAmountInput(formatUnits(walletBalances.usdcBalance, 6));

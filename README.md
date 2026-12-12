@@ -13,7 +13,7 @@ Merged is a non-custodial, open-ended lending protocol on Base that lets holders
 | **Category** | Non-Custodial Tokenized Equity Lending Protocol (DeFi / RWA) |
 | **Status** | Live Testnet Prototype (Base Sepolia, `chainId: 84532`) |
 | **Hackathon Track** | Base Stocks Maxxing Season: Programmable Stock Markets |
-| **Live App URL** | [merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app) |
+| **Live App URL** | [merged.devhub.forum](https://merged.devhub.forum) |
 | **Repository** | [github.com/OpeyemiMoses/merged](https://github.com/OpeyemiMoses/merged) |
 | **License** | [MIT](LICENSE) |
 
@@ -30,7 +30,7 @@ Merged is a non-custodial, open-ended lending protocol on Base that lets holders
 
 ### Live Demo & Access
 
-- **Live Web Application (Railway):** [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app)
+- **Live Web Application (Railway):** [https://merged.devhub.forum](https://merged.devhub.forum)
 - **Live 24/7 Autonomous Repay Keeper:** Running continuously on Railway (`merged-repay-keeper` worker), polling Base Sepolia every 20 seconds for armed `MergedRepayAgent` policies.
 - **Live Smart Contracts:** Deployed and seeded with `200,000+ mUSDC` liquidity across 7 active pools (6 Isolated + 1 Unified Portfolio) + `MergedRepayAgent` on **Base Sepolia** (`chainId: 84532`).
 - **Demo Video:** To be linked here once recorded for submission.

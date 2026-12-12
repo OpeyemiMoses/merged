@@ -4,7 +4,7 @@ import { DEFAULT_BASE_SEPOLIA_RPC_URL, SUPPORTED_CHAIN } from "./chains";
 
 const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL || DEFAULT_BASE_SEPOLIA_RPC_URL;
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://merged-web-production-84af5b79.up.railway.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://merged.devhub.forum"
 ).replace(/\/+$/, "");
 
 export const wagmiConfig = createConfig({

@@ -17,7 +17,7 @@ export function getSiteUrl(): URL {
   if (vercelUrl) {
     return new URL(`https://${vercelUrl}`);
   }
-  return new URL("https://merged-web-production-84af5b79.up.railway.app");
+  return new URL("https://merged.devhub.forum");
 }
 
 function getSectionLabel(path: string): string {

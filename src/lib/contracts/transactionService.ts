@@ -6,6 +6,7 @@ import { getMarketById } from "../../config/markets";
 import {
   IB20TokenAbi,
   LiquidationEngineAbi,
+  MergedTestnetFaucetAbi,
   PositionManagerAbi,
   SupplyVaultAbi,
 } from "./abis";
@@ -207,6 +208,21 @@ export function buildSupplyWithdrawTx(params: {
       args: [params.assets, params.receiver, params.owner],
     }),
     description: `Withdraw USDC from ${market.name} vault`,
+  };
+}
+
+export function buildFaucetClaimTx(params?: { chainId?: number }): PreparedTransaction {
+  const chainId = params?.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.faucet,
+    data: encodeFunctionData({
+      abi: MergedTestnetFaucetAbi,
+      functionName: "claimBundle",
+    }),
+    description: "Mint 10,000 mUSDC, 50 mAAPL, and 50 mNVDA",
   };
 }
 

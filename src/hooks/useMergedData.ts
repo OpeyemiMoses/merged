@@ -3,20 +3,22 @@
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Address, Hex } from "viem";
-import { useAccount } from "wagmi";
-import { createBaseSepoliaPublicClient } from "@/config/chains";
+import { useAccount, useSendTransaction } from "wagmi";
+import { BASE_SEPOLIA_CHAIN_ID, createBaseSepoliaPublicClient, getTxExplorerUrl } from "@/config/chains";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { BASE_SEPOLIA_MARKETS } from "@/config/markets";
 import { readB20UserBalance } from "@/lib/b20/b20Adapter";
 import { verifyAllowlistedAssets } from "@/lib/b20/stockDiscovery";
-import { IB20TokenAbi } from "@/lib/contracts/abis";
+import { IB20TokenAbi, MergedTestnetFaucetAbi } from "@/lib/contracts/abis";
 import {
   readAllMarketSnapshots,
   readProtocolTransparencySnapshot,
   readSupplierPosition,
   readUserPosition,
 } from "@/lib/contracts/protocolReader";
+import { buildFaucetClaimTx } from "@/lib/contracts/transactionService";
 import { fetchProtocolActivity } from "@/lib/indexer/marketIndexer";
+import { decodeProtocolError } from "./useContractAction";
 
 export function useBaseSepoliaClient() {
   return useMemo(() => createBaseSepoliaPublicClient(), []);
@@ -160,62 +162,97 @@ export function useTokenAllowance(tokenAddress?: Address, spender?: Address) {
 
 export interface FaucetClaimResult {
   ok: boolean;
-  recipient: string;
-  minted: {
-    mUSDC: string;
-    mAAPL: string;
-    mNVDA: string;
-  };
-  transactions: {
-    mUSDC: { hash: string; explorerUrl: string };
-    mAAPL: { hash: string; explorerUrl: string };
-    mNVDA: { hash: string; explorerUrl: string };
-  };
+  txHash: Hex;
+  explorerUrl: string;
 }
 
+/**
+ * Wallet-signed Base Sepolia testnet faucet hook.
+ * Prompts the connected wallet to sign MergedTestnetFaucet.claimBundle() directly onchain.
+ */
 export function useFaucetClaim() {
-  const { address } = useAccount();
+  const { address, isConnected, chainId } = useAccount();
+  const { sendTransactionAsync } = useSendTransaction();
+  const client = useBaseSepoliaClient();
   const queryClient = useQueryClient();
+
   const [claiming, setClaiming] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "confirming" | "pending">("idle");
   const [result, setResult] = useState<FaucetClaimResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const claim = useCallback(async () => {
-    if (!address) {
+    if (!isConnected || !address) {
       setError("Connect your wallet first.");
       return false;
     }
+    if (chainId !== BASE_SEPOLIA_CHAIN_ID) {
+      setError("Switch your wallet to Base Sepolia first.");
+      return false;
+    }
+
     setClaiming(true);
     setError(null);
     setResult(null);
+
     try {
-      const res = await fetch("/api/faucet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address }),
+      // Check onchain cooldown before prompting wallet
+      const waitSec = await client.readContract({
+        address: BASE_SEPOLIA_CONFIG.contracts.faucet,
+        abi: MergedTestnetFaucetAbi,
+        functionName: "secondsUntilNextClaim",
+        args: [address],
       });
-      const data = (await res.json()) as FaucetClaimResult & { error?: string };
-      if (!res.ok) {
-        setError(data.error ?? "Failed to mint testnet tokens.");
+      if (waitSec > 0n) {
+        setError(`Faucet cooldown active. Please wait ${waitSec.toString()}s before minting again.`);
         return false;
       }
-      setResult(data);
+
+      const prepared = buildFaucetClaimTx();
+      const estimated = await client.estimateGas({
+        account: address,
+        to: prepared.to,
+        data: prepared.data,
+      });
+      const gas = (estimated * 125n) / 100n;
+
+      setPhase("confirming");
+      const hash = await sendTransactionAsync({
+        chainId: BASE_SEPOLIA_CHAIN_ID,
+        to: prepared.to,
+        data: prepared.data,
+        gas: gas < 180_000n ? 180_000n : gas,
+      });
+
+      setPhase("pending");
+      const receipt = await client.waitForTransactionReceipt({ hash });
+      if (receipt.status !== "success") {
+        setError("Mint transaction reverted onchain.");
+        return false;
+      }
+
+      setResult({
+        ok: true,
+        txHash: hash,
+        explorerUrl: getTxExplorerUrl(hash),
+      });
       await queryClient.invalidateQueries({ queryKey: ["merged"] });
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Network error while requesting tokens.");
+      setError(decodeProtocolError(err));
       return false;
     } finally {
       setClaiming(false);
+      setPhase("idle");
     }
-  }, [address, queryClient]);
+  }, [address, isConnected, chainId, client, sendTransactionAsync, queryClient]);
 
   const reset = useCallback(() => {
     setResult(null);
     setError(null);
   }, []);
 
-  return { claim, claiming, result, error, reset };
+  return { claim, claiming, phase, result, error, reset };
 }
 
 export function useRefreshProtocol() {

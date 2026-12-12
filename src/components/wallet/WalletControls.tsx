@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
   ChevronDown,
@@ -14,13 +16,87 @@ import {
   X,
 } from "lucide-react";
 import { formatUnits } from "viem";
-import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import { useAccount, useConnect, useDisconnect, useSwitchChain, type Connector } from "wagmi";
 import { useTheme } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CHAIN_ID, getAddressExplorerUrl } from "@/config/chains";
 import { useFaucetClaim, useWalletTokenBalances } from "@/hooks/useMergedData";
 import { formatUsdc } from "@/lib/formatting/format";
 import { shortenAddress } from "@/lib/utils";
+
+function CoinbaseWalletIcon() {
+  return (
+    <svg viewBox="0 0 32 32" className="w-8 h-8 rounded-lg shrink-0" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#0052FF" />
+      <circle cx="16" cy="16" r="9.5" fill="#FFFFFF" />
+      <rect x="12.75" y="12.75" width="6.5" height="6.5" rx="1.6" fill="#0052FF" />
+    </svg>
+  );
+}
+
+function MetaMaskWalletIcon() {
+  return (
+    <svg viewBox="0 0 32 32" className="w-8 h-8 rounded-lg shrink-0" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#FFF4EC" />
+      <path d="M24.8 6.5L17.4 12l1.4-3.3L24.8 6.5z" fill="#E17726" />
+      <path d="M7.2 6.5l7.3 5.6-1.3-3.4L7.2 6.5z" fill="#E27625" />
+      <path d="M22.2 21.2l-2 3 4.2 1.2 1.2-4.1-3.4-.1z" fill="#E27625" />
+      <path d="M6.4 21.3l1.2 4.1 4.2-1.2-2-3-3.4.1z" fill="#E27625" />
+      <path d="M11.6 15.1l-1.2 1.8 4.2.2-.1-4.5-2.9 2.5z" fill="#E27625" />
+      <path d="M20.4 15.1l-3-2.6-.1 4.6 4.2-.2-1.1-1.8z" fill="#E27625" />
+      <path d="M11.8 24.2l2.5-1.2-2.2-1.7-.3 2.9z" fill="#E27625" />
+      <path d="M17.7 23l2.5 1.2-.3-2.9-2.2 1.7z" fill="#E27625" />
+      <path d="M14.3 23l-.2-2.2 3.8 0-.2 2.2-1.7.8-1.7-.8z" fill="#D5BFB2" />
+      <path d="M14.6 17.1l-2.6-.8 1.9-.9.7 1.7zM17.4 17.1l.7-1.7 1.9.9-2.6.8z" fill="#233447" />
+    </svg>
+  );
+}
+
+function BrowserWalletIcon() {
+  return (
+    <div className="w-8 h-8 rounded-lg bg-[#EBF1FF] dark:bg-[#172544] flex items-center justify-center shrink-0">
+      <Wallet className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+    </div>
+  );
+}
+
+function WalletConnectorIcon({ connector }: { connector: Connector }) {
+  const name = connector.name.toLowerCase();
+  const id = connector.id.toLowerCase();
+
+  if (connector.icon) {
+    return (
+      <img
+        src={connector.icon}
+        alt={connector.name}
+        width={32}
+        height={32}
+        className="w-8 h-8 rounded-lg object-contain shrink-0"
+      />
+    );
+  }
+  if (name.includes("coinbase") || id.includes("coinbase")) {
+    return <CoinbaseWalletIcon />;
+  }
+  if (name.includes("metamask") || id.includes("metamask")) {
+    return <MetaMaskWalletIcon />;
+  }
+  return <BrowserWalletIcon />;
+}
+
+function getConnectorLabel(connector: Connector): { title: string; subtitle: string } {
+  const lower = connector.name.toLowerCase();
+  if (lower.includes("coinbase")) {
+    return { title: "Coinbase Wallet", subtitle: "Smart Wallet & Extension" };
+  }
+  if (lower.includes("metamask")) {
+    return { title: "MetaMask", subtitle: "Browser Extension" };
+  }
+  if (lower === "injected") {
+    return { title: "Browser Wallet", subtitle: "MetaMask, Rabby, or Injected" };
+  }
+  return { title: connector.name, subtitle: "Detected Wallet" };
+}
 
 export function WalletControls() {
   const { theme, toggleTheme } = useTheme();
@@ -39,8 +115,120 @@ export function WalletControls() {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen]);
+
   const connected = mounted && isConnected && Boolean(address);
   const wrongNetwork = connected && chainId !== BASE_SEPOLIA_CHAIN_ID;
+
+  // Deduplicate generic "Injected" if specific EIP-6963 browser wallets are already discovered
+  const visibleConnectors = (() => {
+    const hasSpecificInjected = connectors.some(
+      (c) => c.id !== "injected" && c.id !== "coinbaseWalletSDK" && c.type === "injected"
+    );
+    return connectors.filter((c) => !(hasSpecificInjected && c.id === "injected"));
+  })();
+
+  const modalPortal =
+    mounted && typeof document !== "undefined"
+      ? createPortal(
+          <AnimatePresence>
+            {modalOpen ? (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="wallet-modal-title"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#090C14]/55 backdrop-blur-md"
+                onClick={() => setModalOpen(false)}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                  className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6 space-y-5 shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <h2 id="wallet-modal-title" className="text-lg font-bold tracking-tight">
+                        Connect Wallet
+                      </h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Choose a non-custodial wallet to connect on Base Sepolia.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Close wallet dialog"
+                      onClick={() => setModalOpen(false)}
+                      className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {visibleConnectors.map((connector) => {
+                      const meta = getConnectorLabel(connector);
+                      return (
+                        <button
+                          key={connector.uid}
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => {
+                            connect(
+                              { connector, chainId: BASE_SEPOLIA_CHAIN_ID },
+                              { onSuccess: () => setModalOpen(false) }
+                            );
+                          }}
+                          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[var(--bg-elevated)] hover:border-[#0047FF] border border-[var(--border-subtle)] text-left transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <WalletConnectorIcon connector={connector} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                                {meta.title}
+                              </p>
+                              <p className="text-[11px] text-[var(--text-muted)] truncate">
+                                {meta.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-medium text-[#0047FF] shrink-0">
+                            {isPending ? "Connecting…" : "Connect"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {error ? (
+                    <p className="text-xs text-[var(--status-danger)] bg-[var(--status-danger-bg)] rounded-xl px-3.5 py-2.5">
+                      {error.message.split("\n")[0]}
+                    </p>
+                  ) : null}
+
+                  <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-1 border-t border-[var(--border-subtle)]">
+                    Connected to Base Sepolia. Never send mainnet assets to testnet contracts.
+                  </p>
+                </motion.div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>,
+          document.body
+        )
+      : null;
 
   return (
     <div className="flex items-center gap-2.5 relative shrink-0 whitespace-nowrap">
@@ -92,7 +280,7 @@ export function WalletControls() {
           </Button>
 
           {accountMenuOpen ? (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-xl p-4 z-50 space-y-3">
+            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-xl p-4 z-50 space-y-3 whitespace-normal">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[var(--text-secondary)]">
                   Connected Wallet
@@ -101,13 +289,13 @@ export function WalletControls() {
                   href={getAddressExplorerUrl(address)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-[#3B82F6] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-[#0047FF] hover:underline"
                 >
                   BaseScan
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
-              <p className="font-mono text-xs text-[var(--text-primary)] break-all bg-[var(--bg-elevated)] rounded-lg px-2.5 py-2">
+              <p className="font-mono text-xs text-[var(--text-primary)] break-all bg-[var(--bg-elevated)] rounded-xl px-3 py-2">
                 {address}
               </p>
 
@@ -136,60 +324,44 @@ export function WalletControls() {
                 </div>
               </div>
 
-              {/* Base Sepolia Faucet */}
+              {/* Wallet-Signed Base Sepolia Faucet */}
               <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
                 <Button
                   size="sm"
-                  variant="secondary"
                   className="w-full justify-center"
-                  disabled={faucet.claiming}
+                  disabled={faucet.claiming || wrongNetwork}
                   onClick={() => void faucet.claim()}
                 >
                   {faucet.claiming ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      Minting on Base Sepolia…
+                      {faucet.phase === "confirming"
+                        ? "Sign in wallet…"
+                        : "Minting on Base Sepolia…"}
                     </>
                   ) : (
                     <>
-                      <Droplets className="w-3.5 h-3.5 text-[#0052FF]" />
-                      Get Test Tokens (10k mUSDC + 50 AAPL/NVDA)
+                      <Droplets className="w-3.5 h-3.5" />
+                      Mint Test Tokens (10k mUSDC + 50 AAPL/NVDA)
                     </>
                   )}
                 </Button>
 
                 {faucet.result ? (
-                  <div className="rounded-lg bg-[var(--status-healthy-bg)] border border-[var(--status-healthy)]/30 p-2 text-[11px] space-y-1">
+                  <div className="rounded-xl bg-[var(--status-healthy-bg)] border border-[var(--status-healthy)]/30 p-2.5 text-[11px] space-y-1">
                     <p className="font-medium text-[var(--status-healthy)] flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Minted 10,000 mUSDC, 50 mAAPL &amp; 50 mNVDA
                     </p>
-                    <div className="flex items-center gap-2.5 text-[#3B82F6]">
-                      <a
-                        href={faucet.result.transactions.mUSDC.explorerUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:underline"
-                      >
-                        mUSDC tx
-                      </a>
-                      <a
-                        href={faucet.result.transactions.mAAPL.explorerUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:underline"
-                      >
-                        mAAPL tx
-                      </a>
-                      <a
-                        href={faucet.result.transactions.mNVDA.explorerUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:underline"
-                      >
-                        mNVDA tx
-                      </a>
-                    </div>
+                    <a
+                      href={faucet.result.explorerUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#0047FF] hover:underline"
+                    >
+                      View transaction on BaseScan
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
                 ) : null}
 
@@ -220,68 +392,7 @@ export function WalletControls() {
         </Button>
       )}
 
-      {/* Wallet Connection Dialog */}
-      {modalOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="wallet-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 space-y-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 id="wallet-modal-title" className="text-base font-semibold">
-                  Connect to Base Sepolia
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Non-custodial wallet connection
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close wallet dialog"
-                onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              {connectors.map((connector) => (
-                <button
-                  key={connector.uid}
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => {
-                    connect(
-                      { connector, chainId: BASE_SEPOLIA_CHAIN_ID },
-                      { onSuccess: () => setModalOpen(false) }
-                    );
-                  }}
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[var(--bg-elevated)] hover:border-[#0052FF] border border-[var(--border-subtle)] text-sm font-medium transition-colors cursor-pointer"
-                >
-                  <span>{connector.name}</span>
-                  <span className="text-xs text-[var(--text-secondary)]">Base Sepolia</span>
-                </button>
-              ))}
-            </div>
-
-            {error ? (
-              <p className="text-xs text-[var(--status-danger)]">{error.message}</p>
-            ) : null}
-
-            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-              Connected to Base Sepolia. Never send mainnet assets to testnet contracts.
-            </p>
-          </div>
-        </div>
-      ) : null}
+      {modalPortal}
     </div>
   );
 }

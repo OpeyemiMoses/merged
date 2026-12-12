@@ -271,12 +271,12 @@ function SupplyFlowInner() {
                   {faucet.claiming ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      Minting…
+                      {faucet.phase === "confirming" ? "Sign in wallet…" : "Minting…"}
                     </>
                   ) : (
                     <>
                       <Droplets className="w-3.5 h-3.5" />
-                      Get 10k mUSDC
+                      Mint 10k mUSDC
                     </>
                   )}
                 </Button>

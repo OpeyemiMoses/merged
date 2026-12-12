@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, BarChart3, Coins, ShieldCheck } from "lucide-react";
+import { LiquidationPanel } from "@/components/markets/LiquidationPanel";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import {
   Button,
@@ -16,7 +17,7 @@ import { useMarkets } from "@/hooks/useMergedData";
 import { formatBpsPercent, formatRayPercent, formatUsdc } from "@/lib/formatting/format";
 import { cn, getMascotForTokenAddress } from "@/lib/utils";
 
-type FilterType = "ALL" | "ISOLATED" | "PORTFOLIO";
+type FilterType = "ALL" | "ISOLATED" | "PORTFOLIO" | "LIQUIDATIONS";
 
 export default function MarketsPage() {
   const { data: markets, isLoading } = useMarkets();
@@ -47,7 +48,7 @@ export default function MarketsPage() {
           aria-label="Filter markets by type"
           className="inline-flex items-center gap-6 self-start pb-1"
         >
-          {(["ALL", "ISOLATED", "PORTFOLIO"] as const).map((tab) => (
+          {(["ALL", "ISOLATED", "PORTFOLIO", "LIQUIDATIONS"] as const).map((tab) => (
             <button
               key={tab}
               role="tab"
@@ -60,12 +61,22 @@ export default function MarketsPage() {
                   : "text-[var(--text-secondary)] hover:text-[#0047FF]"
               )}
             >
-              {tab === "ALL" ? "All Markets" : tab === "ISOLATED" ? "Isolated" : "Unified Portfolio"}
+              {tab === "ALL"
+                ? "All Markets"
+                : tab === "ISOLATED"
+                  ? "Isolated"
+                  : tab === "PORTFOLIO"
+                    ? "Unified Portfolio"
+                    : "Liquidations"}
             </button>
           ))}
         </div>
       </div>
 
+      {filter === "LIQUIDATIONS" ? (
+        <LiquidationPanel />
+      ) : (
+        <>
       {/* Desktop Table */}
       <Card className="hidden lg:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -303,6 +314,8 @@ export default function MarketsPage() {
           ))}
         </div>
       </Card>
+        </>
+      )}
     </DashboardEntrance>
   );
 }

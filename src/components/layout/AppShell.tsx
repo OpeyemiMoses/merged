@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   BarChart3,
+  Bot,
   Briefcase,
   Coins,
   ExternalLink,
@@ -25,6 +26,7 @@ const APP_NAV = [
   { href: "/app/markets", label: "Markets", icon: BarChart3 },
   { href: "/app/borrow", label: "Borrow", icon: Landmark },
   { href: "/app/supply", label: "Supply", icon: Coins },
+  { href: "/app/agent", label: "Agent", icon: Bot },
   { href: "/app/portfolio", label: "Portfolio", icon: Briefcase },
   { href: "/app/activity", label: "Activity", icon: Activity },
 ];

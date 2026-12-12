@@ -10,6 +10,7 @@ import {
   LendingPoolAbi,
   LiquidationEngineAbi,
   MarketRegistryAbi,
+  MergedRepayAgentAbi,
   MergedTestnetFaucetAbi,
   MockB20TokenAbi,
   MockUSDCAbi,
@@ -29,6 +30,7 @@ const ALL_ERROR_ABIS = [
   ...LiquidationEngineAbi,
   ...OracleAdapterAbi,
   ...MarketRegistryAbi,
+  ...MergedRepayAgentAbi,
   ...MergedTestnetFaucetAbi,
   ...MockB20TokenAbi,
   ...MockUSDCAbi,
@@ -72,7 +74,22 @@ function formatFriendlyErrorName(errorName: string, args?: readonly unknown[]): 
     case "ZeroAmount":
       return "Enter an amount greater than zero.";
     case "NoDebt":
+    case "NoDebtToRepay":
       return "This position currently has zero debt to repay.";
+    case "PolicyDisabled":
+      return "Auto-Repay Guard is currently disabled for this market.";
+    case "InvalidPolicyParams":
+      return "Trigger Health Factor must be at least 1.05 and below the Target Health Factor.";
+    case "PositionAboveTrigger":
+      return "Position is currently healthy above its Auto-Repay trigger threshold.";
+    case "UnauthorizedExecutor":
+      return "Only the borrower or their authorized delegate can run manual agent repayments.";
+    case "InsufficientAllowanceOrBalance":
+      return "Not enough wallet mUSDC balance or Agent spending allowance to execute repayment.";
+    case "InvalidTargetHealthFactor":
+      return "Target Health Factor must be higher than your current Health Factor and above 1.00.";
+    case "OracleInvalidForTargetCalculation":
+      return "Price feed is paused or stale; use a fixed amount or Full Repay instead.";
     case "ERC20InsufficientAllowance":
       return "Token allowance is too low. Approve spending first.";
     case "ERC20InsufficientBalance":

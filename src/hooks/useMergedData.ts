@@ -9,7 +9,7 @@ import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { BASE_SEPOLIA_MARKETS } from "@/config/markets";
 import { readB20UserBalance } from "@/lib/b20/b20Adapter";
 import { verifyAllowlistedAssets } from "@/lib/b20/stockDiscovery";
-import { IB20TokenAbi, MergedTestnetFaucetAbi } from "@/lib/contracts/abis";
+import { IB20TokenAbi, MergedRepayAgentAbi, MergedTestnetFaucetAbi } from "@/lib/contracts/abis";
 import {
   readAllMarketSnapshots,
   readProtocolTransparencySnapshot,
@@ -245,6 +245,119 @@ export function useFaucetClaim() {
   }, []);
 
   return { claim, claiming, phase, result, error, reset };
+}
+
+export interface AgentMarketPolicySnapshot {
+  marketId: Hex;
+  marketKey: string;
+  marketName: string;
+  enabled: boolean;
+  triggerHealthFactorWad: bigint;
+  targetHealthFactorWad: bigint;
+  maxRepayPerTx: bigint;
+  cooldownSeconds: bigint;
+  repayFullOnTrigger: boolean;
+  lastExecutedAt: bigint;
+  totalRepaidByAgent: bigint;
+  executionCount: bigint;
+  preview: {
+    eligible: boolean;
+    statusCode: number;
+    currentHealthFactorWad: bigint;
+    recommendedRepayAssets: bigint;
+    projectedHealthFactorWad: bigint;
+  };
+}
+
+export interface AgentAccountSnapshot {
+  borrower: Address;
+  authorizedDelegate: Address;
+  usdcAllowanceToAgent: bigint;
+  usdcWalletBalance: bigint;
+  policies: AgentMarketPolicySnapshot[];
+}
+
+export function useAgentState(targetBorrower?: Address) {
+  const { address } = useAccount();
+  const borrower = targetBorrower ?? address;
+  const client = useBaseSepoliaClient();
+
+  return useQuery<AgentAccountSnapshot | null>({
+    queryKey: ["merged", "repayAgent", borrower],
+    enabled: Boolean(borrower),
+    queryFn: async () => {
+      if (!borrower) return null;
+      const agentAddr = BASE_SEPOLIA_CONFIG.contracts.repayAgent;
+
+      const [authorizedDelegate, usdcAllowanceToAgent, usdcWalletBalance, ...perMarket] =
+        await Promise.all([
+          client.readContract({
+            address: agentAddr,
+            abi: MergedRepayAgentAbi,
+            functionName: "authorizedDelegate",
+            args: [borrower],
+          }),
+          client.readContract({
+            address: BASE_SEPOLIA_CONFIG.contracts.usdc,
+            abi: IB20TokenAbi,
+            functionName: "allowance",
+            args: [borrower, agentAddr],
+          }),
+          client.readContract({
+            address: BASE_SEPOLIA_CONFIG.contracts.usdc,
+            abi: IB20TokenAbi,
+            functionName: "balanceOf",
+            args: [borrower],
+          }),
+          ...BASE_SEPOLIA_MARKETS.map(async (m) => {
+            const [policy, preview] = await Promise.all([
+              client.readContract({
+                address: agentAddr,
+                abi: MergedRepayAgentAbi,
+                functionName: "getPolicy",
+                args: [m.id, borrower],
+              }),
+              client.readContract({
+                address: agentAddr,
+                abi: MergedRepayAgentAbi,
+                functionName: "previewAutoRepay",
+                args: [m.id, borrower],
+              }),
+            ]);
+            return {
+              marketId: m.id,
+              marketKey: m.key,
+              marketName: m.name,
+              enabled: policy.enabled,
+              triggerHealthFactorWad: policy.triggerHealthFactorWad,
+              targetHealthFactorWad: policy.targetHealthFactorWad,
+              maxRepayPerTx: policy.maxRepayPerTx,
+              cooldownSeconds: policy.cooldownSeconds,
+              repayFullOnTrigger: policy.repayFullOnTrigger,
+              lastExecutedAt: policy.lastExecutedAt,
+              totalRepaidByAgent: policy.totalRepaidByAgent,
+              executionCount: policy.executionCount,
+              preview: {
+                eligible: preview[0],
+                statusCode: Number(preview[1]),
+                currentHealthFactorWad: preview[2],
+                recommendedRepayAssets: preview[3],
+                projectedHealthFactorWad: preview[4],
+              },
+            };
+          }),
+        ]);
+
+      return {
+        borrower,
+        authorizedDelegate,
+        usdcAllowanceToAgent,
+        usdcWalletBalance,
+        policies: perMarket,
+      };
+    },
+    refetchInterval: 15_000,
+  });
 }
 
 export function useRefreshProtocol() {

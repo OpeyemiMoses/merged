@@ -581,9 +581,14 @@ export default function LandingPage() {
                 text="Don't interrupt a long-term stock position just to access working liquidity. Keep your exposure intact and settle whenever it fits your timeline."
                 className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed"
               />
-              <div>
+              <div className="flex flex-wrap items-center gap-3">
                 <Link href="/app/borrow">
                   <Button size="md">Calculate Borrow Power</Button>
+                </Link>
+                <Link href="/app/agent">
+                  <Button size="md" variant="secondary">
+                    Open Repay Agent
+                  </Button>
                 </Link>
               </div>
             </ScrollReveal>
@@ -611,7 +616,7 @@ export default function LandingPage() {
                   granularity="word"
                   stepDelay={0.024}
                   showCursor
-                  text="“Repay partially anytime to trim debt, or use Full Repay to settle exact accrued interest to zero and unlock 100% of your shares.”"
+                  text="“Repay anytime by command through the Merged Repay Agent, arm 24/7 automatic Health Factor protection, or settle 100% of accrued debt to zero.”"
                   className="font-display text-xl sm:text-2xl font-bold tracking-tight leading-snug"
                 />
 
@@ -1158,6 +1163,11 @@ export default function LandingPage() {
                 <li>
                   <Link href="/app/supply" className="hover:text-white transition-colors">
                     Supply Vaults
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/app/agent" className="hover:text-white transition-colors">
+                    Repay Agent
                   </Link>
                 </li>
               </ul>

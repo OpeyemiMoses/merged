@@ -50,8 +50,9 @@ pnpm run dev
 3. **Mint Free Test Assets (Wallet-Signed Faucet):** Open your connected wallet dropdown in the top right and click **Mint Test Tokens** to sign an onchain `claimBundle()` transaction on `MergedTestnetFaucet`. This mints `10,000 mUSDC`, `50 mAAPL`, and `50 mNVDA` directly to your wallet (60-second cooldown). Click **Add tokens to wallet** right below to import all 3 test tokens in one click.
 4. **Supply USDC (`/app/supply`):** Choose any of the 3 vaults (`mAAPL / USDC Isolated`, `mNVDA / USDC Isolated`, or `B20 Unified Portfolio / USDC`), approve `mUSDC`, deposit, and verify your live claim and share balance.
 5. **Borrow Against Stock Collateral (`/app/borrow`):** Select a market, approve and deposit `mAAPL` or `mNVDA`, inspect the live **Health Factor** and **Est. Liquidation Price** preview, and borrow `mUSDC`.
-6. **Manage & Repay (`/app/portfolio` -> `/app/positions/[positionId]`):** Inspect your combined portfolio metrics, make a partial repayment or click **Full Repay** (dust-safe repayment settling accrued debt to zero), and withdraw your shares.
-7. **Inspect Activity, Liquidations & Live Base B20 Directory (`/app/activity` and `/app/markets`):** Verify that `/app/activity` shows only your connected wallet's confirmed Base Sepolia transactions with BaseScan links, inspect borrower health on the permissionless **Liquidations** tab, and browse live Coinbase Base B20 stocks, Chainlink NAV feeds, and corporate actions on the **Base B20 Directory** tab.
+6. **Use the Repay Agent (`/app/agent`):** Grant a bounded non-custodial `mUSDC` spending cap (revocable anytime), type plain-English commands like `"Repay $500 on AAPL"`, `"Restore HF to 2.2"`, or `"Repay all"`, or arm a 24/7 **Auto-Repay Guard Policy** so your loan automatically repays if Health Factor drops below your chosen trigger.
+7. **Manage & Repay (`/app/portfolio` -> `/app/positions/[positionId]`):** Inspect your combined portfolio metrics, make a partial repayment or click **Full Repay** (dust-safe repayment settling accrued debt to zero), and withdraw your shares.
+8. **Inspect Activity, Liquidations & Live Base B20 Directory (`/app/activity` and `/app/markets`):** Verify that `/app/activity` shows only your connected wallet's confirmed Base Sepolia transactions with BaseScan links, inspect borrower health on the permissionless **Liquidations** tab, and browse live Coinbase Base B20 stocks, Chainlink NAV feeds, and corporate actions on the **Base B20 Directory** tab.
 
 ### Key Features to Test
 
@@ -60,6 +61,7 @@ pnpm run dev
 - Live onchain Health Factor, LTV, Borrow Power, and exact Liquidation Price simulation
 - Real-time ERC-4626 USDC Supply Vaults with free-liquidity withdrawal bounds
 - Dust-safe partial and full repayment (`repayMax` semantics)
+- **Autonomous Repay Agent (`/app/agent`):** Non-custodial `MergedRepayAgent` smart contract for on-demand plain-English repayments, target Health Factor restoration, and 24/7 permissionless Auto-Repay Guard protection
 - Permissionless liquidation scanner and atomic execution (`LiquidationEngine`)
 - Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Chainlink NAV feed mappings, and real-time corporate actions feed
 - ERC-8021 Base Builder Codes transaction attribution suffix (`src/lib/contracts/builderCode.ts`) and ERC-8056 `balanceOfUI` adapter support
@@ -77,6 +79,7 @@ Core protocol contracts are verified via Sourcify on chain `84532` and live on B
 | `PositionManager` | `0xd641F9405Ba2eBd6041A015994c184A4484017De` | [BaseScan](https://sepolia.basescan.org/address/0xd641F9405Ba2eBd6041A015994c184A4484017De) |
 | `LiquidationEngine` | `0x6065F43061602a0094BB6bB9EA57d26573da3660` | [BaseScan](https://sepolia.basescan.org/address/0x6065F43061602a0094BB6bB9EA57d26573da3660) |
 | `ProtocolReserve` | `0x6404785812410187175e01d854426Dc612AfAb0C` | [BaseScan](https://sepolia.basescan.org/address/0x6404785812410187175e01d854426Dc612AfAb0C) |
+| `MergedRepayAgent` | `0x91c3787a30F034990283d5E77Bc7820C6172e9C3` | [BaseScan](https://sepolia.basescan.org/address/0x91c3787a30F034990283d5E77Bc7820C6172e9C3) |
 | `MergedTestnetFaucet` | `0x2D40e9a67C82a2f7a92a6f22A8fDB559F7b79182` | [BaseScan](https://sepolia.basescan.org/address/0x2D40e9a67C82a2f7a92a6f22A8fDB559F7b79182) |
 | `MockUSDC` (`mUSDC`) | `0x694d026698354D7958C350384BB6756C77D2Bc05` | [BaseScan](https://sepolia.basescan.org/address/0x694d026698354D7958C350384BB6756C77D2Bc05) |
 | `mAAPL` (Mock B20) | `0x01F7c215b1425C581136fB3E08E2741bf03f36B3` | [BaseScan](https://sepolia.basescan.org/address/0x01F7c215b1425C581136fB3E08E2741bf03f36B3) |
@@ -90,8 +93,8 @@ pnpm run test:live
 
 ### Testing Evidence
 
-- **Foundry Smart Contracts (`forge test`):** `17/17` tests passing, including 256 fuzz runs and 2,048 stateful invariant calls validating all 20 protocol invariants.
-- **TypeScript SDK & Live Chain Integration (`vitest`):** `13/13` pure BigInt risk/oracle/allowlist/ERC-8021/B20 unit tests passing and `4/4` live Base Sepolia integration tests passing (`17/17` total).
+- **Foundry Smart Contracts (`forge test`):** `21/21` tests passing, including `MergedRepayAgent` tests, 256 fuzz runs, and 2,048 stateful invariant calls validating all 20 protocol invariants.
+- **TypeScript SDK & Live Chain Integration (`vitest`):** `15/15` pure BigInt risk/oracle/allowlist/ERC-8021/B20/Agent-planner unit tests passing and `4/4` live Base Sepolia integration tests passing (`19/19` total).
 - **Build & Type Safety:** `tsc --noEmit` (`0` errors) and `next build` (`0` warnings, `0` errors across all routes).
 
 ### Important Notes
@@ -203,6 +206,7 @@ Full ecosystem notes are documented in [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md).
 | `/app/markets/[marketId]` | Individual market telemetry, interactive kinked interest rate curve, and oracle/risk parameters |
 | `/app/borrow` | Guided deposit + borrow flow with real-time allowance checks, Health Factor, and Liquidation Price |
 | `/app/supply` | ERC-4626 USDC deposit and free-liquidity-bounded withdrawal flow across all 3 vaults |
+| `/app/agent` | Non-custodial Repay Agent console (repay anytime by command) + 24/7 Auto-Repay Guard policies & runner |
 | `/app/portfolio` | Combined supplier claims, locked collateral, active debt, and available borrow capacity |
 | `/app/positions/[positionId]` | Position health monitor, partial/full dust-safe repayment, add collateral, safe max withdrawal |
 | `/app/activity` | Connected wallet's personal Base Sepolia transaction history with direct BaseScan links |

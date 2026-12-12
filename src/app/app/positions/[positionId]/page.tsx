@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AlertTriangle, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bot, CheckCircle2 } from "lucide-react";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
@@ -319,7 +319,15 @@ export default function PositionDetailPage() {
             stagger={0.045}
             className="text-3xl font-bold tracking-tight"
           />
-          {position ? <HealthBadge healthFactorWad={position.healthFactorWad} /> : null}
+          <div className="flex flex-wrap items-center gap-3">
+            {position ? <HealthBadge healthFactorWad={position.healthFactorWad} /> : null}
+            <Link href={`/app/agent?market=${market.descriptor.key}`}>
+              <Button size="sm" variant="secondary">
+                <Bot className="w-3.5 h-3.5 text-[#0047FF]" aria-hidden="true" />
+                Auto-Repay Agent
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
 

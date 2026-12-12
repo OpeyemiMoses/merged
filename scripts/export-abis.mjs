@@ -21,6 +21,7 @@ const ARTIFACTS = [
   ["MockB20TokenAbi", "MockB20Token.sol/MockB20Token.json"],
   ["MockUSDCAbi", "MockUSDC.sol/MockUSDC.json"],
   ["MergedTestnetFaucetAbi", "MergedTestnetFaucet.sol/MergedTestnetFaucet.json"],
+  ["MergedRepayAgentAbi", "MergedRepayAgent.sol/MergedRepayAgent.json"],
   ["IAggregatorV3Abi", "IAggregatorV3.sol/IAggregatorV3.json"],
 ];
 

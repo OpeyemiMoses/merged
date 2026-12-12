@@ -6,6 +6,7 @@ import { getMarketById } from "../../config/markets";
 import {
   IB20TokenAbi,
   LiquidationEngineAbi,
+  MergedRepayAgentAbi,
   MergedTestnetFaucetAbi,
   PositionManagerAbi,
   SupplyVaultAbi,
@@ -253,5 +254,153 @@ export function buildLiquidateTx(params: {
       ],
     }),
     description: `Liquidate unhealthy position for ${params.borrower}`,
+  };
+}
+
+export function buildAgentSetPolicyTx(params: {
+  chainId?: number;
+  marketId: Hex;
+  enabled: boolean;
+  triggerHealthFactorWad: bigint;
+  targetHealthFactorWad: bigint;
+  maxRepayPerTx: bigint;
+  cooldownSeconds: bigint;
+  repayFullOnTrigger: boolean;
+}): PreparedTransaction {
+  const chainId = params.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+  const market = getMarketById(params.marketId);
+  if (!market) throw new Error(`Unknown marketId: ${params.marketId}`);
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.repayAgent,
+    data: encodeFunctionData({
+      abi: MergedRepayAgentAbi,
+      functionName: "setPolicy",
+      args: [
+        params.marketId,
+        params.enabled,
+        params.triggerHealthFactorWad,
+        params.targetHealthFactorWad,
+        params.maxRepayPerTx,
+        params.cooldownSeconds,
+        params.repayFullOnTrigger,
+      ],
+    }),
+    description: `${params.enabled ? "Arm" : "Update"} Auto-Repay Guard for ${market.name}`,
+  };
+}
+
+export function buildAgentDisablePolicyTx(params: {
+  chainId?: number;
+  marketId: Hex;
+}): PreparedTransaction {
+  const chainId = params.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+  const market = getMarketById(params.marketId);
+  if (!market) throw new Error(`Unknown marketId: ${params.marketId}`);
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.repayAgent,
+    data: encodeFunctionData({
+      abi: MergedRepayAgentAbi,
+      functionName: "disablePolicy",
+      args: [params.marketId],
+    }),
+    description: `Disable Auto-Repay Guard for ${market.name}`,
+  };
+}
+
+export function buildAgentSetDelegateTx(params: {
+  chainId?: number;
+  delegate: Address;
+}): PreparedTransaction {
+  const chainId = params.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.repayAgent,
+    data: encodeFunctionData({
+      abi: MergedRepayAgentAbi,
+      functionName: "setAuthorizedDelegate",
+      args: [params.delegate],
+    }),
+    description: "Update authorized repay delegate",
+  };
+}
+
+export function buildAgentRepayNowTx(params: {
+  chainId?: number;
+  marketId: Hex;
+  borrower: Address;
+  assets: bigint;
+  repayAll?: boolean;
+}): PreparedTransaction {
+  const chainId = params.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+  const market = getMarketById(params.marketId);
+  if (!market) throw new Error(`Unknown marketId: ${params.marketId}`);
+  const amount = params.repayAll ? (1n << 256n) - 1n : params.assets;
+  if (!params.repayAll) assertPositiveAmount(amount, "Agent repay amount");
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.repayAgent,
+    data: encodeFunctionData({
+      abi: MergedRepayAgentAbi,
+      functionName: "executeRepayNow",
+      args: [params.marketId, params.borrower, amount],
+    }),
+    description: params.repayAll
+      ? `Agent Full Repay in ${market.name}`
+      : `Agent Repay USDC in ${market.name}`,
+  };
+}
+
+export function buildAgentRepayToTargetHFTx(params: {
+  chainId?: number;
+  marketId: Hex;
+  borrower: Address;
+  targetHealthFactorWad: bigint;
+}): PreparedTransaction {
+  const chainId = params.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+  const market = getMarketById(params.marketId);
+  if (!market) throw new Error(`Unknown marketId: ${params.marketId}`);
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.repayAgent,
+    data: encodeFunctionData({
+      abi: MergedRepayAgentAbi,
+      functionName: "executeRepayToTargetHF",
+      args: [params.marketId, params.borrower, params.targetHealthFactorWad],
+    }),
+    description: `Agent Restore Health Factor in ${market.name}`,
+  };
+}
+
+export function buildAgentAutoRepayTx(params: {
+  chainId?: number;
+  marketId: Hex;
+  borrower: Address;
+}): PreparedTransaction {
+  const chainId = params.chainId ?? BASE_SEPOLIA_CHAIN_ID;
+  assertSupportedTestnetChain(chainId);
+  const market = getMarketById(params.marketId);
+  if (!market) throw new Error(`Unknown marketId: ${params.marketId}`);
+
+  return {
+    chainId,
+    to: BASE_SEPOLIA_CONFIG.contracts.repayAgent,
+    data: encodeFunctionData({
+      abi: MergedRepayAgentAbi,
+      functionName: "executeAutoRepay",
+      args: [params.marketId, params.borrower],
+    }),
+    description: `Execute Auto-Repay Guard in ${market.name}`,
   };
 }

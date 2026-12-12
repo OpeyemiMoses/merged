@@ -24,6 +24,7 @@ const baseSepoliaConfigSchema = z.object({
     sequencerFeed: addressSchema,
     usdc: addressSchema,
     faucet: addressSchema,
+    repayAgent: addressSchema,
   }),
   mockMarkets: z.object({
     mAAPL: addressSchema,

@@ -10,7 +10,8 @@
     "protocolReserve": "0x6404785812410187175e01d854426Dc612AfAb0C",
     "sequencerFeed": "0xA11DB0Bd8f4A47B8CeE677C15A8104d9a3Ff26b9",
     "usdc": "0x694d026698354D7958C350384BB6756C77D2Bc05",
-    "faucet": "0x2D40e9a67C82a2f7a92a6f22A8fDB559F7b79182"
+    "faucet": "0x2D40e9a67C82a2f7a92a6f22A8fDB559F7b79182",
+    "repayAgent": "0x91c3787a30F034990283d5E77Bc7820C6172e9C3"
   },
   "explorerUrl": "https://sepolia.basescan.org",
   "mockMarkets": {

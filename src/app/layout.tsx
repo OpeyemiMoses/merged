@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { buildRouteMetadata, getSiteUrl } from "@/lib/seo/metadata";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -23,11 +24,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Merged | Borrow Against Tokenized Stocks on Base",
-  description:
-    "Non-custodial, open-ended lending protocol for borrowing USDC against tokenized stocks on Base without selling them.",
+  metadataBase: getSiteUrl(),
+  ...buildRouteMetadata({
+    title: "Merged | Borrow Against Tokenized Stocks on Base",
+    description:
+      "Non-custodial, open-ended lending protocol for borrowing USDC against tokenized stocks on Base without selling them.",
+    path: "/",
+  }),
   icons: {
     icon: "/brand/favicon.svg",
+    apple: "/brand/og-card.png",
   },
 };
 

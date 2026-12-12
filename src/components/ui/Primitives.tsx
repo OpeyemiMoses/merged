@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   AlertTriangle,
@@ -161,8 +162,117 @@ export function TestAssetTag({ label = "Test asset, not a real stock" }: { label
   );
 }
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-lg bg-[var(--bg-elevated)]", className)} />;
+export function Skeleton({
+  className,
+  variant = "default",
+}: {
+  className?: string;
+  variant?: "default" | "onBlue";
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "rounded-lg",
+        variant === "onBlue" ? "merged-skeleton-on-blue" : "merged-skeleton",
+        className
+      )}
+    />
+  );
+}
+
+/**
+ * Smooth shimmer-skeleton to content reveal transition.
+ * Crossfades and gently rises live content the moment onchain data arrives.
+ */
+export function SkeletonReveal({
+  isLoading,
+  skeleton,
+  children,
+  className,
+}: {
+  isLoading: boolean;
+  skeleton: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {isLoading ? (
+        <motion.div
+          key="skeleton"
+          initial={{ opacity: 0.9 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.16 } }}
+          className={className}
+        >
+          {skeleton}
+        </motion.div>
+      ) : (
+        <motion.div
+          key="content"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+          className={className}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function InfoTooltip({
+  label,
+  content,
+  tone = "default",
+}: {
+  label: string;
+  content: string;
+  tone?: "default" | "onBlue";
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <span
+      className="relative inline-flex items-center"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label={`Explain ${label}`}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        className={cn(
+          "inline-flex items-center justify-center rounded-full p-0.5 transition-colors cursor-pointer",
+          tone === "onBlue"
+            ? "text-white/65 hover:text-white"
+            : "text-[var(--text-muted)] hover:text-[#0047FF]"
+        )}
+      >
+        <Info className="w-3.5 h-3.5" aria-hidden="true" />
+      </button>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.span
+            role="tooltip"
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.97 }}
+            transition={{ duration: 0.16 }}
+            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 z-40 w-60 rounded-xl bg-[#0A1024] text-white text-[11px] leading-relaxed font-sans font-normal p-3 shadow-xl border border-white/15 pointer-events-none"
+          >
+            {content}
+          </motion.span>
+        ) : null}
+      </AnimatePresence>
+    </span>
+  );
 }
 
 export function EmptyState({

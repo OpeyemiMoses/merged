@@ -23,6 +23,8 @@ import {
   Card,
   HealthBadge,
   OracleStatusBadge,
+  Skeleton,
+  SkeletonReveal,
   TxFeedbackBanner,
 } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
@@ -56,7 +58,7 @@ function BorrowFlowInner() {
   const initialMarketKey = searchParams.get("market") ?? BASE_SEPOLIA_MARKETS[0]!.key;
 
   const { isConnected } = useAccount();
-  const { data: markets } = useMarkets();
+  const { data: markets, isLoading: marketsLoading } = useMarkets();
   const { data: walletBalances } = useWalletTokenBalances();
   const { txState, execute, reset, busy } = useContractAction();
 
@@ -583,59 +585,76 @@ function BorrowFlowInner() {
               {riskPreview ? <HealthBadge healthFactorWad={riskPreview.healthFactorWad} /> : null}
             </div>
 
-            <dl className="space-y-2.5 text-xs tabular-nums">
-              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-secondary)]">Projected Collateral Value</dt>
-                <dd className="font-mono font-semibold">
-                  {riskPreview ? formatWadUsd(riskPreview.collateralValueUsdWad) : "--"}
-                </dd>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-secondary)]">Projected Borrow Power</dt>
-                <dd className="font-mono font-medium">
-                  {riskPreview ? formatWadUsd(riskPreview.borrowPowerUsdWad) : "--"}
-                </dd>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-secondary)]">Projected Total Debt</dt>
-                <dd className="font-mono font-semibold">
-                  {riskPreview ? formatUsdc(riskPreview.debtAssets) : "--"}
-                </dd>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-secondary)]">Projected LTV</dt>
-                <dd className="font-mono font-medium">
-                  {riskPreview ? formatBpsPercent(riskPreview.currentLtvBps) : "0.00%"}
-                </dd>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-secondary)]">
-                  {market?.descriptor.marketType === "ISOLATED"
-                    ? `Est. Liquidation Price (${assetCfg?.symbol ?? "Asset"})`
-                    : "Liquidation Buffer"}
-                </dt>
-                <dd className="text-right">
-                  <span className="font-mono font-semibold text-[var(--status-warn)] block">
-                    {liquidationSummary.label}
-                  </span>
-                  {liquidationSummary.sub ? (
-                    <span className="text-[11px] text-[var(--text-muted)]">
-                      {liquidationSummary.sub}
+            <SkeletonReveal
+              isLoading={marketsLoading || !market}
+              skeleton={
+                <div className="space-y-3 py-1">
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]"
+                    >
+                      <Skeleton className="h-3.5 w-36" />
+                      <Skeleton className="h-3.5 w-20" />
+                    </div>
+                  ))}
+                </div>
+              }
+            >
+              <dl className="space-y-2.5 text-xs tabular-nums">
+                <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                  <dt className="text-[var(--text-secondary)]">Projected Collateral Value</dt>
+                  <dd className="font-mono font-semibold">
+                    {riskPreview ? formatWadUsd(riskPreview.collateralValueUsdWad) : "--"}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                  <dt className="text-[var(--text-secondary)]">Projected Borrow Power</dt>
+                  <dd className="font-mono font-medium">
+                    {riskPreview ? formatWadUsd(riskPreview.borrowPowerUsdWad) : "--"}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                  <dt className="text-[var(--text-secondary)]">Projected Total Debt</dt>
+                  <dd className="font-mono font-semibold">
+                    {riskPreview ? formatUsdc(riskPreview.debtAssets) : "--"}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                  <dt className="text-[var(--text-secondary)]">Projected LTV</dt>
+                  <dd className="font-mono font-medium">
+                    {riskPreview ? formatBpsPercent(riskPreview.currentLtvBps) : "0.00%"}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                  <dt className="text-[var(--text-secondary)]">
+                    {market?.descriptor.marketType === "ISOLATED"
+                      ? `Est. Liquidation Price (${assetCfg?.symbol ?? "Asset"})`
+                      : "Liquidation Buffer"}
+                  </dt>
+                  <dd className="text-right">
+                    <span className="font-mono font-semibold text-[var(--status-warn)] block">
+                      {liquidationSummary.label}
                     </span>
-                  ) : null}
-                </dd>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-secondary)]">Variable Borrow APR</dt>
-                <dd className="font-mono font-medium">
-                  {market ? formatRayPercent(market.borrowAprRay) : "--"}
-                </dd>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <dt className="text-[var(--text-secondary)]">Repayment Deadline</dt>
-                <dd className="font-medium text-[var(--status-healthy)]">Open-ended (None)</dd>
-              </div>
-            </dl>
+                    {liquidationSummary.sub ? (
+                      <span className="text-[11px] text-[var(--text-muted)]">
+                        {liquidationSummary.sub}
+                      </span>
+                    ) : null}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                  <dt className="text-[var(--text-secondary)]">Variable Borrow APR</dt>
+                  <dd className="font-mono font-medium">
+                    {market ? formatRayPercent(market.borrowAprRay) : "--"}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-1.5">
+                  <dt className="text-[var(--text-secondary)]">Repayment Deadline</dt>
+                  <dd className="font-medium text-[var(--status-healthy)]">Open-ended (None)</dd>
+                </div>
+              </dl>
+            </SkeletonReveal>
 
             <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
               <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
@@ -660,7 +679,25 @@ function BorrowFlowInner() {
 
 export default function BorrowPage() {
   return (
-    <Suspense fallback={<div className="text-sm text-[var(--text-secondary)]">Loading borrow workspace…</div>}>
+    <Suspense
+      fallback={
+        <div className="space-y-8" aria-busy="true">
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 space-y-6">
+              <Skeleton className="h-32 w-full rounded-2xl" />
+              <Skeleton className="h-56 w-full rounded-2xl" />
+            </div>
+            <div className="lg:col-span-5">
+              <Skeleton className="h-72 w-full rounded-2xl" />
+            </div>
+          </div>
+        </div>
+      }
+    >
       <BorrowFlowInner />
     </Suspense>
   );

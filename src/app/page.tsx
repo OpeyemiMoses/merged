@@ -32,7 +32,7 @@ import {
   WriteInText,
 } from "@/components/motion/TextAnimations";
 import { useTheme } from "@/components/providers/AppProviders";
-import { Button, GitHubIcon } from "@/components/ui/Primitives";
+import { Button, GitHubIcon, Skeleton, SkeletonReveal } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { useMarkets } from "@/hooks/useMergedData";
 import { formatRayPercent, formatUsdc } from "@/lib/formatting/format";
@@ -246,19 +246,24 @@ export default function LandingPage() {
                   stepDelay={0.018}
                 />
               </div>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
-                <AnimatedMetricValue
-                  value={
-                    isLoading || !liveStats
-                      ? null
-                      : Number(formatUnits(liveStats.supplied, 6))
-                  }
-                  prefix="$"
-                  decimals={0}
-                  delay={0.08}
-                  duration={1150}
-                />
-              </p>
+              <SkeletonReveal
+                isLoading={isLoading || !liveStats}
+                skeleton={<Skeleton variant="onBlue" className="h-8 w-36 mt-1" />}
+              >
+                <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
+                  <AnimatedMetricValue
+                    value={
+                      isLoading || !liveStats
+                        ? null
+                        : Number(formatUnits(liveStats.supplied, 6))
+                    }
+                    prefix="$"
+                    decimals={0}
+                    delay={0.08}
+                    duration={1150}
+                  />
+                </p>
+              </SkeletonReveal>
             </motion.div>
 
             <motion.div
@@ -278,19 +283,24 @@ export default function LandingPage() {
                   stepDelay={0.018}
                 />
               </div>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
-                <AnimatedMetricValue
-                  value={
-                    isLoading || !liveStats
-                      ? null
-                      : Number(formatUnits(liveStats.available, 6))
-                  }
-                  prefix="$"
-                  decimals={0}
-                  delay={0.16}
-                  duration={1150}
-                />
-              </p>
+              <SkeletonReveal
+                isLoading={isLoading || !liveStats}
+                skeleton={<Skeleton variant="onBlue" className="h-8 w-36 mt-1" />}
+              >
+                <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
+                  <AnimatedMetricValue
+                    value={
+                      isLoading || !liveStats
+                        ? null
+                        : Number(formatUnits(liveStats.available, 6))
+                    }
+                    prefix="$"
+                    decimals={0}
+                    delay={0.16}
+                    duration={1150}
+                  />
+                </p>
+              </SkeletonReveal>
             </motion.div>
 
             <motion.div
@@ -649,49 +659,76 @@ export default function LandingPage() {
             </ScrollReveal>
 
             <div className="lg:col-span-7 space-y-3.5">
-              {(markets ?? []).map((m, i) => (
-                <ScrollReveal key={m.descriptor.id} delay={i * 0.08}>
-                  <Link
-                    href={`/app/markets/${m.descriptor.key}`}
-                    className="group block rounded-2xl bg-white text-[#0A1024] px-5 py-4 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)] hover:-translate-y-1 hover:shadow-[0_22px_44px_-14px_rgba(0,0,0,0.36)] transition-all duration-200"
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <img
-                          src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
-                          alt={m.descriptor.name}
-                          width={46}
-                          height={46}
-                          className="w-11 h-11 object-contain shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-display text-sm font-bold truncate">
-                            {m.descriptor.name}
+              <SkeletonReveal
+                isLoading={isLoading || !markets || markets.length === 0}
+                className="space-y-3.5"
+                skeleton={
+                  <>
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl bg-white/12 border border-white/15 px-5 py-4 flex items-center justify-between gap-4"
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <Skeleton variant="onBlue" className="w-11 h-11 rounded-full shrink-0" />
+                          <div className="space-y-2">
+                            <Skeleton variant="onBlue" className="h-4 w-40" />
+                            <Skeleton variant="onBlue" className="h-3 w-28" />
+                          </div>
+                        </div>
+                        <div className="space-y-2 flex flex-col items-end">
+                          <Skeleton variant="onBlue" className="h-4 w-20" />
+                          <Skeleton variant="onBlue" className="h-3 w-32" />
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                }
+              >
+                {(markets ?? []).map((m, i) => (
+                  <ScrollReveal key={m.descriptor.id} delay={i * 0.08}>
+                    <Link
+                      href={`/app/markets/${m.descriptor.key}`}
+                      className="group block rounded-2xl bg-white text-[#0A1024] px-5 py-4 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)] hover:-translate-y-1 hover:shadow-[0_22px_44px_-14px_rgba(0,0,0,0.36)] transition-all duration-200"
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <img
+                            src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                            alt={m.descriptor.name}
+                            width={46}
+                            height={46}
+                            className="w-11 h-11 object-contain shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-display text-sm font-bold truncate">
+                              {m.descriptor.name}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {m.descriptor.marketType} · Free Liquidity
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right font-mono tabular-nums shrink-0">
+                          <p className="text-base font-extrabold text-[#0047FF]">
+                            <AnimatedMetricValue
+                              value={Number(formatUnits(m.availableLiquidity, 6))}
+                              prefix="$"
+                              decimals={0}
+                              delay={i * 0.08 + 0.1}
+                              duration={950}
+                            />
                           </p>
-                          <p className="text-xs text-slate-500">
-                            {m.descriptor.marketType} · Free Liquidity
+                          <p className="text-[11px] text-slate-500">
+                            {formatRayPercent(m.borrowAprRay)} Borrow ·{" "}
+                            {formatRayPercent(m.supplyAprRay)} Supply
                           </p>
                         </div>
                       </div>
-                      <div className="text-right font-mono tabular-nums shrink-0">
-                        <p className="text-base font-extrabold text-[#0047FF]">
-                          <AnimatedMetricValue
-                            value={Number(formatUnits(m.availableLiquidity, 6))}
-                            prefix="$"
-                            decimals={0}
-                            delay={i * 0.08 + 0.1}
-                            duration={950}
-                          />
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          {formatRayPercent(m.borrowAprRay)} Borrow ·{" "}
-                          {formatRayPercent(m.supplyAprRay)} Supply
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                </ScrollReveal>
-              ))}
+                    </Link>
+                  </ScrollReveal>
+                ))}
+              </SkeletonReveal>
             </div>
           </div>
         </section>
@@ -725,7 +762,33 @@ export default function LandingPage() {
               </Link>
             </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <SkeletonReveal
+              isLoading={isLoading || !markets || markets.length === 0}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6"
+              skeleton={
+                <>
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="merged-card rounded-[28px] overflow-hidden flex flex-col"
+                    >
+                      <div className="merged-card-top-wash h-44 flex items-center justify-center relative px-6">
+                        <Skeleton className="w-24 h-24 rounded-full" />
+                        <Skeleton className="absolute top-4 right-4 h-6 w-16 rounded-full" />
+                      </div>
+                      <div className="p-6 space-y-4">
+                        <div className="space-y-2">
+                          <Skeleton className="h-3 w-24" />
+                          <Skeleton className="h-5 w-44" />
+                          <Skeleton className="h-3.5 w-52" />
+                        </div>
+                        <Skeleton className="h-10 w-full rounded-xl" />
+                      </div>
+                    </div>
+                  ))}
+                </>
+              }
+            >
               {(markets ?? []).map((m, idx) => {
                 const badgeText = m.descriptor.key.includes("aapl")
                   ? "55% LTV"
@@ -779,7 +842,7 @@ export default function LandingPage() {
                   </ScrollReveal>
                 );
               })}
-            </div>
+            </SkeletonReveal>
           </div>
         </section>
 

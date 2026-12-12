@@ -21,6 +21,7 @@ import {
   EmptyState,
   HealthBadge,
   Skeleton,
+  SkeletonReveal,
 } from "@/components/ui/Primitives";
 import {
   useMarkets,
@@ -156,21 +157,26 @@ export default function PortfolioPage() {
                     stepDelay={0.015}
                   />
                 </p>
-                <p
-                  className={
-                    stat.accent
-                      ? "text-2xl font-bold font-mono text-[#0047FF]"
-                      : "text-2xl font-bold font-mono"
-                  }
+                <SkeletonReveal
+                  isLoading={posLoading || supLoading}
+                  skeleton={<Skeleton className="h-8 w-28" />}
                 >
-                  <AnimatedMetricValue
-                    value={stat.num}
-                    prefix="$"
-                    decimals={2}
-                    delay={idx * 0.06 + 0.04}
-                    mode="mount"
-                  />
-                </p>
+                  <p
+                    className={
+                      stat.accent
+                        ? "text-2xl font-bold font-mono text-[#0047FF]"
+                        : "text-2xl font-bold font-mono"
+                    }
+                  >
+                    <AnimatedMetricValue
+                      value={stat.num}
+                      prefix="$"
+                      decimals={2}
+                      delay={idx * 0.06 + 0.04}
+                      mode="mount"
+                    />
+                  </p>
+                </SkeletonReveal>
               </Card>
             </DashboardCardMotion>
           );
@@ -183,70 +189,96 @@ export default function PortfolioPage() {
           <Landmark className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
           Borrowing Positions
         </h2>
-        {posLoading ? (
-          <Skeleton className="h-28 w-full" />
-        ) : activePositions.length === 0 ? (
-          <EmptyState
-            title="No active borrowing positions"
-            description="Deposit allowlisted mAAPL or mNVDA collateral to open an isolated or unified portfolio loan."
-            action={
-              <Link href="/app/borrow">
-                <Button size="sm">Open Borrow Position</Button>
-              </Link>
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {activePositions.map((pos, idx) => {
-              const m = markets?.find((x) => x.descriptor.id === pos.marketId);
-              return (
-                <DashboardCardMotion key={pos.marketId} delay={idx * 0.06}>
-                  <Card className="p-6 space-y-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <OrbInteractive
-                          src={getMascotForTokenAddress(m?.descriptor.isolatedCollateralAddress ?? null)}
-                          alt={m?.descriptor.name ?? "Position"}
-                          size={44}
-                          tilt={idx % 2 === 0 ? -6 : 6}
-                          className="w-11 h-11"
-                        />
+        <SkeletonReveal
+          isLoading={posLoading}
+          skeleton={
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[0, 1].map((i) => (
+                <Card key={i} className="p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-11 h-11 rounded-full" />
+                      <div className="space-y-1.5">
+                        <Skeleton className="h-4 w-36" />
+                        <Skeleton className="h-3 w-24" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-6 w-24 rounded-full" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                  <Skeleton className="h-9 w-full rounded-xl" />
+                </Card>
+              ))}
+            </div>
+          }
+        >
+          {activePositions.length === 0 ? (
+            <EmptyState
+              title="No active borrowing positions"
+              description="Deposit allowlisted mAAPL or mNVDA collateral to open an isolated or unified portfolio loan."
+              action={
+                <Link href="/app/borrow">
+                  <Button size="sm">Open Borrow Position</Button>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {activePositions.map((pos, idx) => {
+                const m = markets?.find((x) => x.descriptor.id === pos.marketId);
+                return (
+                  <DashboardCardMotion key={pos.marketId} delay={idx * 0.06}>
+                    <Card className="p-6 space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <OrbInteractive
+                            src={getMascotForTokenAddress(m?.descriptor.isolatedCollateralAddress ?? null)}
+                            alt={m?.descriptor.name ?? "Position"}
+                            size={44}
+                            tilt={idx % 2 === 0 ? -6 : 6}
+                            className="w-11 h-11"
+                          />
+                          <div>
+                            <p className="text-sm font-semibold">{m?.descriptor.name ?? pos.marketType}</p>
+                            <p className="text-xs text-[var(--text-muted)]">
+                              Current LTV: {formatBpsPercent(pos.currentLtvBps)}
+                            </p>
+                          </div>
+                        </div>
+                        <HealthBadge healthFactorWad={pos.healthFactorWad} />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3 text-xs font-mono tabular-nums">
                         <div>
-                          <p className="text-sm font-semibold">{m?.descriptor.name ?? pos.marketType}</p>
-                          <p className="text-xs text-[var(--text-muted)]">
-                            Current LTV: {formatBpsPercent(pos.currentLtvBps)}
-                          </p>
+                          <span className="font-sans text-[var(--text-muted)] block">Collateral</span>
+                          {formatWadUsd(pos.collateralValueUsdWad)}
+                        </div>
+                        <div>
+                          <span className="font-sans text-[var(--text-muted)] block">Debt</span>
+                          {formatUsdc(pos.debtAssets)}
+                        </div>
+                        <div>
+                          <span className="font-sans text-[var(--text-muted)] block">Max Borrow</span>
+                          {formatUsdc(pos.maxBorrowAssets)}
                         </div>
                       </div>
-                      <HealthBadge healthFactorWad={pos.healthFactorWad} />
-                    </div>
 
-                    <div className="grid grid-cols-3 gap-3 text-xs font-mono tabular-nums">
-                      <div>
-                        <span className="font-sans text-[var(--text-muted)] block">Collateral</span>
-                        {formatWadUsd(pos.collateralValueUsdWad)}
-                      </div>
-                      <div>
-                        <span className="font-sans text-[var(--text-muted)] block">Debt</span>
-                        {formatUsdc(pos.debtAssets)}
-                      </div>
-                      <div>
-                        <span className="font-sans text-[var(--text-muted)] block">Max Borrow</span>
-                        {formatUsdc(pos.maxBorrowAssets)}
-                      </div>
-                    </div>
-
-                    <Link href={`/app/positions/${m?.descriptor.key ?? pos.marketId}`} className="block">
-                      <Button size="sm" variant="secondary" className="w-full">
-                        Open Position Details &amp; Repay
-                      </Button>
-                    </Link>
-                  </Card>
-                </DashboardCardMotion>
-              );
-            })}
-          </div>
-        )}
+                      <Link href={`/app/positions/${m?.descriptor.key ?? pos.marketId}`} className="block">
+                        <Button size="sm" variant="secondary" className="w-full">
+                          Open Position Details &amp; Repay
+                        </Button>
+                      </Link>
+                    </Card>
+                  </DashboardCardMotion>
+                );
+              })}
+            </div>
+          )}
+        </SkeletonReveal>
       </section>
 
       {/* Supplied Vault Positions */}

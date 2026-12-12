@@ -19,7 +19,7 @@ import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
 import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
-import { Button, Card, EmptyState, Skeleton } from "@/components/ui/Primitives";
+import { Button, Card, EmptyState, Skeleton, SkeletonReveal } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
 import { getMarketById } from "@/config/markets";
 import { useProtocolActivity } from "@/hooks/useMergedData";
@@ -143,95 +143,112 @@ export default function ActivityPage() {
         </Card>
       ) : null}
 
-      {isLoading ? (
-        <div className="space-y-3">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-14 w-full" />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          title="No activity yet"
-          description="You have not submitted any matching transactions with this wallet yet. Supply USDC or deposit stock collateral to get started."
-          action={
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link href="/app/borrow">
-                <Button size="sm">Borrow USDC</Button>
-              </Link>
-              <Link href="/app/supply">
-                <Button size="sm" variant="secondary">
-                  Supply USDC
-                </Button>
-              </Link>
-            </div>
-          }
-        />
-      ) : (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                <th className="py-4 px-5">Action</th>
-                <th className="py-4 px-5">Market</th>
-                <th className="py-4 px-5">Amount</th>
-                <th className="py-4 px-5">Block</th>
-                <th className="py-4 px-5 text-right">Transaction</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
-              {filtered.map((ev, idx) => {
-                const market = getMarketById(ev.marketId);
-                const isCollateral =
-                  ev.type === "COLLATERAL_DEPOSITED" || ev.type === "COLLATERAL_WITHDRAWN";
-                const colCfg =
-                  isCollateral && ev.tokenAddress
-                    ? getAllowlistedAssetByAddress(ev.tokenAddress)
-                    : undefined;
-                const formattedAmount = isCollateral
-                  ? `${Number(formatUnits(ev.amount, 18)).toFixed(4)} ${colCfg?.symbol ?? "B20"}`
-                  : `${formatUsdc(ev.amount)} mUSDC`;
+      <SkeletonReveal
+        isLoading={isLoading}
+        skeleton={
+          <Card className="p-5 space-y-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between gap-4 py-2 border-b border-[var(--border-subtle)] last:border-b-0"
+              >
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-7 h-7 rounded-lg" />
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-44" />
+                  </div>
+                </div>
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+          </Card>
+        }
+      >
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No activity yet"
+            description="You have not submitted any matching transactions with this wallet yet. Supply USDC or deposit stock collateral to get started."
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link href="/app/borrow">
+                  <Button size="sm">Borrow USDC</Button>
+                </Link>
+                <Link href="/app/supply">
+                  <Button size="sm" variant="secondary">
+                    Supply USDC
+                  </Button>
+                </Link>
+              </div>
+            }
+          />
+        ) : (
+          <Card className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-4 px-5">Action</th>
+                  <th className="py-4 px-5">Market</th>
+                  <th className="py-4 px-5">Amount</th>
+                  <th className="py-4 px-5">Block</th>
+                  <th className="py-4 px-5 text-right">Transaction</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
+                {filtered.map((ev, idx) => {
+                  const market = getMarketById(ev.marketId);
+                  const isCollateral =
+                    ev.type === "COLLATERAL_DEPOSITED" || ev.type === "COLLATERAL_WITHDRAWN";
+                  const colCfg =
+                    isCollateral && ev.tokenAddress
+                      ? getAllowlistedAssetByAddress(ev.tokenAddress)
+                      : undefined;
+                  const formattedAmount = isCollateral
+                    ? `${Number(formatUnits(ev.amount, 18)).toFixed(4)} ${colCfg?.symbol ?? "B20"}`
+                    : `${formatUsdc(ev.amount)} mUSDC`;
 
-                return (
-                  <motion.tr
-                    key={`${ev.transactionHash}-${ev.logIndex}`}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.32) }}
-                    className="hover:bg-[var(--bg-elevated)]/40 transition-colors"
-                  >
-                    <td className="py-4 px-5 font-semibold">
-                      <span className="inline-flex items-center gap-2">
-                        <EventTypeIcon type={ev.type} />
-                        {ev.type.replace(/_/g, " ")}
-                      </span>
-                    </td>
-                    <td className="py-4 px-5 text-[var(--text-secondary)]">
-                      {market?.name ?? shortenAddress(ev.marketId)}
-                    </td>
-                    <td className="py-4 px-5 font-mono tabular-nums font-medium">
-                      {formattedAmount}
-                    </td>
-                    <td className="py-4 px-5 font-mono text-[var(--text-muted)] tabular-nums">
-                      #{ev.blockNumber.toString()}
-                    </td>
-                    <td className="py-4 px-5 text-right">
-                      <a
-                        href={ev.explorerUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[#0047FF] hover:underline font-mono"
-                      >
-                        {shortenAddress(ev.transactionHash, 5)}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </motion.tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Card>
-      )}
+                  return (
+                    <motion.tr
+                      key={`${ev.transactionHash}-${ev.logIndex}`}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.32) }}
+                      className="hover:bg-[var(--bg-elevated)]/40 transition-colors"
+                    >
+                      <td className="py-4 px-5 font-semibold">
+                        <span className="inline-flex items-center gap-2">
+                          <EventTypeIcon type={ev.type} />
+                          {ev.type.replace(/_/g, " ")}
+                        </span>
+                      </td>
+                      <td className="py-4 px-5 text-[var(--text-secondary)]">
+                        {market?.name ?? shortenAddress(ev.marketId)}
+                      </td>
+                      <td className="py-4 px-5 font-mono tabular-nums font-medium">
+                        {formattedAmount}
+                      </td>
+                      <td className="py-4 px-5 font-mono text-[var(--text-muted)] tabular-nums">
+                        #{ev.blockNumber.toString()}
+                      </td>
+                      <td className="py-4 px-5 text-right">
+                        <a
+                          href={ev.explorerUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[#0047FF] hover:underline font-mono"
+                        >
+                          {shortenAddress(ev.transactionHash, 5)}
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </td>
+                    </motion.tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </Card>
+        )}
+      </SkeletonReveal>
     </DashboardEntrance>
   );
 }

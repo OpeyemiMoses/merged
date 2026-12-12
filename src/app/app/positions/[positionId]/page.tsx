@@ -104,7 +104,39 @@ export default function PositionDetailPage() {
   }, [market, position, activeToken]);
 
   if (marketsLoading || posLoading) {
-    return <Skeleton className="h-72 w-full" />;
+    return (
+      <div className="space-y-8" aria-busy="true">
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-28" />
+          <div className="flex items-center justify-between gap-3">
+            <Skeleton className="h-9 w-64" />
+            <Skeleton className="h-7 w-28 rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Card key={i} className="p-4 space-y-2">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-7 w-32" />
+              <Skeleton className="h-3 w-24" />
+            </Card>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <Card className="lg:col-span-7 p-6 space-y-4">
+            <Skeleton className="h-9 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+          </Card>
+          <Card className="lg:col-span-5 p-6 space-y-3">
+            <Skeleton className="h-5 w-40" />
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-lg" />
+            ))}
+          </Card>
+        </div>
+      </div>
+    );
   }
 
   if (!market) {

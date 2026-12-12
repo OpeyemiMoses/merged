@@ -12,6 +12,7 @@ import {
   Card,
   OracleStatusBadge,
   Skeleton,
+  SkeletonReveal,
 } from "@/components/ui/Primitives";
 import { ALLOWLISTED_ASSETS, getAllowlistedAssetByAddress } from "@/config/assets";
 import { useMarkets } from "@/hooks/useMergedData";
@@ -228,65 +229,97 @@ export default function MarketsPage() {
       </Card>
 
       {/* Mobile / Tablet Stacked Cards */}
-      <div className="lg:hidden space-y-4">
-        {filtered.map((m) => {
-          const oracles = Object.values(m.oracles);
-          const oracleStatus = oracles.every((o) => o.status === "HEALTHY")
-            ? "HEALTHY"
-            : (oracles[0]?.status ?? "UNCONFIGURED");
-          return (
-            <Card key={m.descriptor.id} className="p-4 space-y-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
-                    alt={m.descriptor.name}
-                    width={40}
-                    height={40}
-                    className="w-10 h-10 object-contain"
-                  />
+      <div className="lg:hidden">
+        <SkeletonReveal
+          isLoading={isLoading}
+          className="space-y-4"
+          skeleton={
+            <>
+              {[0, 1, 2].map((i) => (
+                <Card key={i} className="p-4 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-10 h-10 rounded-full" />
+                      <div className="space-y-1.5">
+                        <Skeleton className="h-4 w-36" />
+                        <Skeleton className="h-3 w-24" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-6 w-24 rounded-full" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Skeleton className="h-10 w-full rounded-lg" />
+                    <Skeleton className="h-10 w-full rounded-lg" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Skeleton className="h-9 w-full rounded-xl" />
+                    <Skeleton className="h-9 w-full rounded-xl" />
+                    <Skeleton className="h-9 w-full rounded-xl" />
+                  </div>
+                </Card>
+              ))}
+            </>
+          }
+        >
+          {filtered.map((m) => {
+            const oracles = Object.values(m.oracles);
+            const oracleStatus = oracles.every((o) => o.status === "HEALTHY")
+              ? "HEALTHY"
+              : (oracles[0]?.status ?? "UNCONFIGURED");
+            return (
+              <Card key={m.descriptor.id} className="p-4 space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                      alt={m.descriptor.name}
+                      width={40}
+                      height={40}
+                      className="w-10 h-10 object-contain"
+                    />
+                    <div>
+                      <Link href={`/app/markets/${m.descriptor.key}`} className="font-semibold text-sm">
+                        {m.descriptor.name}
+                      </Link>
+                      <p className="text-[11px] text-[var(--status-healthy)] inline-flex items-center gap-1 mt-0.5">
+                        <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                        Allowlisted B20
+                      </p>
+                    </div>
+                  </div>
+                  <OracleStatusBadge status={oracleStatus} />
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs font-mono tabular-nums">
                   <div>
-                    <Link href={`/app/markets/${m.descriptor.key}`} className="font-semibold text-sm">
-                      {m.descriptor.name}
-                    </Link>
-                    <p className="text-[11px] text-[var(--status-healthy)] inline-flex items-center gap-1 mt-0.5">
-                      <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-                      Allowlisted B20
-                    </p>
+                    <span className="text-[var(--text-muted)] block font-sans">Available USDC</span>
+                    {formatUsdc(m.availableLiquidity)}
+                  </div>
+                  <div>
+                    <span className="text-[var(--text-muted)] block font-sans">Borrow / Supply APR</span>
+                    {formatRayPercent(m.borrowAprRay)} / {formatRayPercent(m.supplyAprRay)}
                   </div>
                 </div>
-                <OracleStatusBadge status={oracleStatus} />
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-xs font-mono tabular-nums">
-                <div>
-                  <span className="text-[var(--text-muted)] block font-sans">Available USDC</span>
-                  {formatUsdc(m.availableLiquidity)}
+                <div className="grid grid-cols-3 gap-2">
+                  <Link href={`/app/markets/${m.descriptor.key}`}>
+                    <Button size="sm" variant="ghost" className="w-full">
+                      Details
+                    </Button>
+                  </Link>
+                  <Link href={`/app/supply?market=${m.descriptor.key}`}>
+                    <Button size="sm" variant="secondary" className="w-full">
+                      Supply
+                    </Button>
+                  </Link>
+                  <Link href={`/app/borrow?market=${m.descriptor.key}`}>
+                    <Button size="sm" className="w-full">
+                      Borrow
+                    </Button>
+                  </Link>
                 </div>
-                <div>
-                  <span className="text-[var(--text-muted)] block font-sans">Borrow / Supply APR</span>
-                  {formatRayPercent(m.borrowAprRay)} / {formatRayPercent(m.supplyAprRay)}
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <Link href={`/app/markets/${m.descriptor.key}`}>
-                  <Button size="sm" variant="ghost" className="w-full">
-                    Details
-                  </Button>
-                </Link>
-                <Link href={`/app/supply?market=${m.descriptor.key}`}>
-                  <Button size="sm" variant="secondary" className="w-full">
-                    Supply
-                  </Button>
-                </Link>
-                <Link href={`/app/borrow?market=${m.descriptor.key}`}>
-                  <Button size="sm" className="w-full">
-                    Borrow
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          );
-        })}
+              </Card>
+            );
+          })}
+        </SkeletonReveal>
       </div>
 
       {/* Verified Collateral Summary */}

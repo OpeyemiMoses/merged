@@ -19,6 +19,8 @@ import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
 import {
   Button,
   Card,
+  Skeleton,
+  SkeletonReveal,
   TxFeedbackBanner,
 } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
@@ -44,7 +46,7 @@ function SupplyFlowInner() {
   const initialKey = searchParams.get("market") ?? BASE_SEPOLIA_MARKETS[0]!.key;
 
   const { address, isConnected } = useAccount();
-  const { data: markets } = useMarkets();
+  const { data: markets, isLoading: marketsLoading } = useMarkets();
   const { data: supplierPositions } = useSupplierPositions();
   const { data: walletBalances } = useWalletTokenBalances();
   const { txState, execute, reset, busy } = useContractAction();
@@ -155,7 +157,36 @@ function SupplyFlowInner() {
             <Layers className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
             Select Lending Vault
           </h2>
-          <div className="space-y-3">
+          <SkeletonReveal
+            isLoading={marketsLoading || !markets || markets.length === 0}
+            className="space-y-3"
+            skeleton={
+              <>
+                {[0, 1, 2].map((i) => (
+                  <Card key={i} className="p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="w-10 h-10 rounded-full" />
+                        <div className="space-y-1.5">
+                          <Skeleton className="h-4 w-40" />
+                          <Skeleton className="h-3 w-48" />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5 flex flex-col items-end">
+                        <Skeleton className="h-4 w-20" />
+                        <Skeleton className="h-3 w-24" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-8 w-full" />
+                    </div>
+                  </Card>
+                ))}
+              </>
+            }
+          >
             {(markets ?? []).map((m) => {
               const active = m.descriptor.key === market?.descriptor.key;
               const userSup = supplierPositions?.find((s) => s.marketId === m.descriptor.id);
@@ -217,7 +248,7 @@ function SupplyFlowInner() {
                 </button>
               );
             })}
-          </div>
+          </SkeletonReveal>
         </div>
 
         {/* Deposit / Withdraw Panel */}
@@ -439,7 +470,26 @@ function SupplyFlowInner() {
 
 export default function SupplyPage() {
   return (
-    <Suspense fallback={<div className="text-sm text-[var(--text-secondary)]">Loading supply vaults…</div>}>
+    <Suspense
+      fallback={
+        <div className="space-y-8" aria-busy="true">
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 space-y-3">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+              ))}
+            </div>
+            <div className="lg:col-span-5">
+              <Skeleton className="h-72 w-full rounded-2xl" />
+            </div>
+          </div>
+        </div>
+      }
+    >
       <SupplyFlowInner />
     </Suspense>
   );

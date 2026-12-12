@@ -226,10 +226,53 @@ h3,
   animation: orb-float 5.8s ease-in-out 1.2s infinite;
 }
 
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.merged-skeleton {
+  background: linear-gradient(
+    105deg,
+    var(--bg-elevated) 25%,
+    rgba(0, 71, 255, 0.08) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.65s ease-in-out infinite;
+}
+
+.dark .merged-skeleton {
+  background: linear-gradient(
+    105deg,
+    var(--bg-elevated) 25%,
+    rgba(59, 130, 246, 0.16) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 220% 100%;
+}
+
+.merged-skeleton-on-blue {
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.16) 25%,
+    rgba(255, 255, 255, 0.36) 50%,
+    rgba(255, 255, 255, 0.16) 75%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.55s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-orb-float,
   .animate-orb-float-slow,
-  .animate-orb-float-delay {
+  .animate-orb-float-delay,
+  .merged-skeleton,
+  .merged-skeleton-on-blue {
     animation: none !important;
   }
   *,

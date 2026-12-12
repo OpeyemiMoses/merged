@@ -27,9 +27,13 @@
 2. **MSFT Stock Ninja (`hero-ninja-msft.png`):** Superhero three-point crouch with swirling Base Blue energy wisps and Microsoft headband emblem.
 3. **AMZN Stock Ninja (`hero-ninja-amzn.png`):** Confident arms-crossed stance with katana on back and glowing amber Amazon headband emblem.
 
-### Ecosystem & Dashboard Lineup: 5 Bubble-Head Ninja Orbs (`512x512` transparent PNGs)
+### Landing Page Lineup: 6 Bubble-Head Ninja Orbs (`512x512` transparent PNGs)
 1. **AAPL (`mascot-aapl.png`):** Obsidian orb, electric Base Blue lightning veins, crisp white headband, chrome Apple emblem.
 2. **NVDA (`mascot-nvda.png`):** Obsidian orb, neon-green lightning veins, matte-black headband, NVIDIA emblem.
 3. **MSFT (`mascot-msft.png`):** Pearlescent white orb, Base Blue lightning veins, cobalt headband, 4-square Microsoft emblem.
 4. **AMZN (`mascot-amzn.png`):** Obsidian orb, fiery amber-gold lightning veins, matte-black headband, Amazon smile emblem.
 5. **TSLA (`mascot-tsla.png`):** Pearlescent white orb, crimson plasma veins, black headband with cobalt trim, crimson Tesla emblem.
+6. **GOOGL (`mascot-googl.png`):** Obsidian orb, electric cobalt-blue lightning veins, black headband with Google `G` emblem.
+
+### Dashboard Stock Icons (`public/brand/stocks/`)
+All application workspace routes (`/app/*`) use clean circular brand SVGs (`aapl.svg`, `nvda.svg`, `msft.svg`, `amzn.svg`, `tsla.svg`, `googl.svg`, `portfolio.svg`), keeping the 3D Ninja Orbs exclusively on the landing page.

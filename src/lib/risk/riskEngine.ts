@@ -129,7 +129,7 @@ export function estimateCompoundedApyRay(aprRay: bigint, compoundsPerYear = 365)
 }
 
 /**
- * Exact mirror of OracleAdapter.getCollateralValueUsd — prevents B20 multiplier double-counting.
+ * Exact mirror of OracleAdapter.getCollateralValueUsd (prevents B20 multiplier double-counting).
  */
 export function calculateCollateralValueUsdWad(input: {
   rawAmount: bigint;

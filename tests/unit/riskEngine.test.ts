@@ -13,7 +13,7 @@ import {
   WAD,
 } from "@/lib/risk/riskEngine";
 
-describe("riskEngine — Solidity parity & lending math", () => {
+describe("riskEngine: Solidity parity & lending math", () => {
   it("matches kinked interest rate curve (2% base, 10% at 80% kink, 46% at 100%)", () => {
     expect(calculateBorrowRatePerYearRay(0n)).toBe(20_000_000_000_000_000_000_000_000n); // 2%
     expect(calculateBorrowRatePerYearRay(400_000_000_000_000_000_000_000_000n)).toBe(

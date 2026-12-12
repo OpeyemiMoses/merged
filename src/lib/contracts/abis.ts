@@ -1,4 +1,4 @@
-// AUTO-GENERATED from contracts/out by scripts/export-abis.mjs — do not hand-edit.
+// AUTO-GENERATED from contracts/out by scripts/export-abis.mjs (do not hand-edit).
 
 export const MarketRegistryAbi = [
   {

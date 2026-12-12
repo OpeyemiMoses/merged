@@ -1,66 +1,27 @@
-## Foundry
+# Merged Smart Contracts
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Foundry workspace for the Merged non-custodial tokenized-stock lending protocol on Base Sepolia (`chainId: 84532`).
 
-Foundry consists of:
+## Core Modules (`src/`)
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+- `positions/PositionManager.sol`: Collateral deposits, open-ended borrows, dust-safe repayments, withdrawals, Health Factor, and 60% unified concentration cap.
+- `agent/MergedRepayAgent.sol`: Non-custodial onchain Repay Agent (`setPolicy`, `disablePolicy`, `executeRepayNow`, `executeAutoRepay`).
+- `market/LendingPool.sol`: Per-second kinked interest accrual and 90/10 realized interest split.
+- `vault/SupplyVault.sol`: ERC-4626 USDC supplier vaults bounded by pool free liquidity.
+- `oracle/OracleAdapter.sol`: Chainlink freshness checks, L2 sequencer uptime validation, corporate-action halts, and B20 multiplier accounting.
+- `liquidation/LiquidationEngine.sol`: Permissionless liquidations when `HF <= 1.00`.
+- `registry/MarketRegistry.sol`: Contract-address allowlists, caps, and pause controls.
+- `collateral/CollateralVault.sol` & `reserve/ProtocolReserve.sol`: Segregated collateral custody and timelocked protocol reserves.
 
-## Documentation
+## Commands
 
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
+```bash
+forge build
+forge test -vv
 ```
 
-### Test
+After changing any contract ABI, regenerate TypeScript ABIs from the repo root:
 
-```shell
-$ forge test
-```
-
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
+```bash
+pnpm run export:abis
 ```

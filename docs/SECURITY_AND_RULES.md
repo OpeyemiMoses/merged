@@ -7,12 +7,12 @@ This document codifies the non-negotiable engineering, safety, and compliance ru
 ## 1. Scope & Safety Rules
 
 1. **Testnet-First Only:** Initial deployment targets **Base Sepolia** (`84532`). No unaudited mainnet lending.
-2. **Honest Disclosures:** Never claim Merged is audited, production-ready, guaranteed liquid, insured, or legally approved. Clearly mark every mock asset as `"Test asset — not a real stock"`.
+2. **Honest Disclosures:** Never claim Merged is audited, production-ready, guaranteed liquid, insured, or legally approved. Clearly mark every mock asset as `"Test asset (not a real stock)"`.
 3. **No Fabricated Data:** Never invent contract addresses, Chainlink feed addresses, API endpoints, token listings, TVL, APY, partner endorsements, or deployment transactions.
 4. **Strict Product Focus:** Stock-collateralized lending protocol only. No token launchpad, trading terminal, stock exchange, brokerage, autonomous agent, or unrelated social features.
 5. **Jurisdictional Eligibility:** Do not enable or market trading/borrowing for US users per Base Stocks Maxxing Season rules.
 6. **Issuer/Custody Risk Disclosure:** Market price feeds do **not** price issuer insolvency, custody failure, B20 transfer freezes, or redemption halts. Conservative LTVs, caps, and emergency pauses are mandatory.
-7. **Onchain Enforcement:** Every risk check, health factor check, cap, oracle freshness rule, and liquidation constraint is enforced in Solidity contracts — never merely in frontend previews.
+7. **Onchain Enforcement:** Every risk check, health factor check, cap, oracle freshness rule, and liquidation constraint is enforced in Solidity contracts, never merely in frontend previews.
 8. **Role Separation & No Arbitrary Seizure:** Separate `MARKET_ADMIN_ROLE`, `PAUSER_ROLE`, and `GOVERNANCE_ROLE`. No privileged function may arbitrarily seize user collateral. Pausing borrowing never blocks debt repayment.
 
 ---

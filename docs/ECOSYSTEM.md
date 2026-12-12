@@ -1,6 +1,6 @@
 # Ecosystem Integrations & References
 
-Merged is built specifically for the **Base Stocks Maxxing Season — Programmable Stock Markets** track. Every dependency and ecosystem reference below follows strict engineering boundaries: **no invented addresses, no implicit endorsements, and no unverified third-party trust in onchain risk decisions.**
+Merged is built specifically for the **Base Stocks Maxxing Season (Programmable Stock Markets)** track. Every dependency and ecosystem reference below follows strict engineering boundaries: **no invented addresses, no implicit endorsements, and no unverified third-party trust in onchain risk decisions.**
 
 ---
 
@@ -8,7 +8,7 @@ Merged is built specifically for the **Base Stocks Maxxing Season — Programmab
 
 ### Base (Primary Chain & B20 Tokenized Equities)
 * **Initial Deployment Network:** Base Sepolia (`chainId: 84532`)
-* **Target Production Architecture:** Base Mainnet (`chainId: 8453`) — strictly disabled until audited and legally cleared.
+* **Target Production Architecture:** Base Mainnet (`chainId: 8453`), strictly disabled until audited and legally cleared.
 * **B20 Tokenized Stocks Standard:** Coinbase-issued B20 tokenized equities extend ERC-20 with corporate-action multiplier semantics (`scaledBalanceOf`, `toScaledBalance`, `toRawBalance`, `multiplier`).
   * Merged identifies every collateral asset strictly by **verified contract address** in `MarketRegistry` (never by ticker/symbol alone).
   * Merged reads and surfaces share-equivalent balances and handles transfer-policy/pause reverts gracefully.

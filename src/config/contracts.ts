@@ -60,7 +60,7 @@ export type BaseSepoliaDeploymentConfig = z.infer<typeof baseSepoliaConfigSchema
 
 /**
  * Validated live Base Sepolia deployment configuration loaded from config/base-sepolia.json.
- * Fails loudly at startup if any address is missing or malformed — never invents addresses.
+ * Fails loudly at startup if any address is missing or malformed; never invents addresses.
  */
 export function loadBaseSepoliaConfig(): BaseSepoliaDeploymentConfig {
   const parsed = baseSepoliaConfigSchema.parse(rawBaseSepoliaConfig);

@@ -6,7 +6,7 @@ export const TEST_ASSET_DISCLAIMER = "Test asset, not a real stock";
 
 /**
  * Strict protocol allowlist for Base Sepolia (chainId 84532).
- * Assets are identified exclusively by checksummed verified contract address — never ticker alone.
+ * Assets are identified exclusively by checksummed verified contract address, never ticker alone.
  */
 export const ALLOWLISTED_ASSETS: readonly AllowlistedAssetRecord[] = [
   {

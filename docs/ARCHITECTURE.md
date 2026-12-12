@@ -60,7 +60,7 @@ B20 tokens expose a `multiplier()` (scaled to `1e18` by convention) and `scaledB
 
 * Collateral custody tracks raw ERC-20 token units transferred into `CollateralVault`, while converting to share-equivalent units via `toScaledBalance(rawAmount)` when reporting share equivalents.
 * `OracleAdapter` configures `priceIncludesMultiplier` per asset:
-  * If `priceIncludesMultiplier == true` (as documented for Chainlink Coinbase B20 total-return feeds), valuation uses `rawAmount` normalized to 18 decimals multiplied by `feedPrice` — avoiding double-counting the multiplier.
+  * If `priceIncludesMultiplier == true` (as documented for Chainlink Coinbase B20 total-return feeds), valuation uses `rawAmount` normalized to 18 decimals multiplied by `feedPrice`, avoiding double-counting the multiplier.
   * If `priceIncludesMultiplier == false` (underlying equity price feed), valuation uses `shareEquivalentAmount = toScaledBalance(rawAmount)` normalized to 18 decimals multiplied by `feedPrice`.
 
 ## Interest Accrual & Supplier Yield

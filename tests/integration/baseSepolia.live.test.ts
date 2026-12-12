@@ -16,7 +16,7 @@ import { previewPositionRisk } from "@/lib/risk/riskEngine";
 
 const DEPLOYER_TEST_WALLET: Address = "0x787cFA306959Dbf8e3ED507DbB444e50d6e276Fa";
 
-describe("Live Base Sepolia Integration — SDK against deployed contracts", () => {
+describe("Live Base Sepolia Integration: SDK against deployed contracts", () => {
   const client = createBaseSepoliaPublicClient();
 
   it("verifies all allowlisted B20 test assets onchain and rejects counterfeit same-symbol tokens", async () => {

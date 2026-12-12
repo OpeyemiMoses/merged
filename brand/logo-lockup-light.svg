@@ -1,0 +1,26 @@
+<svg width="368" height="64" viewBox="0 0 368 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="lockup-lens-light">
+      <circle cx="24" cy="32" r="18" />
+    </clipPath>
+  </defs>
+  <circle cx="24" cy="32" r="18" fill="#0052FF" />
+  <circle cx="40" cy="32" r="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <g clip-path="url(#lockup-lens-light)">
+    <circle cx="40" cy="32" r="18" fill="#003ECC" />
+    <ellipse cx="32" cy="32" rx="4.2" ry="11.5" fill="#FFFFFF" fill-opacity="0.94" />
+  </g>
+  <g transform="translate(72, 2)">
+    <path d="M8 48V12H14.5L26 32.5L37.5 12H44V48H37.8V23.2L27.9 40.5H24.1L14.2 23.2V48H8Z" fill="#0A0F1C" />
+    <circle cx="26" cy="45.5" r="2.7" fill="#0052FF" />
+    <rect x="60" y="12" width="24" height="5.6" rx="1.2" fill="#0A0F1C" />
+    <rect x="60" y="27.2" width="20" height="5.6" rx="1.2" fill="#0052FF" />
+    <rect x="60" y="42.4" width="24" height="5.6" rx="1.2" fill="#0A0F1C" />
+    <path d="M100 48V12H118.5C126.2 12 131 16.5 131 23.2C131 28.8 127.4 32.7 121.6 33.9L132.2 48H124.7L115 34.6H106.2V48H100ZM106.2 29.2H118C122.4 29.2 124.8 26.8 124.8 23.3C124.8 19.7 122.4 17.4 118 17.4H106.2V29.2Z" fill="#0A0F1C" />
+    <path d="M163.5 48.8C152.2 48.8 144.2 40.9 144.2 30C144.2 19.1 152.3 11.2 163.8 11.2C171.6 11.2 177.5 14.8 180.5 20.6L174.9 23.4C172.8 19.4 168.9 16.9 163.7 16.9C155.8 16.9 150.6 22.3 150.6 30C150.6 37.7 155.8 43.1 163.7 43.1C170.4 43.1 174.6 39.5 175.4 33.7H163.2V28.3H181.6V31.5C181.6 42.1 174.5 48.8 163.5 48.8Z" fill="#0A0F1C" />
+    <rect x="197" y="12" width="24" height="5.6" rx="1.2" fill="#0A0F1C" />
+    <rect x="197" y="27.2" width="20" height="5.6" rx="1.2" fill="#0052FF" />
+    <rect x="197" y="42.4" width="24" height="5.6" rx="1.2" fill="#0A0F1C" />
+    <path d="M237 48V12H252.5C264.2 12 272 19.5 272 30C272 40.5 264.2 48 252.5 48H237ZM243.2 42.4H252.2C260.4 42.4 265.6 37.4 265.6 30C265.6 22.6 260.4 17.6 252.2 17.6H243.2V42.4Z" fill="#0A0F1C" />
+  </g>
+</svg>

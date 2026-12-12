@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS & editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Foundry build artifacts, dependencies & cache
+contracts/out/
+contracts/cache/
+contracts/lib/
+contracts/broadcast/*/run-latest.json.tmp
+contracts/lcov.info
+
+# Node / future frontend
+node_modules/
+.next/
+dist/
+coverage/
+*.log

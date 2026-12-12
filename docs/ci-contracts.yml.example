@@ -1,0 +1,37 @@
+name: Contracts CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  foundry:
+    name: Build & Test Smart Contracts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Install OpenZeppelin & forge-std (if not vendored)
+        run: |
+          if [ ! -d "lib/forge-std/src" ]; then
+            forge install foundry-rs/forge-std --no-git
+          fi
+          if [ ! -d "lib/openzeppelin-contracts/contracts" ]; then
+            forge install OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-git
+          fi
+
+      - name: Build contracts
+        run: forge build --sizes
+
+      - name: Run unit, fuzz, and invariant tests
+        run: forge test -vv

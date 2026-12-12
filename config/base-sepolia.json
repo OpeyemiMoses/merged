@@ -1,0 +1,19 @@
+{
+  "chainId": 84532,
+  "network": "base-sepolia",
+  "explorerUrl": "https://sepolia.basescan.org",
+  "posture": "testnet-prototype-unaudited",
+  "notice": "Addresses remain null until actually deployed or verified on Base Sepolia. Never invent addresses.",
+  "contracts": {
+    "marketRegistry": null,
+    "oracleAdapter": null,
+    "interestRateModel": null,
+    "collateralVault": null,
+    "positionManager": null,
+    "liquidationEngine": null,
+    "protocolReserve": null,
+    "usdc": null
+  },
+  "markets": [],
+  "allowlistedAssets": []
+}

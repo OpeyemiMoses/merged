@@ -19,10 +19,10 @@
 | Hairline Border | `#1E2636` | Subtle structural dividers |
 | Ice Tint | `#EBF2FF` | Soft blue tint for badges and focus highlights |
 
-## 3. Mascot Lineup (`brand/mascots/`)
-Five Pixar-style 3D cartoonized head-bubble character mascots representing tokenized stock collateral themes, each distinguished by subtle luminous energy veins in the signature color of its stock theme:
-1. **COIN (`mascot-coin.jpg`)** — Luminous Base Royal-Blue veins (`#0052FF`)
-2. **AAPL (`mascot-aapl.jpg`)** — Luminous Platinum-Silver veins (`#E2E8F0`)
-3. **NVDA (`mascot-nvda.jpg`)** — Luminous Electric Emerald-Green veins (`#76B900`)
-4. **TSLA (`mascot-tsla.jpg`)** — Luminous Kinetic Crimson-Red veins (`#E82127`)
-5. **AMZN (`mascot-amzn.jpg`)** — Luminous Solar Amber-Orange veins (`#FF9900`)
+## 3. Mascot Lineup — *The Merged Orbs* (`brand/mascots/`)
+Five transparent `1024×1024` 3D vinyl-toy floating orb head mascots with quilted puffer caps, twin floating magnetic ear-pods, stock-colored luminous lightning veins, and 3D beveled metallic stock pins:
+1. **AAPL (`mascot-aapl.png`)** — Obsidian orb · Cloud-White puffer cap · Platinum-Silver veins (`#E2E8F0`) · 3D Chrome Apple pin
+2. **NVDA (`mascot-nvda.png`)** — Obsidian orb · Charcoal/White puffer cap · Electric Emerald veins (`#76B900`) · 3D Metallic NVIDIA pin
+3. **MSFT (`mascot-msft.png`)** — Porcelain-White orb · Base-Blue puffer cap · Electric Cyan-Blue veins (`#0052FF` / `#00A4EF`) · 3D Microsoft enamel pin
+4. **AMZN (`mascot-amzn.png`)** — Obsidian orb · Base-Blue puffer cap · Solar Amber-Gold veins (`#FF9900`) · 3D Gold Amazon pin
+5. **TSLA (`mascot-tsla.png`)** — Porcelain-White orb · Obsidian puffer cap + Base-Blue visor · Kinetic Crimson veins (`#E82127`) · 3D Crimson-Chrome Tesla pin

@@ -99,15 +99,6 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center justify-end gap-2.5">
-            <a
-              href="https://github.com/OpeyemiMoses/merged"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Merged on GitHub"
-              className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors"
-            >
-              <GitHubIcon className="w-4 h-4" />
-            </a>
             <button
               type="button"
               onClick={toggleTheme}

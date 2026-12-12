@@ -1,0 +1,275 @@
+"use client";
+
+import React from "react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Info,
+  Loader2,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
+import { useAccount, useSwitchChain } from "wagmi";
+import { BASE_SEPOLIA_CHAIN_ID, getTxExplorerUrl } from "@/config/chains";
+import { formatHealthFactor } from "@/lib/formatting/format";
+import { MAX_UINT256, WAD } from "@/lib/risk/riskEngine";
+import { cn } from "@/lib/utils";
+import type { OracleHealthStatus } from "@/types/protocol";
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "sm" | "md" | "lg";
+}) {
+  const base =
+    "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
+  const variants = {
+    primary: "bg-[#0052FF] hover:bg-[#003ECC] text-white",
+    secondary:
+      "bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)]",
+    ghost: "bg-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+    danger: "bg-[#EF4444] hover:bg-[#DC2626] text-white",
+  };
+  const sizes = {
+    sm: "text-xs px-3 py-1.5 min-h-[32px]",
+    md: "text-sm px-4 py-2 min-h-[40px]",
+    lg: "text-sm px-5 py-2.5 min-h-[44px]",
+  };
+
+  return <button className={cn(base, variants[variant], sizes[size], className)} {...props} />;
+}
+
+export function Card({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function OracleStatusBadge({ status }: { status: OracleHealthStatus }) {
+  const isHealthy = status === "HEALTHY";
+  const isWarn = status === "STALE" || status === "PAUSED";
+  const Icon = isHealthy ? ShieldCheck : isWarn ? AlertTriangle : ShieldAlert;
+
+  const labelMap: Record<OracleHealthStatus, string> = {
+    HEALTHY: "Oracle Healthy",
+    STALE: "Oracle Stale",
+    SEQUENCER_DOWN: "Sequencer Down",
+    PAUSED: "Oracle Paused",
+    CORPORATE_ACTION_HALTED: "Corp Action Halt",
+    INVALID_PRICE: "Invalid Price",
+    UNCONFIGURED: "Unconfigured",
+  };
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap",
+        isHealthy
+          ? "bg-[var(--status-healthy-bg)] text-[var(--status-healthy)]"
+          : isWarn
+            ? "bg-[var(--status-warn-bg)] text-[var(--status-warn)]"
+            : "bg-[var(--status-danger-bg)] text-[var(--status-danger)]"
+      )}
+    >
+      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>{labelMap[status]}</span>
+    </span>
+  );
+}
+
+export function HealthBadge({ healthFactorWad }: { healthFactorWad: bigint }) {
+  if (healthFactorWad === MAX_UINT256) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--status-info-bg)] text-[var(--status-info)] tabular-nums">
+        <Info className="w-3.5 h-3.5" aria-hidden="true" />
+        No Debt (∞)
+      </span>
+    );
+  }
+
+  const formatted = formatHealthFactor(healthFactorWad);
+  const safe = healthFactorWad >= (13n * WAD) / 10n;
+  const caution = healthFactorWad > WAD && !safe;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full tabular-nums",
+        safe
+          ? "bg-[var(--status-healthy-bg)] text-[var(--status-healthy)]"
+          : caution
+            ? "bg-[var(--status-warn-bg)] text-[var(--status-warn)]"
+            : "bg-[var(--status-danger-bg)] text-[var(--status-danger)]"
+      )}
+    >
+      {safe ? (
+        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+      ) : (
+        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+      )}
+      <span>
+        HF {formatted} · {safe ? "Safe" : caution ? "Caution" : "Liquidatable"}
+      </span>
+    </span>
+  );
+}
+
+export function TestAssetTag({ label = "Test asset — not a real stock" }: { label?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[var(--brand-blue-tint)] text-[#3B82F6] border border-[#0052FF]/25">
+      {label}
+    </span>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn("animate-pulse rounded-lg bg-[var(--bg-elevated)]", className)} />;
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center space-y-3">
+      <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+      <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+        {description}
+      </p>
+      {action ? <div className="pt-1">{action}</div> : null}
+    </div>
+  );
+}
+
+export function WrongNetworkBanner() {
+  const { isConnected, chainId } = useAccount();
+  const { switchChain, isPending } = useSwitchChain();
+
+  if (!isConnected || chainId === BASE_SEPOLIA_CHAIN_ID) return null;
+
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-[var(--status-warn)]/40 bg-[var(--status-warn-bg)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+    >
+      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-primary)]">
+        <AlertTriangle className="w-4 h-4 text-[var(--status-warn)] shrink-0" aria-hidden="true" />
+        <span>
+          Connected to unsupported network (chainId {chainId}). Switch to{" "}
+          <strong>Base Sepolia (84532)</strong> to transact safely.
+        </span>
+      </div>
+      <Button
+        size="sm"
+        disabled={isPending}
+        onClick={() => switchChain({ chainId: BASE_SEPOLIA_CHAIN_ID })}
+      >
+        {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+        Switch to Base Sepolia
+      </Button>
+    </div>
+  );
+}
+
+export interface TxFeedbackState {
+  status: "idle" | "confirming" | "pending" | "success" | "error";
+  label?: string;
+  txHash?: string;
+  error?: string;
+}
+
+export function TxFeedbackBanner({
+  state,
+  onReset,
+}: {
+  state: TxFeedbackState;
+  onReset?: () => void;
+}) {
+  if (state.status === "idle") return null;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "rounded-xl border px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3",
+        state.status === "success"
+          ? "border-[var(--status-healthy)]/35 bg-[var(--status-healthy-bg)]"
+          : state.status === "error"
+            ? "border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)]"
+            : "border-[#0052FF]/35 bg-[var(--brand-blue-tint)]"
+      )}
+    >
+      <div className="flex items-center gap-2.5 min-w-0">
+        {state.status === "confirming" || state.status === "pending" ? (
+          <Loader2 className="w-4 h-4 animate-spin text-[#0052FF] shrink-0" aria-hidden="true" />
+        ) : state.status === "success" ? (
+          <CheckCircle2 className="w-4 h-4 text-[var(--status-healthy)] shrink-0" aria-hidden="true" />
+        ) : (
+          <AlertCircle className="w-4 h-4 text-[var(--status-danger)] shrink-0" aria-hidden="true" />
+        )}
+        <div className="min-w-0">
+          <p className="font-medium text-[var(--text-primary)]">
+            {state.status === "confirming"
+              ? `Confirm in wallet: ${state.label ?? "Transaction"}`
+              : state.status === "pending"
+                ? `Pending on Base Sepolia: ${state.label ?? "Transaction"}`
+                : state.status === "success"
+                  ? `Confirmed: ${state.label ?? "Transaction"}`
+                  : `Transaction failed`}
+          </p>
+          {state.error ? (
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5 break-words">{state.error}</p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {state.txHash ? (
+          <a
+            href={getTxExplorerUrl(state.txHash)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#3B82F6] hover:underline"
+          >
+            View on BaseScan
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        ) : null}
+        {onReset && (state.status === "success" || state.status === "error") ? (
+          <button
+            type="button"
+            onClick={onReset}
+            className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,14 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="16" fill="#090C12" />
+  <defs>
+    <clipPath id="merged-favicon-lens">
+      <circle cx="24" cy="32" r="15" />
+    </clipPath>
+  </defs>
+  <circle cx="24" cy="32" r="15" fill="#0052FF" />
+  <circle cx="40" cy="32" r="15" fill="#FFFFFF" />
+  <g clip-path="url(#merged-favicon-lens)">
+    <circle cx="40" cy="32" r="15" fill="#3B82F6" />
+    <ellipse cx="32" cy="32" rx="3.4" ry="9.5" fill="#FFFFFF" fill-opacity="0.94" />
+  </g>
+</svg>

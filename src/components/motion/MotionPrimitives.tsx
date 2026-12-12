@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { formatUnits } from "viem";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { AnimatedMetricValue, WriteInText } from "@/components/motion/TextAnimations";
 import { HealthBadge, OracleStatusBadge } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { formatRayPercent, formatUsdc, formatWadUsd } from "@/lib/formatting/format";
@@ -26,7 +27,7 @@ export function ScrollReveal({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ type: "spring", stiffness: 120, damping: 22, mass: 0.9, delay }}
       className={className}
     >
@@ -287,7 +288,13 @@ export function InteractiveLandingSimulator({
             You Receive (USDC)
           </p>
           <p className="text-2xl font-bold font-mono tabular-nums text-[#0047FF]">
-            {formatUsdc(targetDebtUsdc, 0)}
+            <AnimatedMetricValue
+              value={Number(formatUnits(targetDebtUsdc, 6))}
+              prefix="$"
+              decimals={0}
+              duration={420}
+              mode="inView"
+            />
           </p>
           <p className="text-[11px] text-[var(--text-secondary)] font-mono">
             {market ? formatRayPercent(market.borrowAprRay) : "2.00%"} Variable APR
@@ -422,8 +429,23 @@ export function InteractiveOrbitalShowcase() {
           transition={{ duration: 0.22 }}
           className="merged-card rounded-2xl px-4 py-3 max-w-sm text-center space-y-0.5"
         >
-          <p className="text-xs font-bold text-[#0047FF]">{active.title}</p>
-          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{active.detail}</p>
+          <WriteInText
+            text={active.title}
+            as="p"
+            mode="mount"
+            granularity="char"
+            stepDelay={0.018}
+            className="text-xs font-bold text-[#0047FF]"
+          />
+          <WriteInText
+            text={active.detail}
+            as="p"
+            mode="mount"
+            granularity="word"
+            delay={0.08}
+            stepDelay={0.018}
+            className="text-xs text-[var(--text-secondary)] leading-relaxed"
+          />
         </motion.div>
       </AnimatePresence>
     </div>

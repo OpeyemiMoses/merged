@@ -7,6 +7,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
+import { AnimatedMetricValue, RiseText } from "@/components/motion/TextAnimations";
 import {
   Button,
   Card,
@@ -279,7 +280,13 @@ export default function PositionDetailPage() {
           Back to Portfolio
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">{market.descriptor.name} Position</h1>
+          <RiseText
+            as="h1"
+            mode="mount"
+            text={`${market.descriptor.name} Position`}
+            stagger={0.045}
+            className="text-3xl font-bold tracking-tight"
+          />
           {position ? <HealthBadge healthFactorWad={position.healthFactorWad} /> : null}
         </div>
       </div>
@@ -291,13 +298,24 @@ export default function PositionDetailPage() {
         <Card className="p-4 space-y-1">
           <p className="text-xs text-[var(--text-muted)]">Collateral Value</p>
           <p className="text-xl font-semibold font-mono">
-            {position ? formatWadUsd(position.collateralValueUsdWad) : "$0.00"}
+            <AnimatedMetricValue
+              value={position ? Number(formatUnits(position.collateralValueUsdWad, 18)) : 0}
+              prefix="$"
+              decimals={2}
+              mode="mount"
+            />
           </p>
         </Card>
         <Card className="p-4 space-y-1">
           <p className="text-xs text-[var(--text-muted)]">Debt Outstanding (Incl. Accrued)</p>
           <p className="text-xl font-semibold font-mono">
-            {position ? formatUsdc(position.debtAssets) : "$0.00"}
+            <AnimatedMetricValue
+              value={position ? Number(formatUnits(position.debtAssets, 6)) : 0}
+              prefix="$"
+              decimals={2}
+              delay={0.06}
+              mode="mount"
+            />
           </p>
           <p className="text-[11px] text-[var(--text-muted)]">
             {formatRayPercent(market.borrowAprRay)} Borrow APR

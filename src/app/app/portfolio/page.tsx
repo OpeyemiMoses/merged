@@ -11,6 +11,11 @@ import {
   OrbInteractive,
 } from "@/components/motion/MotionPrimitives";
 import {
+  AnimatedMetricValue,
+  RiseText,
+  WriteInText,
+} from "@/components/motion/TextAnimations";
+import {
   Button,
   Card,
   EmptyState,
@@ -45,11 +50,22 @@ export default function PortfolioPage() {
     return (
       <DashboardEntrance className="space-y-8">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Portfolio</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Track your supplied USDC vaults, locked stock collateral, open debt, and available
-            borrowing power.
-          </p>
+          <RiseText
+            as="h1"
+            mode="mount"
+            text="Portfolio"
+            stagger={0.05}
+            className="text-3xl font-bold tracking-tight"
+          />
+          <WriteInText
+            as="p"
+            mode="mount"
+            delay={0.1}
+            granularity="word"
+            stepDelay={0.02}
+            text="Track your supplied USDC vaults, locked stock collateral, open debt, and available borrowing power."
+            className="text-sm text-[var(--text-secondary)]"
+          />
         </div>
         <EmptyState
           title="Connect your Base Sepolia wallet"
@@ -68,11 +84,22 @@ export default function PortfolioPage() {
     <DashboardEntrance className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Your Portfolio</h1>
-          <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-            Combined overview of supplied liquidity, locked stock collateral, open debt, and
-            available borrowing power.
-          </p>
+          <RiseText
+            as="h1"
+            mode="mount"
+            text="Your Portfolio"
+            stagger={0.05}
+            className="text-3xl font-bold tracking-tight"
+          />
+          <WriteInText
+            as="p"
+            mode="mount"
+            delay={0.1}
+            granularity="word"
+            stepDelay={0.02}
+            text="Combined overview of supplied liquidity, locked stock collateral, open debt, and available borrowing power."
+            className="text-sm text-[var(--text-secondary)] max-w-2xl"
+          />
         </div>
         <div className="flex items-center gap-3">
           <Link href="/app/supply">
@@ -89,18 +116,45 @@ export default function PortfolioPage() {
       {/* Aggregate Totals */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 tabular-nums">
         {[
-          { label: "Supplied Liquidity Claim", value: formatUsdc(totals.suppliedUsdc), accent: false, icon: Coins },
-          { label: "Locked Collateral Value", value: formatWadUsd(totals.colUsd), accent: false, icon: Lock },
-          { label: "Total Debt Outstanding", value: formatUsdc(totals.debtUsdc), accent: false, icon: Receipt },
-          { label: "Available Borrow Capacity", value: formatUsdc(totals.availBorrow), accent: true, icon: Zap },
+          {
+            label: "Supplied Liquidity Claim",
+            num: Number(formatUnits(totals.suppliedUsdc, 6)),
+            accent: false,
+            icon: Coins,
+          },
+          {
+            label: "Locked Collateral Value",
+            num: Number(formatUnits(totals.colUsd, 18)),
+            accent: false,
+            icon: Lock,
+          },
+          {
+            label: "Total Debt Outstanding",
+            num: Number(formatUnits(totals.debtUsdc, 6)),
+            accent: false,
+            icon: Receipt,
+          },
+          {
+            label: "Available Borrow Capacity",
+            num: Number(formatUnits(totals.availBorrow, 6)),
+            accent: true,
+            icon: Zap,
+          },
         ].map((stat, idx) => {
           const Icon = stat.icon;
           return (
             <DashboardCardMotion key={stat.label} delay={idx * 0.05}>
               <Card className="p-6 space-y-2">
                 <p className="text-xs text-[var(--text-secondary)] inline-flex items-center gap-1.5">
-                  <Icon className="w-3.5 h-3.5 text-[#0047FF]" aria-hidden="true" />
-                  {stat.label}
+                  <Icon className="w-3.5 h-3.5 text-[#0047FF] shrink-0" aria-hidden="true" />
+                  <WriteInText
+                    as="span"
+                    mode="mount"
+                    text={stat.label}
+                    granularity="char"
+                    delay={idx * 0.06}
+                    stepDelay={0.015}
+                  />
                 </p>
                 <p
                   className={
@@ -109,7 +163,13 @@ export default function PortfolioPage() {
                       : "text-2xl font-bold font-mono"
                   }
                 >
-                  {stat.value}
+                  <AnimatedMetricValue
+                    value={stat.num}
+                    prefix="$"
+                    decimals={2}
+                    delay={idx * 0.06 + 0.04}
+                    mode="mount"
+                  />
                 </p>
               </Card>
             </DashboardCardMotion>

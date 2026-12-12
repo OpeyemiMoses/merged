@@ -26,12 +26,18 @@ import {
   OrbInteractive,
   ScrollReveal,
 } from "@/components/motion/MotionPrimitives";
+import {
+  AnimatedMetricValue,
+  RiseText,
+  WriteInText,
+} from "@/components/motion/TextAnimations";
 import { useTheme } from "@/components/providers/AppProviders";
 import { Button, GitHubIcon } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { useMarkets } from "@/hooks/useMergedData";
 import { formatRayPercent, formatUsdc } from "@/lib/formatting/format";
 import { getMascotForTokenAddress } from "@/lib/utils";
+import { formatUnits } from "viem";
 
 const FIVE_ORBS = [
   { ticker: "AAPL", status: "Live", live: true, tilt: -6, src: "/brand/mascots/mascot-aapl.png" },
@@ -125,26 +131,25 @@ export default function LandingPage() {
           />
 
           <div className="max-w-4xl mx-auto text-center space-y-6 relative">
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="font-display text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.04em] leading-[1.01] text-[#0047FF]"
-            >
-              Your stocks.
-              <br />
-              Your liquidity.
-            </motion.h1>
+            <RiseText
+              as="h1"
+              mode="mount"
+              delay={0.04}
+              stagger={0.065}
+              duration={0.62}
+              lines={["Your stocks.", "Your liquidity."]}
+              className="font-display text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.04em] leading-[1.03] text-[#0047FF]"
+            />
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            <WriteInText
+              as="p"
+              mode="mount"
+              granularity="word"
+              delay={0.22}
+              stepDelay={0.026}
+              text="Unlock USDC against tokenized stocks on Base without ever selling your long-term shares."
               className="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed"
-            >
-              Unlock USDC against tokenized stocks on Base without ever selling your long-term
-              shares.
-            </motion.p>
+            />
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}
@@ -222,45 +227,128 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 2: Full-Bleed Base Cobalt Blue Live Stats Strip */}
-        <section className="merged-blue-band py-9 px-4 sm:px-6">
-          <ScrollReveal className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/20">
-            <div className="lg:px-6 space-y-1.5">
+        <section className="merged-blue-band py-9 px-4 sm:px-6 overflow-hidden">
+          <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/20">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.5, delay: 0, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:px-6 space-y-1.5"
+            >
               <div className="flex items-center gap-2 text-white/75 text-xs">
-                <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Total Supplied Liquidity</span>
+                <Droplets className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <WriteInText
+                  as="span"
+                  text="Total Supplied Liquidity"
+                  granularity="char"
+                  delay={0.04}
+                  stepDelay={0.018}
+                />
               </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
-                {isLoading || !liveStats ? "…" : formatUsdc(liveStats.supplied, 0)}
+                <AnimatedMetricValue
+                  value={
+                    isLoading || !liveStats
+                      ? null
+                      : Number(formatUnits(liveStats.supplied, 6))
+                  }
+                  prefix="$"
+                  decimals={0}
+                  delay={0.08}
+                  duration={1150}
+                />
               </p>
-            </div>
-            <div className="lg:px-6 space-y-1.5">
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:px-6 space-y-1.5"
+            >
               <div className="flex items-center gap-2 text-white/75 text-xs">
-                <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Available Free USDC</span>
+                <Wallet className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <WriteInText
+                  as="span"
+                  text="Available Free USDC"
+                  granularity="char"
+                  delay={0.12}
+                  stepDelay={0.018}
+                />
               </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
-                {isLoading || !liveStats ? "…" : formatUsdc(liveStats.available, 0)}
+                <AnimatedMetricValue
+                  value={
+                    isLoading || !liveStats
+                      ? null
+                      : Number(formatUnits(liveStats.available, 6))
+                  }
+                  prefix="$"
+                  decimals={0}
+                  delay={0.16}
+                  duration={1150}
+                />
               </p>
-            </div>
-            <div className="lg:px-6 space-y-1.5">
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.5, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:px-6 space-y-1.5"
+            >
               <div className="flex items-center gap-2 text-white/75 text-xs">
-                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Live Markets (2 Isolated · 1 Portfolio)</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <WriteInText
+                  as="span"
+                  text="Live Markets (2 Isolated · 1 Portfolio)"
+                  granularity="word"
+                  delay={0.2}
+                  stepDelay={0.032}
+                />
               </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
-                {liveStats ? liveStats.marketCount : 3}
+                <AnimatedMetricValue
+                  value={liveStats ? liveStats.marketCount : 3}
+                  decimals={0}
+                  delay={0.24}
+                  duration={800}
+                />
               </p>
-            </div>
-            <div className="lg:px-6 space-y-1.5">
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.5, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:px-6 space-y-1.5"
+            >
               <div className="flex items-center gap-2 text-white/75 text-xs">
-                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>No maturity date · Zero late fees</span>
+                <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <WriteInText
+                  as="span"
+                  text="No maturity date · Zero late fees"
+                  granularity="word"
+                  delay={0.28}
+                  stepDelay={0.032}
+                />
               </div>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Open-Ended
-              </p>
-            </div>
-          </ScrollReveal>
+              <WriteInText
+                as="p"
+                text="Open-Ended"
+                granularity="char"
+                delay={0.34}
+                stepDelay={0.038}
+                showCursor
+                cursorClassName="bg-white"
+                className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
+              />
+            </motion.div>
+          </div>
         </section>
 
         {/* SECTION 3: Split Feature Band with LIVE Interactive Borrow Simulator (Pure White) */}
@@ -268,48 +356,90 @@ export default function LandingPage() {
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-6">
               <div className="space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
-                  Interactive Risk Preview
-                </p>
-                <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.06]">
-                  Know what
-                  <br />
-                  you&apos;re
-                  <br />
-                  borrowing.
-                </h2>
-                <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                  Drag the sliders to preview your live borrowing limits. Every health check is
-                  calculated transparently and enforced automatically onchain.
-                </p>
+                <WriteInText
+                  as="p"
+                  text="Interactive Risk Preview"
+                  granularity="char"
+                  stepDelay={0.02}
+                  showCursor
+                  className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]"
+                />
+                <RiseText
+                  as="h2"
+                  delay={0.08}
+                  stagger={0.06}
+                  lines={["Know what", "you're", "borrowing."]}
+                  className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]"
+                />
+                <WriteInText
+                  as="p"
+                  delay={0.18}
+                  granularity="word"
+                  stepDelay={0.02}
+                  text="Drag the sliders to preview your live borrowing limits. Every health check is calculated transparently and enforced automatically onchain."
+                  className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed"
+                />
               </div>
 
               <ul className="divide-y divide-[var(--border-subtle)] text-xs">
                 <li className="py-3 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">Verified Stock Collateral</p>
-                    <p className="text-[var(--text-secondary)] mt-0.5">
-                      Every supported stock is verified by its onchain identity so counterfeit tokens are rejected automatically.
-                    </p>
+                    <RiseText
+                      as="p"
+                      text="Verified Stock Collateral"
+                      delay={0.12}
+                      stagger={0.03}
+                      className="font-semibold text-[var(--text-primary)]"
+                    />
+                    <WriteInText
+                      as="p"
+                      delay={0.18}
+                      granularity="word"
+                      stepDelay={0.016}
+                      text="Every supported stock is verified by its onchain identity so counterfeit tokens are rejected automatically."
+                      className="text-[var(--text-secondary)] mt-0.5"
+                    />
                   </div>
                 </li>
                 <li className="py-3 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">Live Price Protection</p>
-                    <p className="text-[var(--text-secondary)] mt-0.5">
-                      Stale price feeds or network interruptions pause risky borrows while keeping repayment open.
-                    </p>
+                    <RiseText
+                      as="p"
+                      text="Live Price Protection"
+                      delay={0.2}
+                      stagger={0.03}
+                      className="font-semibold text-[var(--text-primary)]"
+                    />
+                    <WriteInText
+                      as="p"
+                      delay={0.26}
+                      granularity="word"
+                      stepDelay={0.016}
+                      text="Stale price feeds or network interruptions pause risky borrows while keeping repayment open."
+                      className="text-[var(--text-secondary)] mt-0.5"
+                    />
                   </div>
                 </li>
                 <li className="py-3 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">Clean Full Repayment</p>
-                    <p className="text-[var(--text-secondary)] mt-0.5">
-                      One-click full repayment clears exact accrued debt to zero with no leftover dust.
-                    </p>
+                    <RiseText
+                      as="p"
+                      text="Clean Full Repayment"
+                      delay={0.28}
+                      stagger={0.03}
+                      className="font-semibold text-[var(--text-primary)]"
+                    />
+                    <WriteInText
+                      as="p"
+                      delay={0.34}
+                      granularity="word"
+                      stepDelay={0.016}
+                      text="One-click full repayment clears exact accrued debt to zero with no leftover dust."
+                      className="text-[var(--text-secondary)] mt-0.5"
+                    />
                   </div>
                 </li>
               </ul>
@@ -331,15 +461,20 @@ export default function LandingPage() {
         <section id="how-it-works" className="scroll-mt-32 merged-mist-band py-24 sm:py-32 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-14">
             <ScrollReveal className="max-w-2xl space-y-3">
-              <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
-                Start with one stock.
-                <br />
-                Or merge your portfolio.
-              </h2>
-              <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                Keep risk cleanly isolated inside single-stock pools or combine multiple B20 stocks
-                into one unified account with 60% concentration caps.
-              </p>
+              <RiseText
+                as="h2"
+                lines={["Start with one stock.", "Or merge your portfolio."]}
+                stagger={0.055}
+                className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]"
+              />
+              <WriteInText
+                as="p"
+                delay={0.14}
+                granularity="word"
+                stepDelay={0.02}
+                text="Keep risk cleanly isolated inside single-stock pools or combine multiple B20 stocks into one unified account with 60% concentration caps."
+                className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed"
+              />
               <Link
                 href="/app/markets"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0047FF] pb-0.5 merged-underline-hover"
@@ -386,10 +521,21 @@ export default function LandingPage() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <h3 className="font-display text-lg font-bold">{card.title}</h3>
-                      <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                        {card.desc}
-                      </p>
+                      <RiseText
+                        as="h3"
+                        text={card.title}
+                        delay={idx * 0.08 + 0.08}
+                        stagger={0.035}
+                        className="font-display text-lg font-bold"
+                      />
+                      <WriteInText
+                        as="p"
+                        text={card.desc}
+                        delay={idx * 0.08 + 0.16}
+                        granularity="word"
+                        stepDelay={0.016}
+                        className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
+                      />
                     </div>
                   </div>
                 </ScrollReveal>
@@ -402,18 +548,29 @@ export default function LandingPage() {
         <section className="bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
-                Open-Ended Credit
-              </p>
-              <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
-                Hold your upside.
-                <br />
-                Unlock real USDC.
-              </h2>
-              <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                Don&apos;t interrupt a long-term stock position just to access working liquidity.
-                Keep your exposure intact and settle whenever it fits your timeline.
-              </p>
+              <WriteInText
+                as="p"
+                text="Open-Ended Credit"
+                granularity="char"
+                stepDelay={0.022}
+                showCursor
+                className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]"
+              />
+              <RiseText
+                as="h2"
+                delay={0.08}
+                stagger={0.06}
+                lines={["Hold your upside.", "Unlock real USDC."]}
+                className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]"
+              />
+              <WriteInText
+                as="p"
+                delay={0.18}
+                granularity="word"
+                stepDelay={0.02}
+                text="Don't interrupt a long-term stock position just to access working liquidity. Keep your exposure intact and settle whenever it fits your timeline."
+                className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed"
+              />
               <div>
                 <Link href="/app/borrow">
                   <Button size="md">Calculate Borrow Power</Button>
@@ -438,11 +595,15 @@ export default function LandingPage() {
                   </span>
                 </div>
 
-                <blockquote className="font-display text-xl sm:text-2xl font-bold tracking-tight leading-snug">
-                  &ldquo;Repay partially anytime to trim debt, or use{" "}
-                  <span className="text-[#0047FF]">Full Repay</span> to settle exact accrued
-                  interest to zero and unlock 100% of your shares.&rdquo;
-                </blockquote>
+                <WriteInText
+                  as="blockquote"
+                  delay={0.12}
+                  granularity="word"
+                  stepDelay={0.024}
+                  showCursor
+                  text="“Repay partially anytime to trim debt, or use Full Repay to settle exact accrued interest to zero and unlock 100% of your shares.”"
+                  className="font-display text-xl sm:text-2xl font-bold tracking-tight leading-snug"
+                />
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
                   <span>Health Factor enforced atomically on every borrow and withdrawal</span>
@@ -464,15 +625,20 @@ export default function LandingPage() {
         <section id="pools" className="scroll-mt-32 merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
-              <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white">
-                One risk engine.
-                <br />
-                Three live pools.
-              </h2>
-              <p className="text-sm sm:text-[15px] text-white/80 leading-relaxed">
-                Each market runs its own dedicated USDC pool and yield-bearing supply vault,
-                keeping supplier returns backed strictly by real borrower interest.
-              </p>
+              <RiseText
+                as="h2"
+                lines={["One risk engine.", "Three live pools."]}
+                stagger={0.06}
+                className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white"
+              />
+              <WriteInText
+                as="p"
+                delay={0.14}
+                granularity="word"
+                stepDelay={0.02}
+                text="Each market runs its own dedicated USDC pool and yield-bearing supply vault, keeping supplier returns backed strictly by real borrower interest."
+                className="text-sm sm:text-[15px] text-white/80 leading-relaxed"
+              />
               <div>
                 <Link href="/app/supply">
                   <Button size="md" variant="white">
@@ -509,7 +675,13 @@ export default function LandingPage() {
                       </div>
                       <div className="text-right font-mono tabular-nums shrink-0">
                         <p className="text-base font-extrabold text-[#0047FF]">
-                          {formatUsdc(m.availableLiquidity, 0)}
+                          <AnimatedMetricValue
+                            value={Number(formatUnits(m.availableLiquidity, 6))}
+                            prefix="$"
+                            decimals={0}
+                            delay={i * 0.08 + 0.1}
+                            duration={950}
+                          />
                         </p>
                         <p className="text-[11px] text-slate-500">
                           {formatRayPercent(m.borrowAprRay)} Borrow ·{" "}
@@ -529,12 +701,21 @@ export default function LandingPage() {
           <div className="max-w-6xl mx-auto space-y-9">
             <ScrollReveal className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
-                  Live Base Sepolia Markets
-                </p>
-                <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em]">
-                  Markets built for real collateral.
-                </h2>
+                <WriteInText
+                  as="p"
+                  text="Live Base Sepolia Markets"
+                  granularity="char"
+                  stepDelay={0.02}
+                  showCursor
+                  className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]"
+                />
+                <RiseText
+                  as="h2"
+                  delay={0.08}
+                  stagger={0.05}
+                  text="Markets built for real collateral."
+                  className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em]"
+                />
               </div>
               <Link
                 href="/app/markets"
@@ -572,7 +753,13 @@ export default function LandingPage() {
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                             {m.descriptor.marketType} Market
                           </p>
-                          <h3 className="font-display text-lg font-bold">{m.descriptor.name}</h3>
+                          <RiseText
+                            as="h3"
+                            text={m.descriptor.name}
+                            delay={idx * 0.08 + 0.06}
+                            stagger={0.035}
+                            className="font-display text-lg font-bold"
+                          />
                           <p className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
                             Available: {formatUsdc(m.availableLiquidity)} · Borrow{" "}
                             {formatRayPercent(m.borrowAprRay)} APR
@@ -600,18 +787,29 @@ export default function LandingPage() {
         <section id="security" className="scroll-mt-32 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
-                Security &amp; Safeguards
-              </p>
-              <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
-                Every safeguard.
-                <br />
-                Verified onchain.
-              </h2>
-              <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                Hover or tap any orbiting Merged Orb to explore how collateral verification,
-                interest accounting, and price protection work behind every position.
-              </p>
+              <WriteInText
+                as="p"
+                text="Security & Safeguards"
+                granularity="char"
+                stepDelay={0.02}
+                showCursor
+                className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]"
+              />
+              <RiseText
+                as="h2"
+                delay={0.08}
+                stagger={0.06}
+                lines={["Every safeguard.", "Verified onchain."]}
+                className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]"
+              />
+              <WriteInText
+                as="p"
+                delay={0.18}
+                granularity="word"
+                stepDelay={0.02}
+                text="Hover or tap any orbiting Merged Orb to explore how collateral verification, interest accounting, and price protection work behind every position."
+                className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed"
+              />
               <div>
                 <Link href="/app/markets">
                   <Button size="md">Explore Markets</Button>
@@ -629,17 +827,30 @@ export default function LandingPage() {
         <section className="merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-11">
             <ScrollReveal className="max-w-2xl space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/75">
-                Protocol Mechanics
-              </p>
-              <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white">
-                Stocks. Credit.
-                <br />
-                And onchain clarity.
-              </h2>
-              <p className="text-sm sm:text-[15px] text-white/80">
-                Real lending mechanics from top to bottom with zero fabricated yield or hidden queues.
-              </p>
+              <WriteInText
+                as="p"
+                text="Protocol Mechanics"
+                granularity="char"
+                stepDelay={0.022}
+                showCursor
+                cursorClassName="bg-white"
+                className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/75"
+              />
+              <RiseText
+                as="h2"
+                delay={0.08}
+                stagger={0.06}
+                lines={["Stocks. Credit.", "And onchain clarity."]}
+                className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white"
+              />
+              <WriteInText
+                as="p"
+                delay={0.18}
+                granularity="word"
+                stepDelay={0.022}
+                text="Real lending mechanics from top to bottom with zero fabricated yield or hidden queues."
+                className="text-sm sm:text-[15px] text-white/80"
+              />
             </ScrollReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -652,11 +863,21 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="font-display text-lg font-bold text-white">USDC Supply Vaults</h3>
-                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                    Suppliers receive composable vault shares accruing 90% of realized borrower
-                    interest, bounded strictly by free liquidity.
-                  </p>
+                  <RiseText
+                    as="h3"
+                    text="USDC Supply Vaults"
+                    delay={0.08}
+                    stagger={0.04}
+                    className="font-display text-lg font-bold text-white"
+                  />
+                  <WriteInText
+                    as="p"
+                    delay={0.14}
+                    granularity="word"
+                    stepDelay={0.018}
+                    text="Suppliers receive composable vault shares accruing 90% of realized borrower interest, bounded strictly by free liquidity."
+                    className="text-xs sm:text-sm text-white/80 leading-relaxed"
+                  />
                 </div>
               </ScrollReveal>
 
@@ -682,11 +903,21 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="font-display text-lg font-bold text-white">Kinked Utilization Rates</h3>
-                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                    Real-time per-second interest accrual before every balance change, with clear
-                    APR and estimated APY reporting everywhere.
-                  </p>
+                  <RiseText
+                    as="h3"
+                    text="Kinked Utilization Rates"
+                    delay={0.14}
+                    stagger={0.04}
+                    className="font-display text-lg font-bold text-white"
+                  />
+                  <WriteInText
+                    as="p"
+                    delay={0.2}
+                    granularity="word"
+                    stepDelay={0.018}
+                    text="Real-time per-second interest accrual before every balance change, with clear APR and estimated APY reporting everywhere."
+                    className="text-xs sm:text-sm text-white/80 leading-relaxed"
+                  />
                 </div>
               </ScrollReveal>
 
@@ -699,11 +930,21 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="font-display text-lg font-bold text-white">Fail-Safe Oracle Policy</h3>
-                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                    Stale feeds, corporate-action halts, or sequencer downtime fail closed on new
-                    borrows while keeping repayments open.
-                  </p>
+                  <RiseText
+                    as="h3"
+                    text="Fail-Safe Oracle Policy"
+                    delay={0.2}
+                    stagger={0.04}
+                    className="font-display text-lg font-bold text-white"
+                  />
+                  <WriteInText
+                    as="p"
+                    delay={0.26}
+                    granularity="word"
+                    stepDelay={0.018}
+                    text="Stale feeds, corporate-action halts, or sequencer downtime fail closed on new borrows while keeping repayments open."
+                    className="text-xs sm:text-sm text-white/80 leading-relaxed"
+                  />
                 </div>
               </ScrollReveal>
             </div>
@@ -715,12 +956,21 @@ export default function LandingPage() {
           <div className="max-w-6xl mx-auto space-y-10">
             <ScrollReveal className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
-                  The Merged Orbs
-                </p>
-                <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.035em]">
-                  Five stock themes. One unified protocol.
-                </h2>
+                <WriteInText
+                  as="p"
+                  text="The Merged Orbs"
+                  granularity="char"
+                  stepDelay={0.022}
+                  showCursor
+                  className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]"
+                />
+                <RiseText
+                  as="h2"
+                  delay={0.08}
+                  stagger={0.05}
+                  text="Five stock themes. One unified protocol."
+                  className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.035em]"
+                />
               </div>
               <Link href="/app/markets">
                 <Button size="sm">Explore Markets</Button>
@@ -747,7 +997,14 @@ export default function LandingPage() {
                           className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_14px_18px_rgba(0,71,255,0.12)]"
                         />
                       </div>
-                      <span className="font-mono text-sm font-bold">{orb.ticker}</span>
+                      <WriteInText
+                        as="span"
+                        text={orb.ticker}
+                        granularity="char"
+                        delay={idx * 0.06 + 0.08}
+                        stepDelay={0.03}
+                        className="font-mono text-sm font-bold"
+                      />
                       <span
                         className={
                           orb.live
@@ -769,11 +1026,12 @@ export default function LandingPage() {
         <section className="merged-blue-band py-16 px-4 sm:px-6">
           <ScrollReveal className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] text-white">
-                Your stock-backed liquidity
-                <br />
-                starts here.
-              </h2>
+              <RiseText
+                as="h2"
+                lines={["Your stock-backed liquidity", "starts here."]}
+                stagger={0.06}
+                className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] text-white"
+              />
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/app/overview">
@@ -801,10 +1059,13 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="md:col-span-5 space-y-4">
               <BrandLogo forceVariant="dark" />
-              <p className="text-xs leading-relaxed max-w-sm text-slate-400">
-                Non-custodial, open-ended lending infrastructure for tokenized stocks on Base.
-                Borrow USDC transparently without selling long-term equity exposure.
-              </p>
+              <WriteInText
+                as="p"
+                granularity="word"
+                stepDelay={0.018}
+                text="Non-custodial, open-ended lending infrastructure for tokenized stocks on Base. Borrow USDC transparently without selling long-term equity exposure."
+                className="text-xs leading-relaxed max-w-sm text-slate-400"
+              />
               <p className="inline-flex items-center gap-2 text-xs text-slate-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#3B82F6]" />
                 Live on Base Sepolia

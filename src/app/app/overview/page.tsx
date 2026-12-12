@@ -22,6 +22,12 @@ import {
   OrbInteractive,
 } from "@/components/motion/MotionPrimitives";
 import {
+  AnimatedMetricValue,
+  RiseText,
+  WriteInText,
+} from "@/components/motion/TextAnimations";
+import { formatUnits } from "viem";
+import {
   Button,
   Card,
   EmptyState,
@@ -80,11 +86,22 @@ export default function OverviewPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Protocol Overview</h1>
-          <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-            Live onchain liquidity, borrowing markets, and price feed status across isolated and
-            unified portfolio pools.
-          </p>
+          <RiseText
+            as="h1"
+            mode="mount"
+            text="Protocol Overview"
+            stagger={0.05}
+            className="text-3xl font-bold tracking-tight"
+          />
+          <WriteInText
+            as="p"
+            mode="mount"
+            delay={0.1}
+            granularity="word"
+            stepDelay={0.02}
+            text="Live onchain liquidity, borrowing markets, and price feed status across isolated and unified portfolio pools."
+            className="text-sm text-[var(--text-secondary)] max-w-2xl"
+          />
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -115,44 +132,99 @@ export default function OverviewPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/20 tabular-nums">
           <div className="lg:pr-6 space-y-1.5">
             <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
-              <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
-              Total Supplied Liquidity
+              <Droplets className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <WriteInText
+                as="span"
+                mode="mount"
+                text="Total Supplied Liquidity"
+                granularity="char"
+                delay={0.04}
+                stepDelay={0.016}
+              />
             </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
               <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                {formatUsdc(stats.supplied)}
+                <AnimatedMetricValue
+                  value={Number(formatUnits(stats.supplied, 6))}
+                  prefix="$"
+                  decimals={2}
+                  delay={0.06}
+                  mode="mount"
+                />
               </p>
             )}
-            <p className="text-[11px] text-white/70">Across 3 USDC lending pools</p>
+            <WriteInText
+              as="p"
+              mode="mount"
+              delay={0.18}
+              granularity="word"
+              stepDelay={0.025}
+              text="Across 3 USDC lending pools"
+              className="text-[11px] text-white/70"
+            />
           </div>
 
           <div className="lg:px-6 space-y-1.5">
             <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
-              <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
-              Available USDC Liquidity
+              <Wallet className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <WriteInText
+                as="span"
+                mode="mount"
+                text="Available USDC Liquidity"
+                granularity="char"
+                delay={0.1}
+                stepDelay={0.016}
+              />
             </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
               <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                {formatUsdc(stats.available)}
+                <AnimatedMetricValue
+                  value={Number(formatUnits(stats.available, 6))}
+                  prefix="$"
+                  decimals={2}
+                  delay={0.12}
+                  mode="mount"
+                />
               </p>
             )}
-            <p className="text-[11px] text-white/70">Immediately borrowable / withdrawable</p>
+            <WriteInText
+              as="p"
+              mode="mount"
+              delay={0.24}
+              granularity="word"
+              stepDelay={0.025}
+              text="Immediately borrowable / withdrawable"
+              className="text-[11px] text-white/70"
+            />
           </div>
 
           <div className="lg:px-6 space-y-1.5">
             <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
-              Total Borrowed
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <WriteInText
+                as="span"
+                mode="mount"
+                text="Total Borrowed"
+                granularity="char"
+                delay={0.16}
+                stepDelay={0.016}
+              />
             </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
               <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                {formatUsdc(stats.borrowed)}
+                <AnimatedMetricValue
+                  value={Number(formatUnits(stats.borrowed, 6))}
+                  prefix="$"
+                  decimals={2}
+                  delay={0.18}
+                  mode="mount"
+                />
               </p>
             )}
             <p className="text-[11px] text-white/70">
@@ -162,17 +234,38 @@ export default function OverviewPage() {
 
           <div className="lg:pl-6 space-y-1.5">
             <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-              Protocol Reserves Accrued
+              <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <WriteInText
+                as="span"
+                mode="mount"
+                text="Protocol Reserves Accrued"
+                granularity="char"
+                delay={0.22}
+                stepDelay={0.016}
+              />
             </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
               <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                {formatUsdc(stats.reserves, 4)}
+                <AnimatedMetricValue
+                  value={Number(formatUnits(stats.reserves, 6))}
+                  prefix="$"
+                  decimals={4}
+                  delay={0.24}
+                  mode="mount"
+                />
               </p>
             )}
-            <p className="text-[11px] text-white/70">10% reserve factor · Timelocked</p>
+            <WriteInText
+              as="p"
+              mode="mount"
+              delay={0.32}
+              granularity="word"
+              stepDelay={0.025}
+              text="10% reserve factor · Timelocked"
+              className="text-[11px] text-white/70"
+            />
           </div>
         </div>
       </div>
@@ -182,7 +275,7 @@ export default function OverviewPage() {
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold tracking-tight inline-flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
-            Featured Lending Markets
+            <RiseText as="span" text="Featured Lending Markets" stagger={0.04} />
           </h2>
           <Link
             href="/app/markets"

@@ -18,6 +18,7 @@ import {
 import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
+import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
 import { getMarketById } from "@/config/markets";
@@ -74,11 +75,17 @@ export default function ActivityPage() {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight inline-flex items-center gap-2.5">
             <Activity className="w-7 h-7 text-[#0047FF]" aria-hidden="true" />
-            Your Activity
+            <RiseText as="span" mode="mount" text="Your Activity" stagger={0.05} />
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            View your confirmed deposits, borrows, repayments, and withdrawals on Base Sepolia.
-          </p>
+          <WriteInText
+            as="p"
+            mode="mount"
+            delay={0.1}
+            granularity="word"
+            stepDelay={0.02}
+            text="View your confirmed deposits, borrows, repayments, and withdrawals on Base Sepolia."
+            className="text-sm text-[var(--text-secondary)]"
+          />
         </div>
         <EmptyState
           title="Connect your wallet to view your activity"
@@ -94,7 +101,7 @@ export default function ActivityPage() {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight inline-flex items-center gap-2.5">
             <Activity className="w-7 h-7 text-[#0047FF]" aria-hidden="true" />
-            Your Activity
+            <RiseText as="span" mode="mount" text="Your Activity" stagger={0.05} />
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Confirmed transactions for{" "}

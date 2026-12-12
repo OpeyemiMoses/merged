@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, BarChart3, Coins, ShieldCheck } from "lucide-react";
 import { LiquidationPanel } from "@/components/markets/LiquidationPanel";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
+import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
 import {
   Button,
   Card,
@@ -35,12 +36,17 @@ export default function MarketsPage() {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight inline-flex items-center gap-2.5">
             <BarChart3 className="w-7 h-7 text-[#0047FF]" aria-hidden="true" />
-            Lending Markets
+            <RiseText as="span" mode="mount" text="Lending Markets" stagger={0.05} />
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Compare isolated single-stock markets and the unified B20 portfolio pool on Base
-            Sepolia.
-          </p>
+          <WriteInText
+            as="p"
+            mode="mount"
+            delay={0.1}
+            granularity="word"
+            stepDelay={0.02}
+            text="Compare isolated single-stock markets and the unified B20 portfolio pool on Base Sepolia."
+            className="text-sm text-[var(--text-secondary)]"
+          />
         </div>
 
         <div

@@ -15,6 +15,7 @@ import {
 import { formatUnits, parseUnits } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
+import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
 import {
   Button,
   Card,
@@ -127,11 +128,22 @@ function SupplyFlowInner() {
   return (
     <DashboardEntrance className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Supply USDC</h1>
-        <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-          Supply USDC into isolated or unified lending vaults to earn realized borrower interest
-          (90% supplier / 10% protocol reserve).
-        </p>
+        <RiseText
+          as="h1"
+          mode="mount"
+          text="Supply USDC"
+          stagger={0.05}
+          className="text-3xl font-bold tracking-tight"
+        />
+        <WriteInText
+          as="p"
+          mode="mount"
+          delay={0.1}
+          granularity="word"
+          stepDelay={0.02}
+          text="Supply USDC into isolated or unified lending vaults to earn realized borrower interest (90% supplier / 10% protocol reserve)."
+          className="text-sm text-[var(--text-secondary)] max-w-2xl"
+        />
       </div>
 
       <TxFeedbackBanner state={txState} onReset={reset} />

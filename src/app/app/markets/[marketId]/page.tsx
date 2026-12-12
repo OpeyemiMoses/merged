@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { formatUnits } from "viem";
 import { RateCurveChart } from "@/components/charts/RateCurveChart";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
+import { AnimatedMetricValue, RiseText } from "@/components/motion/TextAnimations";
 import {
   Button,
   Card,
@@ -71,7 +72,13 @@ export default function MarketDetailPage() {
               className="w-13 h-13"
             />
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{market.descriptor.name}</h1>
+              <RiseText
+                as="h1"
+                mode="mount"
+                text={market.descriptor.name}
+                stagger={0.045}
+                className="text-2xl sm:text-3xl font-bold tracking-tight"
+              />
               <p className="text-xs text-[var(--text-secondary)] font-mono mt-1">
                 Pool {shortenAddress(market.descriptor.poolAddress, 6)} · Vault{" "}
                 {shortenAddress(market.descriptor.supplyVaultAddress, 6)}
@@ -95,7 +102,12 @@ export default function MarketDetailPage() {
         <Card className="p-4 space-y-1">
           <p className="text-xs text-[var(--text-muted)]">Available Liquidity</p>
           <p className="text-xl font-semibold font-mono text-[#3B82F6]">
-            {formatUsdc(market.availableLiquidity)}
+            <AnimatedMetricValue
+              value={Number(formatUnits(market.availableLiquidity, 6))}
+              prefix="$"
+              decimals={2}
+              mode="mount"
+            />
           </p>
           <p className="text-[11px] text-[var(--text-muted)]">
             Supplied: {formatUsdc(market.totalSupplierAssets)}
@@ -104,7 +116,15 @@ export default function MarketDetailPage() {
 
         <Card className="p-4 space-y-1">
           <p className="text-xs text-[var(--text-muted)]">Total Borrowed</p>
-          <p className="text-xl font-semibold font-mono">{formatUsdc(market.totalBorrows)}</p>
+          <p className="text-xl font-semibold font-mono">
+            <AnimatedMetricValue
+              value={Number(formatUnits(market.totalBorrows, 6))}
+              prefix="$"
+              decimals={2}
+              delay={0.06}
+              mode="mount"
+            />
+          </p>
           <p className="text-[11px] text-[var(--text-muted)]">
             Cap: {formatUsdc(market.borrowCap)}
           </p>

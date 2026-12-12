@@ -39,7 +39,7 @@ import {
   buildSupplyWithdrawTx,
 } from "@/lib/contracts/transactionService";
 import { formatRayPercent, formatUsdc } from "@/lib/formatting/format";
-import { cn, getMascotForTokenAddress } from "@/lib/utils";
+import { cn, getStockLogoForTokenAddress } from "@/lib/utils";
 
 function SupplyFlowInner() {
   const searchParams = useSearchParams();
@@ -207,11 +207,11 @@ function SupplyFlowInner() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <img
-                        src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                        src={getStockLogoForTokenAddress(m.descriptor.isolatedCollateralAddress)}
                         alt={m.descriptor.name}
-                        width={40}
-                        height={40}
-                        className="w-10 h-10 object-contain"
+                        width={38}
+                        height={38}
+                        className="w-9.5 h-9.5 rounded-full object-contain"
                       />
                       <div>
                         <p className="text-sm font-semibold">{m.descriptor.name}</p>

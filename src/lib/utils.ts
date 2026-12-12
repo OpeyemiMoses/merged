@@ -12,6 +12,7 @@ export function shortenAddress(addr: string, chars = 4): string {
   return `${addr.slice(0, chars + 2)}…${addr.slice(-chars)}`;
 }
 
+/** Playful 3D Ninja Orb mascots (used on the Landing Page). */
 export function getMascotForSymbol(symbol: string): string {
   const s = symbol.toUpperCase().replace(/^M/, "");
   if (s === "AAPL") return "/brand/mascots/mascot-aapl.png";
@@ -45,4 +46,40 @@ export function getMascotForTokenAddress(address: Address | null): string {
     return "/brand/mascots/mascot-googl.png";
   }
   return "/brand/mascots/mascot-msft.png";
+}
+
+/** Real institutional stock company logos (used across the entire Dashboard). */
+export function getStockLogoForSymbol(symbol: string): string {
+  const s = symbol.toUpperCase().replace(/^M/, "").replace(/C$/, "");
+  if (s === "AAPL") return "/brand/stocks/aapl.svg";
+  if (s === "NVDA") return "/brand/stocks/nvda.svg";
+  if (s === "MSFT") return "/brand/stocks/msft.svg";
+  if (s === "AMZN") return "/brand/stocks/amzn.svg";
+  if (s === "TSLA") return "/brand/stocks/tsla.svg";
+  if (s === "GOOGL" || s === "GOOG") return "/brand/stocks/googl.svg";
+  return "/brand/stocks/portfolio.svg";
+}
+
+export function getStockLogoForTokenAddress(address: Address | null): string {
+  if (!address) return "/brand/stocks/portfolio.svg";
+  const lower = address.toLowerCase();
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL.toLowerCase()) {
+    return "/brand/stocks/aapl.svg";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA.toLowerCase()) {
+    return "/brand/stocks/nvda.svg";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT.toLowerCase()) {
+    return "/brand/stocks/msft.svg";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN.toLowerCase()) {
+    return "/brand/stocks/amzn.svg";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA.toLowerCase()) {
+    return "/brand/stocks/tsla.svg";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL.toLowerCase()) {
+    return "/brand/stocks/googl.svg";
+  }
+  return "/brand/stocks/portfolio.svg";
 }

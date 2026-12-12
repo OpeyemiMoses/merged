@@ -30,7 +30,7 @@ import {
   useWalletTokenBalances,
 } from "@/hooks/useMergedData";
 import { formatBpsPercent, formatUsdc, formatWadUsd } from "@/lib/formatting/format";
-import { getMascotForTokenAddress } from "@/lib/utils";
+import { getStockLogoForTokenAddress } from "@/lib/utils";
 
 export default function PortfolioPage() {
   const { isConnected } = useAccount();
@@ -236,7 +236,7 @@ export default function PortfolioPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <OrbInteractive
-                            src={getMascotForTokenAddress(m?.descriptor.isolatedCollateralAddress ?? null)}
+                            src={getStockLogoForTokenAddress(m?.descriptor.isolatedCollateralAddress ?? null)}
                             alt={m?.descriptor.name ?? "Position"}
                             size={44}
                             tilt={idx % 2 === 0 ? -6 : 6}

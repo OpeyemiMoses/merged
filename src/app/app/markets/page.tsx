@@ -20,7 +20,7 @@ import {
 import { ALLOWLISTED_ASSETS, getAllowlistedAssetByAddress } from "@/config/assets";
 import { useMarkets } from "@/hooks/useMergedData";
 import { formatBpsPercent, formatRayPercent, formatUsdc } from "@/lib/formatting/format";
-import { cn, getMascotForTokenAddress } from "@/lib/utils";
+import { cn, getStockLogoForTokenAddress } from "@/lib/utils";
 
 type FilterType =
   | "ALL"
@@ -150,11 +150,11 @@ export default function MarketsPage() {
                       <td className="py-5 px-5">
                         <div className="flex items-center gap-3.5">
                           <OrbInteractive
-                            src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                            src={getStockLogoForTokenAddress(m.descriptor.isolatedCollateralAddress)}
                             alt={m.descriptor.name}
-                            size={40}
-                            tilt={idx % 2 === 0 ? -6 : 6}
-                            className="w-10 h-10 shrink-0"
+                            size={38}
+                            tilt={idx % 2 === 0 ? -4 : 4}
+                            className="w-9.5 h-9.5 rounded-full shrink-0"
                           />
                           <div className="space-y-0.5">
                             <Link
@@ -291,11 +291,11 @@ export default function MarketsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <img
-                      src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                      src={getStockLogoForTokenAddress(m.descriptor.isolatedCollateralAddress)}
                       alt={m.descriptor.name}
-                      width={40}
-                      height={40}
-                      className="w-10 h-10 object-contain"
+                      width={38}
+                      height={38}
+                      className="w-9.5 h-9.5 rounded-full object-contain"
                     />
                     <div>
                       <Link href={`/app/markets/${m.descriptor.key}`} className="font-semibold text-sm">

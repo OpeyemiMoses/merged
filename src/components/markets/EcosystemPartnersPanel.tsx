@@ -12,7 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { Button, Card, Skeleton, SkeletonReveal } from "@/components/ui/Primitives";
-import { getMascotForSymbol, shortenAddress } from "@/lib/utils";
+import { getStockLogoForSymbol, shortenAddress } from "@/lib/utils";
 import type { EcosystemPartnersPayload } from "@/app/api/ecosystem-partners/route";
 
 function formatCompactUsd(val: number): string {
@@ -176,11 +176,11 @@ export function EcosystemPartnersPanel() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <img
-                    src={getMascotForSymbol(f.symbol)}
+                    src={getStockLogoForSymbol(f.symbol)}
                     alt={f.symbol}
                     width={36}
                     height={36}
-                    className="w-9 h-9 object-contain shrink-0"
+                    className="w-9 h-9 rounded-full object-contain shrink-0"
                   />
                   <div className="min-w-0">
                     <p className="text-sm font-bold">{f.symbol}</p>

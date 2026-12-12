@@ -59,7 +59,7 @@ import {
   buildErc20ApproveTx,
 } from "@/lib/contracts/transactionService";
 import { formatHealthFactor, formatUsdc } from "@/lib/formatting/format";
-import { cn, getMascotForTokenAddress, shortenAddress } from "@/lib/utils";
+import { cn, getStockLogoForTokenAddress, shortenAddress } from "@/lib/utils";
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as const;
 
@@ -784,11 +784,11 @@ function AgentWorkspaceInner() {
                       )}
                     >
                       <img
-                        src={getMascotForTokenAddress(m.isolatedCollateralAddress)}
+                        src={getStockLogoForTokenAddress(m.isolatedCollateralAddress)}
                         alt={shortLabel}
-                        width={22}
-                        height={22}
-                        className="w-5 h-5 object-contain"
+                        width={20}
+                        height={20}
+                        className="w-5 h-5 rounded-full object-contain"
                       />
                       <span>{shortLabel}</span>
                     </button>

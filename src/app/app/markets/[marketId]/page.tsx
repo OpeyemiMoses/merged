@@ -19,7 +19,7 @@ import { getAllowlistedAssetByAddress } from "@/config/assets";
 import { getAddressExplorerUrl } from "@/config/chains";
 import { useMarkets } from "@/hooks/useMergedData";
 import { formatBpsPercent, formatRayPercent, formatUsdc } from "@/lib/formatting/format";
-import { getMascotForTokenAddress, shortenAddress } from "@/lib/utils";
+import { getStockLogoForTokenAddress, shortenAddress } from "@/lib/utils";
 
 export default function MarketDetailPage() {
   const params = useParams<{ marketId: string }>();
@@ -97,11 +97,11 @@ export default function MarketDetailPage() {
           </Link>
           <div className="flex items-center gap-3.5">
             <OrbInteractive
-              src={getMascotForTokenAddress(market.descriptor.isolatedCollateralAddress)}
+              src={getStockLogoForTokenAddress(market.descriptor.isolatedCollateralAddress)}
               alt={market.descriptor.name}
-              size={52}
-              tilt={-6}
-              className="w-13 h-13"
+              size={48}
+              tilt={-4}
+              className="w-12 h-12 rounded-full"
             />
             <div>
               <RiseText

@@ -128,12 +128,12 @@ export function WalletControls() {
       const faviconUrl = `${origin}/brand/favicon.png`;
       const tokens = [
         { address: BASE_SEPOLIA_CONFIG.contracts.usdc, symbol: "mUSDC", decimals: 6, image: faviconUrl },
-        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL, symbol: "mAAPL", decimals: 18, image: `${origin}/brand/mascots/mascot-aapl.png` },
-        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA, symbol: "mNVDA", decimals: 18, image: `${origin}/brand/mascots/mascot-nvda.png` },
-        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT, symbol: "mMSFT", decimals: 18, image: `${origin}/brand/mascots/mascot-msft.png` },
-        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN, symbol: "mAMZN", decimals: 18, image: `${origin}/brand/mascots/mascot-amzn.png` },
-        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA, symbol: "mTSLA", decimals: 18, image: `${origin}/brand/mascots/mascot-tsla.png` },
-        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL, symbol: "mGOOGL", decimals: 18, image: `${origin}/brand/mascots/mascot-googl.png` },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL, symbol: "mAAPL", decimals: 18, image: `${origin}/brand/stocks/aapl.svg` },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA, symbol: "mNVDA", decimals: 18, image: `${origin}/brand/stocks/nvda.svg` },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT, symbol: "mMSFT", decimals: 18, image: `${origin}/brand/stocks/msft.svg` },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN, symbol: "mAMZN", decimals: 18, image: `${origin}/brand/stocks/amzn.svg` },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA, symbol: "mTSLA", decimals: 18, image: `${origin}/brand/stocks/tsla.svg` },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL, symbol: "mGOOGL", decimals: 18, image: `${origin}/brand/stocks/googl.svg` },
       ];
       for (const token of tokens) {
         try {

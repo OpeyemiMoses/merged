@@ -49,7 +49,7 @@ import {
   formatUsdc,
   formatWadUsd,
 } from "@/lib/formatting/format";
-import { getMascotForTokenAddress } from "@/lib/utils";
+import { getStockLogoForTokenAddress } from "@/lib/utils";
 
 export default function OverviewPage() {
   const { isConnected } = useAccount();
@@ -361,11 +361,11 @@ export default function OverviewPage() {
                   {/* Split-Top Ice-Wash Header */}
                   <div className="merged-card-top-wash px-6 py-5 flex items-center justify-between gap-3">
                     <OrbInteractive
-                      src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                      src={getStockLogoForTokenAddress(m.descriptor.isolatedCollateralAddress)}
                       alt={m.descriptor.name}
-                      size={64}
-                      tilt={idx % 2 === 0 ? -6 : 6}
-                      className="w-16 h-16"
+                      size={52}
+                      tilt={idx % 2 === 0 ? -4 : 4}
+                      className="w-13 h-13 rounded-full"
                     />
                     <div className="flex flex-col items-end gap-1.5">
                       {firstOracle ? (

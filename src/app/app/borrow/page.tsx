@@ -53,7 +53,7 @@ import {
   formatWadUsd,
 } from "@/lib/formatting/format";
 import { MAX_UINT256, previewPositionRisk, WAD } from "@/lib/risk/riskEngine";
-import { cn, getMascotForTokenAddress } from "@/lib/utils";
+import { cn, getStockLogoForTokenAddress } from "@/lib/utils";
 
 function BorrowFlowInner() {
   const searchParams = useSearchParams();
@@ -285,11 +285,11 @@ function BorrowFlowInner() {
                     )}
                   >
                     <img
-                      src={getMascotForTokenAddress(m.isolatedCollateralAddress)}
+                      src={getStockLogoForTokenAddress(m.isolatedCollateralAddress)}
                       alt={m.name}
-                      width={32}
-                      height={32}
-                      className="w-8 h-8 object-contain shrink-0"
+                      width={30}
+                      height={30}
+                      className="w-7.5 h-7.5 rounded-full object-contain shrink-0"
                     />
                     <div className="min-w-0">
                       <p className="text-xs font-semibold truncate">{m.name}</p>

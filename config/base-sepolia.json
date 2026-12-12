@@ -1,19 +1,30 @@
 {
   "chainId": 84532,
-  "network": "base-sepolia",
-  "explorerUrl": "https://sepolia.basescan.org",
-  "posture": "testnet-prototype-unaudited",
-  "notice": "Addresses remain null until actually deployed or verified on Base Sepolia. Never invent addresses.",
   "contracts": {
-    "marketRegistry": null,
-    "oracleAdapter": null,
-    "interestRateModel": null,
-    "collateralVault": null,
-    "positionManager": null,
-    "liquidationEngine": null,
-    "protocolReserve": null,
-    "usdc": null
+    "collateralVault": "0x6A9e29Fbb08AE762B7135351e4E508a319B11636",
+    "interestRateModel": "0xEEF02E8a5fA108478979E8982e43890517AA6c9C",
+    "liquidationEngine": "0x6065F43061602a0094BB6bB9EA57d26573da3660",
+    "marketRegistry": "0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb",
+    "oracleAdapter": "0xa9D1A59583691349D9612533768Aa7951572b4B5",
+    "positionManager": "0xd641F9405Ba2eBd6041A015994c184A4484017De",
+    "protocolReserve": "0x6404785812410187175e01d854426Dc612AfAb0C",
+    "sequencerFeed": "0xA11DB0Bd8f4A47B8CeE677C15A8104d9a3Ff26b9",
+    "usdc": "0x694d026698354D7958C350384BB6756C77D2Bc05"
   },
-  "markets": [],
-  "allowlistedAssets": []
+  "explorerUrl": "https://sepolia.basescan.org",
+  "mockMarkets": {
+    "aaplFeed": "0x9B8d9959B11073Db9C1246D611FD289Df6C68400",
+    "aaplPool": "0xA956F311E02aF5ED146C56bd8c396Da9D21F46D7",
+    "aaplVault": "0x9B15071BFd5010cb6f35571e0DC0681fd029d7f4",
+    "mAAPL": "0x01F7c215b1425C581136fB3E08E2741bf03f36B3",
+    "mNVDA": "0xf7735e44356114F4836Cc2b5De4B29b0419A4165",
+    "nvdaFeed": "0x0fEf4DDb85c61bb8c26B90f7668bdf4226186981",
+    "nvdaPool": "0x0c20DEF8A61B866ba471186Ae3a7a1cd8960529C",
+    "nvdaVault": "0xd4F311D85Ab40636C431D203A05CB43eE8d2150a",
+    "portfolioPool": "0xBf2A00cb66A72ECD1dAa3EDdc89E39Bf79A8e2B3",
+    "portfolioVault": "0x45d3c5632498D389Ab7b59ed1939b27DF4E935C6"
+  },
+  "network": "base-sepolia",
+  "notice": "Deployed on Base Sepolia testnet only. Mock B20 assets are test assets - not real stocks.",
+  "posture": "testnet-prototype-unaudited"
 }

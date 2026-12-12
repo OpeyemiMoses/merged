@@ -243,6 +243,11 @@ contract DeployBaseSepolia is Script {
 
         vm.stopBroadcast();
 
+        bool writeConfig = vm.envOr("WRITE_CONFIG", false);
+        if (writeConfig && block.chainid == BASE_SEPOLIA_CHAIN_ID) {
+            _writeBaseSepoliaConfig(deployed, deployMocks);
+        }
+
         console2.log("=== Merged Base Sepolia Testnet Deployment ===");
         console2.log("Chain ID:          ", block.chainid);
         console2.log("USDC:              ", deployed.usdc);
@@ -284,6 +289,50 @@ contract DeployBaseSepolia is Script {
             pool.setSupplyVault(address(vault));
             pool.grantRole(pool.POSITION_MANAGER_ROLE(), positionManagerAddr);
             ProtocolReserve(reserveAddr).grantRole(ProtocolReserve(reserveAddr).POOL_ROLE(), address(pool));
+        }
+    }
+
+    function _writeBaseSepoliaConfig(DeployedAddresses memory d, bool deployMocks) internal {
+        string memory root = "root";
+        vm.serializeUint(root, "chainId", block.chainid);
+        vm.serializeString(root, "network", "base-sepolia");
+        vm.serializeString(root, "explorerUrl", "https://sepolia.basescan.org");
+        vm.serializeString(root, "posture", "testnet-prototype-unaudited");
+        vm.serializeString(
+            root,
+            "notice",
+            "Deployed on Base Sepolia testnet only. Mock B20 assets are test assets - not real stocks."
+        );
+
+        string memory c = "contracts";
+        vm.serializeAddress(c, "marketRegistry", d.marketRegistry);
+        vm.serializeAddress(c, "oracleAdapter", d.oracleAdapter);
+        vm.serializeAddress(c, "interestRateModel", d.interestRateModel);
+        vm.serializeAddress(c, "collateralVault", d.collateralVault);
+        vm.serializeAddress(c, "positionManager", d.positionManager);
+        vm.serializeAddress(c, "liquidationEngine", d.liquidationEngine);
+        vm.serializeAddress(c, "protocolReserve", d.protocolReserve);
+        vm.serializeAddress(c, "sequencerFeed", d.sequencerFeed);
+        string memory contractsJson = vm.serializeAddress(c, "usdc", d.usdc);
+        vm.serializeString(root, "contracts", contractsJson);
+
+        if (deployMocks) {
+            string memory m = "mockMarkets";
+            vm.serializeAddress(m, "mAAPL", d.mAAPL);
+            vm.serializeAddress(m, "mNVDA", d.mNVDA);
+            vm.serializeAddress(m, "aaplFeed", d.aaplFeed);
+            vm.serializeAddress(m, "nvdaFeed", d.nvdaFeed);
+            vm.serializeAddress(m, "aaplPool", d.aaplPool);
+            vm.serializeAddress(m, "aaplVault", d.aaplVault);
+            vm.serializeAddress(m, "nvdaPool", d.nvdaPool);
+            vm.serializeAddress(m, "nvdaVault", d.nvdaVault);
+            vm.serializeAddress(m, "portfolioPool", d.portfolioPool);
+            string memory marketsJson = vm.serializeAddress(m, "portfolioVault", d.portfolioVault);
+            string memory finalJson = vm.serializeString(root, "mockMarkets", marketsJson);
+            vm.writeJson(finalJson, "../config/base-sepolia.json");
+        } else {
+            string memory finalJson = vm.serializeBool(root, "deployMocks", false);
+            vm.writeJson(finalJson, "../config/base-sepolia.json");
         }
     }
 }

@@ -138,7 +138,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Merged · Base Sepolia · Unaudited testnet · Not available to US users
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center gap-5">
+              <Link href="/docs" className="hover:text-white transition-colors">
+                Docs
+              </Link>
+              <Link href="/how-to-use" className="hover:text-white transition-colors">
+                How to Use
+              </Link>
+              <Link href="/privacy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/disclaimer" className="hover:text-white transition-colors">
+                Disclaimer
+              </Link>
               <a
                 href="https://github.com/OpeyemiMoses/merged"
                 target="_blank"

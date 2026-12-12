@@ -19,6 +19,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { FaqSection } from "@/components/landing/FaqSection";
 import { BlueDottedParticles } from "@/components/motion/BlueDottedParticles";
 import {
   InteractiveLandingSimulator,
@@ -1096,6 +1097,9 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* SECTION 10.5: Frequently Asked Questions */}
+        <FaqSection />
+
         {/* SECTION 11: Compact Full-Bleed Base Cobalt Blue Final CTA Strip */}
         <section className="merged-blue-band py-16 px-4 sm:px-6">
           <ScrollReveal className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
@@ -1181,9 +1185,24 @@ export default function LandingPage() {
 
             <div className="md:col-span-2 space-y-3 text-xs">
               <p className="font-semibold text-white uppercase tracking-wider text-[11px]">
-                Account
+                Resources
               </p>
               <ul className="space-y-2">
+                <li>
+                  <Link href="/docs" className="hover:text-white transition-colors">
+                    Documentation
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/how-to-use" className="hover:text-white transition-colors">
+                    How to Use
+                  </Link>
+                </li>
+                <li>
+                  <a href="#faq" className="hover:text-white transition-colors">
+                    FAQ
+                  </a>
+                </li>
                 <li>
                   <Link href="/app/portfolio" className="hover:text-white transition-colors">
                     Portfolio
@@ -1191,7 +1210,7 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <Link href="/app/activity" className="hover:text-white transition-colors">
-                    Onchain Activity
+                    Activity
                   </Link>
                 </li>
               </ul>
@@ -1199,9 +1218,19 @@ export default function LandingPage() {
 
             <div className="md:col-span-3 space-y-3 text-xs">
               <p className="font-semibold text-white uppercase tracking-wider text-[11px]">
-                Verification
+                Legal &amp; Verification
               </p>
               <ul className="space-y-2">
+                <li>
+                  <Link href="/privacy" className="hover:text-white transition-colors">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/disclaimer" className="hover:text-white transition-colors">
+                    Disclaimer
+                  </Link>
+                </li>
                 <li>
                   <a
                     href={`https://sepolia.basescan.org/address/${BASE_SEPOLIA_CONFIG.contracts.marketRegistry}`}

@@ -5,6 +5,10 @@ export function getSiteUrl(): URL {
   if (explicit) {
     return new URL(explicit.startsWith("http") ? explicit : `https://${explicit}`);
   }
+  const railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  if (railwayDomain) {
+    return new URL(railwayDomain.startsWith("http") ? railwayDomain : `https://${railwayDomain}`);
+  }
   const prodVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (prodVercel) {
     return new URL(`https://${prodVercel}`);

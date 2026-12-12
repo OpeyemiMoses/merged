@@ -31,9 +31,15 @@ export const metadata: Metadata = {
       "Non-custodial, open-ended lending protocol for borrowing USDC against tokenized stocks on Base without selling them.",
     path: "/",
   }),
+  manifest: "/manifest.json",
   icons: {
-    icon: "/brand/favicon.svg",
-    apple: "/brand/og-card.png",
+    icon: [
+      { url: "/brand/favicon.png", type: "image/png", sizes: "512x512" },
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/brand/favicon.png",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

@@ -1,0 +1,22 @@
+{
+  "name": "Merged",
+  "short_name": "Merged",
+  "description": "Non-custodial, open-ended lending protocol for borrowing USDC against tokenized stocks on Base.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090C12",
+  "theme_color": "#0052FF",
+  "icons": [
+    {
+      "src": "/brand/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

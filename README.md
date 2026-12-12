@@ -51,7 +51,7 @@ pnpm run dev
 4. **Supply USDC (`/app/supply`):** Choose any of the 3 vaults (`mAAPL / USDC Isolated`, `mNVDA / USDC Isolated`, or `B20 Unified Portfolio / USDC`), approve `mUSDC`, deposit, and verify your live claim and share balance.
 5. **Borrow Against Stock Collateral (`/app/borrow`):** Select a market, approve and deposit `mAAPL` or `mNVDA`, inspect the live **Health Factor** and **Est. Liquidation Price** preview, and borrow `mUSDC`.
 6. **Manage & Repay (`/app/portfolio` -> `/app/positions/[positionId]`):** Inspect your combined portfolio metrics, make a partial repayment or click **Full Repay** (dust-safe repayment settling accrued debt to zero), and withdraw your shares.
-7. **Inspect Activity & Liquidations (`/app/activity` and `/app/markets` -> Liquidations tab):** Verify that `/app/activity` shows only your connected wallet's confirmed Base Sepolia transactions with direct BaseScan links, and inspect any borrower address on the permissionless **Liquidations** tab.
+7. **Inspect Activity, Liquidations & Live Base B20 Directory (`/app/activity` and `/app/markets`):** Verify that `/app/activity` shows only your connected wallet's confirmed Base Sepolia transactions with BaseScan links, inspect borrower health on the permissionless **Liquidations** tab, and browse live Coinbase Base B20 stocks, Chainlink NAV feeds, and corporate actions on the **Base B20 Directory** tab.
 
 ### Key Features to Test
 
@@ -61,6 +61,8 @@ pnpm run dev
 - Real-time ERC-4626 USDC Supply Vaults with free-liquidity withdrawal bounds
 - Dust-safe partial and full repayment (`repayMax` semantics)
 - Permissionless liquidation scanner and atomic execution (`LiquidationEngine`)
+- Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Chainlink NAV feed mappings, and real-time corporate actions feed
+- ERC-8021 Base Builder Codes transaction attribution suffix (`src/lib/contracts/builderCode.ts`) and ERC-8056 `balanceOfUI` adapter support
 
 ### Onchain Verification (Base Sepolia, `chainId: 84532`)
 
@@ -89,7 +91,7 @@ pnpm run test:live
 ### Testing Evidence
 
 - **Foundry Smart Contracts (`forge test`):** `17/17` tests passing, including 256 fuzz runs and 2,048 stateful invariant calls validating all 20 protocol invariants.
-- **TypeScript SDK & Live Chain Integration (`vitest`):** `9/9` pure BigInt risk/oracle/allowlist unit tests passing and `4/4` live Base Sepolia integration tests passing (`13/13` total).
+- **TypeScript SDK & Live Chain Integration (`vitest`):** `12/12` pure BigInt risk/oracle/allowlist/ERC-8021/B20 unit tests passing and `4/4` live Base Sepolia integration tests passing (`16/16` total).
 - **Build & Type Safety:** `tsc --noEmit` (`0` errors) and `next build` (`0` warnings, `0` errors across all routes).
 
 ### Important Notes
@@ -179,7 +181,9 @@ Merged separates deterministic onchain accounting (`contracts/src/`), a pure Big
 | Integration | Status | Usage |
 | --- | --- | --- |
 | **Base (`Base Sepolia 84532`)** | Deployed | Primary L2 execution environment for all contracts and lending markets |
-| **Base B20 Standard** | Adapter Implemented (Mock B20 on Testnet) | Multiplier-aware collateral custody and 7-step allowlist verification (`src/lib/b20/`) |
+| **Coinbase Tokenized Stocks API** | Live Integrated (`/api/b20-directory`) | Real-time directory of 100 Base B20 stocks, Chainlink NAV feed mappings, prospectuses, and corporate actions |
+| **Base Builder Codes (ERC-8021)** | Integrated (`src/lib/contracts/builderCode.ts`) | Appends ERC-8021 Schema 0 `dataSuffix` (`0x8021...`) to user write transactions for Base activity attribution |
+| **Base B20 / ERC-8056 Standard** | Adapter Implemented (Mock B20 on Testnet) | Supports `balanceOfUI` (ERC-8056) and `scaledBalanceOf` with 7-step allowlist verification (`src/lib/b20/`) |
 | **Chainlink (`AggregatorV3Interface`)** | Integrated (Mock Feeds on Testnet) | Price feeds, freshness checks, and L2 sequencer uptime validation (`OracleAdapter.sol`) |
 | **OpenZeppelin `v5.1.0`** | Integrated | Audited base primitives for ERC-4626, AccessControl, ReentrancyGuard, SafeERC20 |
 | **Sourcify** | Verified | Independent smart contract source verification on Base Sepolia (`84532`) |

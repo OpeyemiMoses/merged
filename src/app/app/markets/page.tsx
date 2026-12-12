@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, BarChart3, Coins, ShieldCheck } from "lucide-react";
+import { B20DirectoryPanel } from "@/components/markets/B20DirectoryPanel";
 import { LiquidationPanel } from "@/components/markets/LiquidationPanel";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
@@ -19,7 +20,7 @@ import { useMarkets } from "@/hooks/useMergedData";
 import { formatBpsPercent, formatRayPercent, formatUsdc } from "@/lib/formatting/format";
 import { cn, getMascotForTokenAddress } from "@/lib/utils";
 
-type FilterType = "ALL" | "ISOLATED" | "PORTFOLIO" | "LIQUIDATIONS";
+type FilterType = "ALL" | "ISOLATED" | "PORTFOLIO" | "LIQUIDATIONS" | "B20_DIRECTORY";
 
 export default function MarketsPage() {
   const { data: markets, isLoading } = useMarkets();
@@ -55,7 +56,7 @@ export default function MarketsPage() {
           aria-label="Filter markets by type"
           className="inline-flex items-center gap-6 self-start pb-1"
         >
-          {(["ALL", "ISOLATED", "PORTFOLIO", "LIQUIDATIONS"] as const).map((tab) => (
+          {(["ALL", "ISOLATED", "PORTFOLIO", "LIQUIDATIONS", "B20_DIRECTORY"] as const).map((tab) => (
             <button
               key={tab}
               role="tab"
@@ -74,7 +75,9 @@ export default function MarketsPage() {
                   ? "Isolated"
                   : tab === "PORTFOLIO"
                     ? "Unified Portfolio"
-                    : "Liquidations"}
+                    : tab === "LIQUIDATIONS"
+                      ? "Liquidations"
+                      : "Base B20 Directory"}
             </button>
           ))}
         </div>
@@ -82,6 +85,8 @@ export default function MarketsPage() {
 
       {filter === "LIQUIDATIONS" ? (
         <LiquidationPanel />
+      ) : filter === "B20_DIRECTORY" ? (
+        <B20DirectoryPanel />
       ) : (
         <>
       {/* Desktop Table */}

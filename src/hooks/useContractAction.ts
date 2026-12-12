@@ -17,6 +17,7 @@ import {
   PositionManagerAbi,
   SupplyVaultAbi,
 } from "@/lib/contracts/abis";
+import { appendBuilderCodeSuffix } from "@/lib/contracts/builderCode";
 import type { PreparedTransaction } from "@/lib/contracts/transactionService";
 import { useBaseSepoliaClient, useRefreshProtocol } from "./useMergedData";
 
@@ -153,13 +154,15 @@ export function useContractAction() {
       return false;
     }
 
+    const attributedData = appendBuilderCodeSuffix(prepared.data);
+
     try {
       // Pre-simulate onchain to catch revert errors cleanly before opening the wallet popup
       try {
         await client.estimateGas({
           account: address,
           to: prepared.to,
-          data: prepared.data,
+          data: attributedData,
         });
       } catch (simErr) {
         setTxState({
@@ -175,7 +178,7 @@ export function useContractAction() {
       const hash = await sendTransactionAsync({
         chainId: BASE_SEPOLIA_CHAIN_ID,
         to: prepared.to,
-        data: prepared.data,
+        data: attributedData,
       });
 
       setTxState({ status: "pending", label: prepared.description, txHash: hash });

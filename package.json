@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Merged: Non-custodial, open-ended lending protocol for borrowing USDC against allowlisted B20 tokenized stocks on Base.",,
+  "description": "Merged: Non-custodial, open-ended lending protocol for borrowing USDC against allowlisted B20 tokenized stocks on Base.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

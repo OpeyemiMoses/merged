@@ -1,8 +1,15 @@
-import type { Address } from "viem";
+import { parseAbi, type Address } from "viem";
 import type { MergedPublicClient } from "../../config/chains";
 import type { B20TokenSnapshot, B20UserBalance } from "../../types/protocol";
 import { IB20TokenAbi, MockB20TokenAbi } from "../contracts/abis";
 import { WAD } from "../risk/riskEngine";
+
+/**
+ * Official Base B20 / ERC-8056 UI-balance interface used by live Coinbase Tokenized Stocks.
+ */
+const ERC8056_UI_BALANCE_ABI = parseAbi([
+  "function balanceOfUI(address account) view returns (uint256)",
+]);
 
 /**
  * Pure BigInt helper mirroring Solidity IB20Token.toScaledBalance (floor rounding).
@@ -126,25 +133,37 @@ export async function readB20UserBalance(
 
   let multiplierWad = WAD;
   let scaledBalance = rawBalance;
+
+  // Prefer official ERC-8056 `balanceOfUI` (live Coinbase B20 standard), then fall back to `scaledBalanceOf`
   try {
-    const [mult, scaled] = await Promise.all([
-      client.readContract({
-        address: tokenAddress,
-        abi: IB20TokenAbi,
-        functionName: "multiplier",
-      }),
-      client.readContract({
+    const mult = await client.readContract({
+      address: tokenAddress,
+      abi: IB20TokenAbi,
+      functionName: "multiplier",
+    });
+    multiplierWad = mult > 0n ? mult : WAD;
+  } catch {
+    multiplierWad = WAD;
+  }
+
+  try {
+    scaledBalance = await client.readContract({
+      address: tokenAddress,
+      abi: ERC8056_UI_BALANCE_ABI,
+      functionName: "balanceOfUI",
+      args: [userAddress],
+    });
+  } catch {
+    try {
+      scaledBalance = await client.readContract({
         address: tokenAddress,
         abi: IB20TokenAbi,
         functionName: "scaledBalanceOf",
         args: [userAddress],
-      }),
-    ]);
-    multiplierWad = mult;
-    scaledBalance = scaled;
-  } catch {
-    multiplierWad = WAD;
-    scaledBalance = rawBalance;
+      });
+    } catch {
+      scaledBalance = convertRawToScaled(rawBalance, multiplierWad);
+    }
   }
 
   return {

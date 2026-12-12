@@ -111,6 +111,7 @@ export function WalletControls() {
 
   const [mounted, setMounted] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [eligibilityConfirmed, setEligibilityConfirmed] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [addingTokens, setAddingTokens] = useState(false);
   const [tokensAdded, setTokensAdded] = useState(false);
@@ -146,6 +147,13 @@ export function WalletControls() {
 
   useEffect(() => {
     setMounted(true);
+    try {
+      if (window.localStorage.getItem("merged:eligibility-non-us") === "true") {
+        setEligibilityConfirmed(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   useEffect(() => {
@@ -231,6 +239,30 @@ export function WalletControls() {
                     </button>
                   </div>
 
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] cursor-pointer text-xs text-[var(--text-secondary)] leading-relaxed">
+                    <input
+                      type="checkbox"
+                      checked={eligibilityConfirmed}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setEligibilityConfirmed(checked);
+                        try {
+                          window.localStorage.setItem(
+                            "merged:eligibility-non-us",
+                            checked ? "true" : "false"
+                          );
+                        } catch {
+                          // ignore storage errors
+                        }
+                      }}
+                      className="mt-0.5 accent-[#0047FF] w-4 h-4 shrink-0 cursor-pointer"
+                    />
+                    <span>
+                      I confirm I am not a US person and am accessing this Base Sepolia testnet
+                      application from an eligible jurisdiction.
+                    </span>
+                  </label>
+
                   <div className="space-y-2.5">
                     {visibleConnectors.map((connector) => {
                       const meta = getConnectorLabel(connector);
@@ -238,14 +270,14 @@ export function WalletControls() {
                         <button
                           key={connector.uid}
                           type="button"
-                          disabled={isPending}
+                          disabled={isPending || !eligibilityConfirmed}
                           onClick={() => {
                             connect(
                               { connector, chainId: BASE_SEPOLIA_CHAIN_ID },
                               { onSuccess: () => setModalOpen(false) }
                             );
                           }}
-                          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[var(--bg-elevated)] hover:border-[#0047FF] border border-[var(--border-subtle)] text-left transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-50"
+                          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[var(--bg-elevated)] hover:border-[#0047FF] border border-[var(--border-subtle)] text-left transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <WalletConnectorIcon connector={connector} />

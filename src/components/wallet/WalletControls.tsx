@@ -11,6 +11,7 @@ import {
   Loader2,
   LogOut,
   Moon,
+  PlusCircle,
   Sun,
   Wallet,
   X,
@@ -20,6 +21,7 @@ import { useAccount, useConnect, useDisconnect, useSwitchChain, type Connector }
 import { useTheme } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CHAIN_ID, getAddressExplorerUrl } from "@/config/chains";
+import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { useFaucetClaim, useWalletTokenBalances } from "@/hooks/useMergedData";
 import { formatUsdc } from "@/lib/formatting/format";
 import { shortenAddress } from "@/lib/utils";
@@ -110,7 +112,37 @@ export function WalletControls() {
   const [mounted, setMounted] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [addingTokens, setAddingTokens] = useState(false);
+  const [tokensAdded, setTokensAdded] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const handleAddTokensToWallet = async () => {
+    if (typeof window === "undefined") return;
+    const eth = (window as unknown as { ethereum?: { request: (args: { method: string; params: unknown }) => Promise<unknown> } }).ethereum;
+    if (!eth) return;
+    setAddingTokens(true);
+    setTokensAdded(false);
+    try {
+      const tokens = [
+        { address: BASE_SEPOLIA_CONFIG.contracts.usdc, symbol: "mUSDC", decimals: 6 },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL, symbol: "mAAPL", decimals: 18 },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA, symbol: "mNVDA", decimals: 18 },
+      ];
+      for (const token of tokens) {
+        try {
+          await eth.request({
+            method: "wallet_watchAsset",
+            params: { type: "ERC20", options: token },
+          });
+        } catch {
+          // ignore if user dismisses one token
+        }
+      }
+      setTokensAdded(true);
+    } finally {
+      setAddingTokens(false);
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -390,11 +422,25 @@ export function WalletControls() {
                   <p className="text-[11px] text-[var(--status-danger)]">{faucet.error}</p>
                 ) : null}
 
+                <button
+                  type="button"
+                  disabled={addingTokens}
+                  onClick={() => void handleAddTokensToWallet()}
+                  className="inline-flex items-center justify-center gap-1.5 w-full text-[11px] font-medium text-[var(--text-secondary)] hover:text-[#0047FF] pt-1 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  {tokensAdded
+                    ? "Tokens added to wallet"
+                    : addingTokens
+                      ? "Prompting wallet…"
+                      : "Add mUSDC, mAAPL & mNVDA to wallet"}
+                </button>
+
                 <a
                   href="https://www.alchemy.com/faucets/base-sepolia"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1 w-full text-[11px] text-[var(--text-muted)] hover:text-[#0047FF] pt-1 transition-colors"
+                  className="inline-flex items-center justify-center gap-1 w-full text-[11px] text-[var(--text-muted)] hover:text-[#0047FF] pt-0.5 transition-colors"
                 >
                   Need Base Sepolia ETH for gas? Get free testnet ETH
                   <ExternalLink className="w-3 h-3" />

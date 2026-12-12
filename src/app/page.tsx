@@ -165,51 +165,57 @@ export default function LandingPage() {
               </Link>
             </motion.div>
 
-            {/* Staggered Spring-Animated Trio of Transparent 3D Merged Orbs */}
-            <div className="pt-6 sm:pt-8 flex items-end justify-center max-w-2xl mx-auto">
+            {/* Staggered Gently Floating Trio of 3D Merged Orbs */}
+            <div className="pt-8 sm:pt-10 flex items-end justify-center max-w-2xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 36, rotate: -10, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, rotate: -5, scale: 1 }}
-                transition={{ type: "spring", stiffness: 200, damping: 18, delay: 0.22 }}
+                transition={{ type: "spring", stiffness: 150, damping: 18, delay: 0.22 }}
                 className="w-28 sm:w-44 -mr-4 sm:-mr-3"
               >
-                <OrbInteractive
-                  src="/brand/mascots/mascot-nvda.png"
-                  alt="NVDA Merged Orb"
-                  size={180}
-                  tilt={-9}
-                  className="w-full h-auto drop-shadow-[0_22px_28px_rgba(0,71,255,0.16)]"
-                />
+                <div className="animate-orb-float-slow">
+                  <OrbInteractive
+                    src="/brand/mascots/mascot-nvda.png"
+                    alt="NVDA Merged Orb"
+                    size={180}
+                    tilt={-9}
+                    className="w-full h-auto drop-shadow-[0_22px_28px_rgba(0,71,255,0.16)]"
+                  />
+                </div>
               </motion.div>
 
               <motion.div
                 initial={{ opacity: 0, y: 42, scale: 0.82 }}
                 animate={{ opacity: 1, y: -12, scale: 1 }}
-                transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.14 }}
+                transition={{ type: "spring", stiffness: 165, damping: 18, delay: 0.14 }}
                 className="w-36 sm:w-52 z-10"
               >
-                <OrbInteractive
-                  src="/brand/mascots/mascot-msft.png"
-                  alt="MSFT Merged Orb"
-                  size={212}
-                  tilt={4}
-                  className="w-full h-auto drop-shadow-[0_28px_34px_rgba(0,71,255,0.24)]"
-                />
+                <div className="animate-orb-float">
+                  <OrbInteractive
+                    src="/brand/mascots/mascot-msft.png"
+                    alt="MSFT Merged Orb"
+                    size={212}
+                    tilt={4}
+                    className="w-full h-auto drop-shadow-[0_28px_34px_rgba(0,71,255,0.24)]"
+                  />
+                </div>
               </motion.div>
 
               <motion.div
                 initial={{ opacity: 0, y: 36, rotate: 10, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, rotate: 5, scale: 1 }}
-                transition={{ type: "spring", stiffness: 200, damping: 18, delay: 0.28 }}
+                transition={{ type: "spring", stiffness: 150, damping: 18, delay: 0.28 }}
                 className="w-28 sm:w-44 -ml-4 sm:-ml-3"
               >
-                <OrbInteractive
-                  src="/brand/mascots/mascot-amzn.png"
-                  alt="AMZN Merged Orb"
-                  size={180}
-                  tilt={9}
-                  className="w-full h-auto drop-shadow-[0_22px_28px_rgba(0,71,255,0.16)]"
-                />
+                <div className="animate-orb-float-delay">
+                  <OrbInteractive
+                    src="/brand/mascots/mascot-amzn.png"
+                    alt="AMZN Merged Orb"
+                    size={180}
+                    tilt={9}
+                    className="w-full h-auto drop-shadow-[0_22px_28px_rgba(0,71,255,0.16)]"
+                  />
+                </div>
               </motion.div>
             </div>
           </div>
@@ -321,9 +327,9 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 4: 3-Card Mode Showcase (Ice-Mist Band) */}
-        <section id="how-it-works" className="scroll-mt-32 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto space-y-11">
+        {/* SECTION 4: Open Floating 3-Mode Showcase (Ice-Mist Band) */}
+        <section id="how-it-works" className="scroll-mt-32 merged-mist-band py-24 sm:py-32 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto space-y-14">
             <ScrollReveal className="max-w-2xl space-y-3">
               <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
                 Start with one stock.
@@ -336,43 +342,48 @@ export default function LandingPage() {
               </p>
               <Link
                 href="/app/markets"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0047FF] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0047FF] pb-0.5 merged-underline-hover"
               >
                 Compare market architecture <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
                 {
                   src: "/brand/mascots/mascot-aapl.png",
                   tilt: -7,
+                  floatClass: "animate-orb-float",
                   title: "Isolated Stock Pools",
                   desc: "One allowlisted B20 asset paired with its own USDC pool, independent LTV, borrow cap, and pause controls.",
                 },
                 {
                   src: "/brand/mascots/mascot-nvda.png",
                   tilt: 7,
+                  floatClass: "animate-orb-float-slow",
                   title: "B20 Multiplier Native",
                   desc: "Reads corporate-action multipliers and share-equivalent balances without double-counting Chainlink total-return feeds.",
                 },
                 {
                   src: "/brand/mascots/mascot-msft.png",
                   tilt: -6,
+                  floatClass: "animate-orb-float-delay",
                   title: "Unified Portfolio Credit",
                   desc: "Deposit multiple B20 stocks in one portfolio governed by per-asset LTVs, a 60% concentration cap, and full-portfolio checks.",
                 },
               ].map((card, idx) => (
                 <ScrollReveal key={card.title} delay={idx * 0.08}>
-                  <div className="merged-card merged-card-interactive rounded-[28px] p-7 h-full flex flex-col items-start gap-5">
+                  <div className="group rounded-3xl bg-[var(--bg-surface)]/80 backdrop-blur-sm p-8 h-full flex flex-col items-start gap-6 shadow-[0_14px_40px_-18px_rgba(0,71,255,0.12)] hover:shadow-[0_24px_56px_-18px_rgba(0,71,255,0.2)] hover:-translate-y-1.5 transition-all duration-300">
                     <div className="w-full flex justify-center py-3">
-                      <OrbInteractive
-                        src={card.src}
-                        alt={card.title}
-                        size={120}
-                        tilt={card.tilt}
-                        className="w-28 h-28 drop-shadow-[0_14px_20px_rgba(0,71,255,0.14)]"
-                      />
+                      <div className={card.floatClass}>
+                        <OrbInteractive
+                          src={card.src}
+                          alt={card.title}
+                          size={124}
+                          tilt={card.tilt}
+                          className="w-28 h-28 drop-shadow-[0_16px_22px_rgba(0,71,255,0.16)]"
+                        />
+                      </div>
                     </div>
                     <div className="space-y-2">
                       <h3 className="font-display text-lg font-bold">{card.title}</h3>
@@ -717,29 +728,39 @@ export default function LandingPage() {
             </ScrollReveal>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-              {FIVE_ORBS.map((orb, idx) => (
-                <ScrollReveal key={orb.ticker} delay={idx * 0.06}>
-                  <div className="flex flex-col items-center text-center gap-2.5 p-3 rounded-2xl hover:bg-[var(--bg-canvas)] transition-colors">
-                    <OrbInteractive
-                      src={orb.src}
-                      alt={`${orb.ticker} Merged Orb`}
-                      size={116}
-                      tilt={orb.tilt}
-                      className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_14px_18px_rgba(0,71,255,0.12)]"
-                    />
-                    <span className="font-mono text-sm font-bold">{orb.ticker}</span>
-                    <span
-                      className={
-                        orb.live
-                          ? "text-xs font-semibold text-[var(--status-healthy)]"
-                          : "text-xs font-medium text-[var(--text-muted)]"
-                      }
-                    >
-                      {orb.status}
-                    </span>
-                  </div>
-                </ScrollReveal>
-              ))}
+              {FIVE_ORBS.map((orb, idx) => {
+                const floatClass =
+                  idx % 3 === 0
+                    ? "animate-orb-float"
+                    : idx % 3 === 1
+                      ? "animate-orb-float-slow"
+                      : "animate-orb-float-delay";
+                return (
+                  <ScrollReveal key={orb.ticker} delay={idx * 0.06}>
+                    <div className="flex flex-col items-center text-center gap-3 p-4 rounded-2xl transition-transform duration-300 hover:-translate-y-1">
+                      <div className={floatClass}>
+                        <OrbInteractive
+                          src={orb.src}
+                          alt={`${orb.ticker} Merged Orb`}
+                          size={116}
+                          tilt={orb.tilt}
+                          className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_14px_18px_rgba(0,71,255,0.12)]"
+                        />
+                      </div>
+                      <span className="font-mono text-sm font-bold">{orb.ticker}</span>
+                      <span
+                        className={
+                          orb.live
+                            ? "text-xs font-semibold text-[var(--status-healthy)]"
+                            : "text-xs font-medium text-[var(--text-muted)]"
+                        }
+                      >
+                        {orb.status}
+                      </span>
+                    </div>
+                  </ScrollReveal>
+                );
+              })}
             </div>
           </div>
         </section>

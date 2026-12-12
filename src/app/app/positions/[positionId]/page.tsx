@@ -39,7 +39,7 @@ import {
   formatUsdc,
   formatWadUsd,
 } from "@/lib/formatting/format";
-import { previewMaxSafeCollateralWithdraw } from "@/lib/risk/riskEngine";
+import { MAX_UINT256, previewMaxSafeCollateralWithdraw, WAD } from "@/lib/risk/riskEngine";
 import { cn } from "@/lib/utils";
 
 type ActionTab = "repay" | "withdraw" | "addCollateral" | "borrowMore";
@@ -241,6 +241,33 @@ export default function PositionDetailPage() {
 
   const ltvPct = Math.min(100, (position?.currentLtvBps ?? 0) / 100);
 
+  const liquidationSummary = (() => {
+    if (!position || position.debtAssets === 0n || position.healthFactorWad === MAX_UINT256) {
+      return { value: "No debt", sub: "Zero liquidation risk" };
+    }
+    const hfNum = Number(position.healthFactorWad) / Number(WAD);
+    if (hfNum <= 0) return { value: "At risk", sub: "Repay or add collateral" };
+    const dropPct = Math.max(0, (1 - 1 / hfNum) * 100);
+
+    if (market.descriptor.marketType === "ISOLATED" && market.descriptor.isolatedCollateralAddress) {
+      const oracle = market.oracles[market.descriptor.isolatedCollateralAddress];
+      const sym = getAllowlistedAssetByAddress(market.descriptor.isolatedCollateralAddress)?.symbol ?? "";
+      if (oracle && oracle.price > 0n) {
+        const currentPrice = Number(formatUnits(oracle.price, oracle.decimals));
+        const liqPrice = currentPrice / hfNum;
+        return {
+          value: `$${liqPrice.toFixed(2)}`,
+          sub: `${sym} -${dropPct.toFixed(1)}% from $${currentPrice.toFixed(2)}`,
+        };
+      }
+    }
+
+    return {
+      value: `-${dropPct.toFixed(1)}%`,
+      sub: "Portfolio drop to liquidation",
+    };
+  })();
+
   return (
     <DashboardEntrance className="space-y-8">
       <div className="space-y-3">
@@ -272,6 +299,9 @@ export default function PositionDetailPage() {
           <p className="text-xl font-semibold font-mono">
             {position ? formatUsdc(position.debtAssets) : "$0.00"}
           </p>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            {formatRayPercent(market.borrowAprRay)} Borrow APR
+          </p>
         </Card>
         <Card className="p-4 space-y-1">
           <p className="text-xs text-[var(--text-muted)]">Current LTV</p>
@@ -283,13 +313,13 @@ export default function PositionDetailPage() {
           </div>
         </Card>
         <Card className="p-4 space-y-1">
-          <p className="text-xs text-[var(--text-muted)]">Available to Borrow · APR</p>
-          <p className="text-xl font-semibold font-mono text-[#3B82F6]">
-            {position ? formatUsdc(position.maxBorrowAssets) : "$0.00"}
+          <p className="text-xs text-[var(--text-muted)]">
+            {market.descriptor.marketType === "ISOLATED" ? "Liquidation Price" : "Liquidation Buffer"}
           </p>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            {formatRayPercent(market.borrowAprRay)} Borrow APR
+          <p className="text-xl font-semibold font-mono text-[var(--status-warn)]">
+            {liquidationSummary.value}
           </p>
+          <p className="text-[11px] text-[var(--text-muted)]">{liquidationSummary.sub}</p>
         </Card>
       </div>
 

@@ -47,7 +47,7 @@ import {
   formatUsdc,
   formatWadUsd,
 } from "@/lib/formatting/format";
-import { previewPositionRisk } from "@/lib/risk/riskEngine";
+import { MAX_UINT256, previewPositionRisk, WAD } from "@/lib/risk/riskEngine";
 import { cn, getMascotForTokenAddress } from "@/lib/utils";
 
 function BorrowFlowInner() {
@@ -208,6 +208,30 @@ function BorrowFlowInner() {
 
   const currentMaxBorrow = userPosition?.maxBorrowAssets ?? 0n;
   const borrowExceedsCurrent = parsedBorrowUsdc > currentMaxBorrow;
+
+  // Compute exact projected liquidation price (isolated) or buffer drop % (portfolio)
+  const liquidationSummary = useMemo(() => {
+    if (!riskPreview || !market || riskPreview.debtAssets === 0n || riskPreview.healthFactorWad === MAX_UINT256) {
+      return { label: "No debt", sub: null as string | null };
+    }
+    const hfNum = Number(riskPreview.healthFactorWad) / Number(WAD);
+    if (hfNum <= 0) return { label: "At risk", sub: null };
+    const dropPct = Math.max(0, (1 - 1 / hfNum) * 100);
+
+    if (market.descriptor.marketType === "ISOLATED" && activeOracle && activeOracle.price > 0n) {
+      const currentPrice = Number(formatUnits(activeOracle.price, activeOracle.decimals));
+      const liqPrice = currentPrice / hfNum;
+      return {
+        label: `$${liqPrice.toFixed(2)}`,
+        sub: `-${dropPct.toFixed(1)}% from $${currentPrice.toFixed(2)}`,
+      };
+    }
+
+    return {
+      label: `-${dropPct.toFixed(1)}% portfolio drop`,
+      sub: "Weighted collateral buffer",
+    };
+  }, [riskPreview, market, activeOracle]);
 
   return (
     <DashboardEntrance className="space-y-8">
@@ -570,6 +594,23 @@ function BorrowFlowInner() {
                 <dt className="text-[var(--text-secondary)]">Projected LTV</dt>
                 <dd className="font-mono font-medium">
                   {riskPreview ? formatBpsPercent(riskPreview.currentLtvBps) : "0.00%"}
+                </dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
+                <dt className="text-[var(--text-secondary)]">
+                  {market?.descriptor.marketType === "ISOLATED"
+                    ? `Est. Liquidation Price (${assetCfg?.symbol ?? "Asset"})`
+                    : "Liquidation Buffer"}
+                </dt>
+                <dd className="text-right">
+                  <span className="font-mono font-semibold text-[var(--status-warn)] block">
+                    {liquidationSummary.label}
+                  </span>
+                  {liquidationSummary.sub ? (
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      {liquidationSummary.sub}
+                    </span>
+                  ) : null}
                 </dd>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">

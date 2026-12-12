@@ -39,12 +39,13 @@ import { formatRayPercent, formatUsdc } from "@/lib/formatting/format";
 import { getMascotForTokenAddress } from "@/lib/utils";
 import { formatUnits } from "viem";
 
-const FIVE_ORBS = [
+const SIX_ORBS = [
   { ticker: "AAPL", status: "Live", live: true, tilt: -6, src: "/brand/mascots/mascot-aapl.png" },
   { ticker: "NVDA", status: "Live", live: true, tilt: 6, src: "/brand/mascots/mascot-nvda.png" },
-  { ticker: "MSFT", status: "Coming soon", live: false, tilt: -5, src: "/brand/mascots/mascot-msft.png" },
-  { ticker: "AMZN", status: "Coming soon", live: false, tilt: 6, src: "/brand/mascots/mascot-amzn.png" },
-  { ticker: "TSLA", status: "Coming soon", live: false, tilt: -6, src: "/brand/mascots/mascot-tsla.png" },
+  { ticker: "MSFT", status: "Live", live: true, tilt: -5, src: "/brand/mascots/mascot-msft.png" },
+  { ticker: "AMZN", status: "Live", live: true, tilt: 6, src: "/brand/mascots/mascot-amzn.png" },
+  { ticker: "TSLA", status: "Live", live: true, tilt: -6, src: "/brand/mascots/mascot-tsla.png" },
+  { ticker: "GOOGL", status: "Live", live: true, tilt: 5, src: "/brand/mascots/mascot-googl.png" },
 ] as const;
 
 export default function LandingPage() {
@@ -314,7 +315,7 @@ export default function LandingPage() {
                 <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <WriteInText
                   as="span"
-                  text="Live Markets (2 Isolated · 1 Portfolio)"
+                  text="Live Markets (6 Isolated · 1 Portfolio)"
                   granularity="word"
                   delay={0.2}
                   stepDelay={0.032}
@@ -322,7 +323,7 @@ export default function LandingPage() {
               </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
                 <AnimatedMetricValue
-                  value={liveStats ? liveStats.marketCount : 3}
+                  value={liveStats ? liveStats.marketCount : 7}
                   decimals={0}
                   delay={0.24}
                   duration={800}
@@ -642,7 +643,7 @@ export default function LandingPage() {
             <ScrollReveal className="lg:col-span-5 space-y-5">
               <RiseText
                 as="h2"
-                lines={["One risk engine.", "Three live pools."]}
+                lines={["One risk engine.", "Seven live pools."]}
                 stagger={0.06}
                 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white"
               />
@@ -795,11 +796,16 @@ export default function LandingPage() {
               }
             >
               {(markets ?? []).map((m, idx) => {
-                const badgeText = m.descriptor.key.includes("aapl")
-                  ? "55% LTV"
-                  : m.descriptor.key.includes("nvda")
-                    ? "50% LTV"
-                    : "60% Cap";
+                const badgeText =
+                  m.descriptor.key.includes("aapl") ||
+                  m.descriptor.key.includes("msft") ||
+                  m.descriptor.key.includes("googl")
+                    ? "55% LTV"
+                    : m.descriptor.key.includes("nvda") || m.descriptor.key.includes("amzn")
+                      ? "50% LTV"
+                      : m.descriptor.key.includes("tsla")
+                        ? "45% LTV"
+                        : "60% Cap";
                 return (
                   <ScrollReveal key={m.descriptor.id} delay={idx * 0.08}>
                     <div className="merged-card merged-card-interactive rounded-[28px] overflow-hidden flex flex-col h-full">
@@ -1036,7 +1042,7 @@ export default function LandingPage() {
                   as="h2"
                   delay={0.08}
                   stagger={0.05}
-                  text="Five stock themes. One unified protocol."
+                  text="Six stock themes. One unified protocol."
                   className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.035em]"
                 />
               </div>
@@ -1045,8 +1051,8 @@ export default function LandingPage() {
               </Link>
             </ScrollReveal>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-              {FIVE_ORBS.map((orb, idx) => {
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+              {SIX_ORBS.map((orb, idx) => {
                 const floatClass =
                   idx % 3 === 0
                     ? "animate-orb-float"

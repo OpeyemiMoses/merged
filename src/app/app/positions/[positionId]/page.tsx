@@ -189,13 +189,7 @@ export default function PositionDetailPage() {
 
   const activeWalletCollateralRaw = (() => {
     if (!walletBalances || !activeToken) return 0n;
-    if (activeToken.toLowerCase() === BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL.toLowerCase()) {
-      return walletBalances.aapl.rawBalance;
-    }
-    if (activeToken.toLowerCase() === BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA.toLowerCase()) {
-      return walletBalances.nvda.rawBalance;
-    }
-    return 0n;
+    return walletBalances.byAddress[activeToken.toLowerCase()]?.rawBalance ?? 0n;
   })();
 
   const handleApproveRepay = async (amt: bigint) => {

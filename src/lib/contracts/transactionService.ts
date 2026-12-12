@@ -223,7 +223,7 @@ export function buildFaucetClaimTx(params?: { chainId?: number }): PreparedTrans
       abi: MergedTestnetFaucetAbi,
       functionName: "claimBundle",
     }),
-    description: "Mint 10,000 mUSDC, 50 mAAPL, and 50 mNVDA",
+    description: "Mint 10,000 mUSDC + 50 each of mAAPL, mNVDA, mMSFT, mAMZN, mTSLA, mGOOGL",
   };
 }
 

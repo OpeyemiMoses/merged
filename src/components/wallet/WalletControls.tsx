@@ -128,6 +128,10 @@ export function WalletControls() {
         { address: BASE_SEPOLIA_CONFIG.contracts.usdc, symbol: "mUSDC", decimals: 6 },
         { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL, symbol: "mAAPL", decimals: 18 },
         { address: BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA, symbol: "mNVDA", decimals: 18 },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT, symbol: "mMSFT", decimals: 18 },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN, symbol: "mAMZN", decimals: 18 },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA, symbol: "mTSLA", decimals: 18 },
+        { address: BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL, symbol: "mGOOGL", decimals: 18 },
       ];
       for (const token of tokens) {
         try {
@@ -395,17 +399,22 @@ export function WalletControls() {
                   <span className="text-[var(--text-secondary)]">mUSDC</span>
                   <span>{balances ? formatUsdc(balances.usdcBalance) : "--"}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">mAAPL</span>
-                  <span>
-                    {balances ? Number(formatUnits(balances.aapl.rawBalance, 18)).toFixed(2) : "--"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">mNVDA</span>
-                  <span>
-                    {balances ? Number(formatUnits(balances.nvda.rawBalance, 18)).toFixed(2) : "--"}
-                  </span>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 pt-1">
+                  {[
+                    { sym: "mAAPL", val: balances?.aapl.rawBalance },
+                    { sym: "mNVDA", val: balances?.nvda.rawBalance },
+                    { sym: "mMSFT", val: balances?.msft.rawBalance },
+                    { sym: "mAMZN", val: balances?.amzn.rawBalance },
+                    { sym: "mTSLA", val: balances?.tsla.rawBalance },
+                    { sym: "mGOOGL", val: balances?.googl.rawBalance },
+                  ].map((item) => (
+                    <div key={item.sym} className="flex justify-between">
+                      <span className="text-[var(--text-secondary)]">{item.sym}</span>
+                      <span>
+                        {item.val !== undefined ? Number(formatUnits(item.val, 18)).toFixed(2) : "--"}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -427,7 +436,7 @@ export function WalletControls() {
                   ) : (
                     <>
                       <Droplets className="w-3.5 h-3.5" />
-                      Mint Test Tokens (10k mUSDC + 50 AAPL/NVDA)
+                      Mint Test Bundle (10k mUSDC + 6 Stocks)
                     </>
                   )}
                 </Button>
@@ -436,7 +445,7 @@ export function WalletControls() {
                   <div className="rounded-xl bg-[var(--status-healthy-bg)] border border-[var(--status-healthy)]/30 p-2.5 text-[11px] space-y-1">
                     <p className="font-medium text-[var(--status-healthy)] flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Minted 10,000 mUSDC, 50 mAAPL &amp; 50 mNVDA
+                      Minted 10,000 mUSDC + 50 of all 6 stocks
                     </p>
                     <a
                       href={faucet.result.explorerUrl}
@@ -465,7 +474,7 @@ export function WalletControls() {
                     ? "Tokens added to wallet"
                     : addingTokens
                       ? "Prompting wallet…"
-                      : "Add mUSDC, mAAPL & mNVDA to wallet"}
+                      : "Add mUSDC & all 6 stock tokens to wallet"}
                 </button>
 
                 <a

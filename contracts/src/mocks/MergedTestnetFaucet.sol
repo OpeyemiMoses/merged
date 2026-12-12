@@ -6,42 +6,48 @@ import {MockUSDC} from "./MockUSDC.sol";
 import {MockB20Token} from "./MockB20Token.sol";
 
 /// @title MergedTestnetFaucet
-/// @notice Base Sepolia (84532) wallet-signed faucet minting test mUSDC, mAAPL, and mNVDA in one transaction.
+/// @notice Base Sepolia (84532) wallet-signed faucet minting test mUSDC and all configured mock B20 stocks in one transaction.
 contract MergedTestnetFaucet is AccessControl {
     uint256 public constant BASE_SEPOLIA_CHAIN_ID = 84532;
     uint256 public constant COOLDOWN_SECONDS = 60;
 
     uint256 public constant USDC_BUNDLE_AMOUNT = 10_000e6;
-    uint256 public constant AAPL_BUNDLE_AMOUNT = 50e18;
-    uint256 public constant NVDA_BUNDLE_AMOUNT = 50e18;
+    uint256 public constant STOCK_BUNDLE_AMOUNT = 50e18;
 
     MockUSDC public immutable usdc;
-    MockB20Token public immutable mAapl;
-    MockB20Token public immutable mNvda;
+    address[] private _stockTokens;
 
     mapping(address => uint256) public lastClaimAt;
 
-    event TestTokensClaimed(
-        address indexed recipient,
-        uint256 usdcAmount,
-        uint256 aaplAmount,
-        uint256 nvdaAmount
-    );
+    event TestTokensClaimed(address indexed recipient, uint256 usdcAmount, uint256 stockAmountEach, uint256 stockCount);
 
     error UnsupportedChain(uint256 chainId);
     error CooldownActive(uint256 secondsRemaining);
+    error ZeroAddress();
 
-    constructor(address admin, address usdc_, address mAapl_, address mNvda_) {
+    constructor(address admin, address usdc_, address[] memory stockTokens_) {
         if (block.chainid != BASE_SEPOLIA_CHAIN_ID && block.chainid != 31337) {
             revert UnsupportedChain(block.chainid);
         }
+        if (admin == address(0) || usdc_ == address(0)) revert ZeroAddress();
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         usdc = MockUSDC(usdc_);
-        mAapl = MockB20Token(mAapl_);
-        mNvda = MockB20Token(mNvda_);
+        for (uint256 i = 0; i < stockTokens_.length; ++i) {
+            if (stockTokens_[i] == address(0)) revert ZeroAddress();
+            _stockTokens.push(stockTokens_[i]);
+        }
     }
 
-    /// @notice Called directly by any connected Base Sepolia wallet to mint test collateral and mUSDC.
+    function addStockToken(address token) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (token == address(0)) revert ZeroAddress();
+        _stockTokens.push(token);
+    }
+
+    function getStockTokens() external view returns (address[] memory) {
+        return _stockTokens;
+    }
+
+    /// @notice Called directly by any connected Base Sepolia wallet to mint test mUSDC and all allowlisted mock stocks.
     function claimBundle() external {
         if (block.chainid != BASE_SEPOLIA_CHAIN_ID && block.chainid != 31337) {
             revert UnsupportedChain(block.chainid);
@@ -54,10 +60,12 @@ contract MergedTestnetFaucet is AccessControl {
         lastClaimAt[msg.sender] = block.timestamp;
 
         usdc.mint(msg.sender, USDC_BUNDLE_AMOUNT);
-        mAapl.mint(msg.sender, AAPL_BUNDLE_AMOUNT);
-        mNvda.mint(msg.sender, NVDA_BUNDLE_AMOUNT);
+        uint256 len = _stockTokens.length;
+        for (uint256 i = 0; i < len; ++i) {
+            MockB20Token(_stockTokens[i]).mint(msg.sender, STOCK_BUNDLE_AMOUNT);
+        }
 
-        emit TestTokensClaimed(msg.sender, USDC_BUNDLE_AMOUNT, AAPL_BUNDLE_AMOUNT, NVDA_BUNDLE_AMOUNT);
+        emit TestTokensClaimed(msg.sender, USDC_BUNDLE_AMOUNT, STOCK_BUNDLE_AMOUNT, len);
     }
 
     function secondsUntilNextClaim(address account) external view returns (uint256) {

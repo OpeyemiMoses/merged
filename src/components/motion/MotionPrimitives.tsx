@@ -110,6 +110,78 @@ export function OrbInteractive({
   );
 }
 
+type SimAssetKey = "mAAPL" | "mNVDA" | "mMSFT" | "mAMZN" | "mTSLA" | "mGOOGL";
+
+const SIM_ASSETS: Record<
+  SimAssetKey,
+  {
+    marketKey: string;
+    tokenAddr: `0x${string}`;
+    mascot: string;
+    maxLtv: number;
+    liqThresh: number;
+    fallbackPrice8: bigint;
+  }
+> = {
+  mAAPL: {
+    marketKey: "isolated-maapl-usdc",
+    tokenAddr: BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL,
+    mascot: "/brand/mascots/mascot-aapl.png",
+    maxLtv: 55,
+    liqThresh: 70,
+    fallbackPrice8: 200n * 10n ** 8n,
+  },
+  mNVDA: {
+    marketKey: "isolated-mnvda-usdc",
+    tokenAddr: BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA,
+    mascot: "/brand/mascots/mascot-nvda.png",
+    maxLtv: 50,
+    liqThresh: 65,
+    fallbackPrice8: 120n * 10n ** 8n,
+  },
+  mMSFT: {
+    marketKey: "isolated-mmsft-usdc",
+    tokenAddr: BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT,
+    mascot: "/brand/mascots/mascot-msft.png",
+    maxLtv: 55,
+    liqThresh: 70,
+    fallbackPrice8: 420n * 10n ** 8n,
+  },
+  mAMZN: {
+    marketKey: "isolated-mamzn-usdc",
+    tokenAddr: BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN,
+    mascot: "/brand/mascots/mascot-amzn.png",
+    maxLtv: 50,
+    liqThresh: 65,
+    fallbackPrice8: 210n * 10n ** 8n,
+  },
+  mTSLA: {
+    marketKey: "isolated-mtsla-usdc",
+    tokenAddr: BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA,
+    mascot: "/brand/mascots/mascot-tsla.png",
+    maxLtv: 45,
+    liqThresh: 60,
+    fallbackPrice8: 350n * 10n ** 8n,
+  },
+  mGOOGL: {
+    marketKey: "isolated-mgoogl-usdc",
+    tokenAddr: BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL,
+    mascot: "/brand/mascots/mascot-googl.png",
+    maxLtv: 55,
+    liqThresh: 70,
+    fallbackPrice8: 180n * 10n ** 8n,
+  },
+};
+
+const SIM_ASSET_KEYS: readonly SimAssetKey[] = [
+  "mAAPL",
+  "mNVDA",
+  "mMSFT",
+  "mAMZN",
+  "mTSLA",
+  "mGOOGL",
+];
+
 /**
  * Interactive Borrow Simulator Card for Landing Section 3.
  * Uses live Base Sepolia oracle prices and onchain risk engine math.
@@ -119,26 +191,23 @@ export function InteractiveLandingSimulator({
 }: {
   markets: MarketSnapshot[] | undefined;
 }) {
-  const [selectedAsset, setSelectedAsset] = useState<"mAAPL" | "mNVDA">("mAAPL");
+  const [selectedAsset, setSelectedAsset] = useState<SimAssetKey>("mAAPL");
   const [shares, setShares] = useState(50);
   const [ltvPct, setLtvPct] = useState(40);
 
-  const market = useMemo(() => {
-    const key = selectedAsset === "mAAPL" ? "isolated-maapl-usdc" : "isolated-mnvda-usdc";
-    return markets?.find((m) => m.descriptor.key === key);
-  }, [markets, selectedAsset]);
+  const assetMeta = SIM_ASSETS[selectedAsset];
+  const market = useMemo(
+    () => markets?.find((m) => m.descriptor.key === assetMeta.marketKey),
+    [markets, assetMeta.marketKey]
+  );
 
-  const tokenAddr =
-    selectedAsset === "mAAPL"
-      ? BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL
-      : BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA;
-
+  const tokenAddr = assetMeta.tokenAddr;
   const oracle = market?.oracles[tokenAddr];
-  const maxLtv = selectedAsset === "mAAPL" ? 55 : 50;
-  const liqThresh = selectedAsset === "mAAPL" ? 70 : 65;
+  const maxLtv = assetMeta.maxLtv;
+  const liqThresh = assetMeta.liqThresh;
   const clampedLtv = Math.min(ltvPct, maxLtv);
 
-  const livePrice = oracle ? oracle.price : selectedAsset === "mAAPL" ? 200n * 10n ** 8n : 120n * 10n ** 8n;
+  const livePrice = oracle ? oracle.price : assetMeta.fallbackPrice8;
   const priceDec = oracle ? oracle.decimals : 8;
   const unitUsd = Number(formatUnits(livePrice, priceDec));
   const targetDebtUsdc = BigInt(Math.floor(shares * unitUsd * (clampedLtv / 100) * 1e6));
@@ -192,11 +261,7 @@ export function InteractiveLandingSimulator({
           <AnimatePresence mode="wait">
             <motion.img
               key={selectedAsset}
-              src={
-                selectedAsset === "mAAPL"
-                  ? "/brand/mascots/mascot-aapl.png"
-                  : "/brand/mascots/mascot-nvda.png"
-              }
+              src={assetMeta.mascot}
               alt={`${selectedAsset} Orb`}
               width={52}
               height={52}
@@ -216,17 +281,18 @@ export function InteractiveLandingSimulator({
           </div>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-          {(["mAAPL", "mNVDA"] as const).map((sym) => (
+        <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          {SIM_ASSET_KEYS.map((sym) => (
             <button
               key={sym}
               type="button"
               onClick={() => {
                 setSelectedAsset(sym);
-                if (sym === "mNVDA" && ltvPct > 50) setLtvPct(45);
+                const nextMax = SIM_ASSETS[sym].maxLtv;
+                if (ltvPct > nextMax) setLtvPct(nextMax - 5);
               }}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer",
                 selectedAsset === sym
                   ? "bg-[#0047FF] text-white shadow-sm"
                   : "text-[var(--text-secondary)] hover:text-[#0047FF]"
@@ -321,7 +387,7 @@ export function InteractiveLandingSimulator({
           </span>
         )}
         <Link
-          href={`/app/borrow?market=${selectedAsset === "mAAPL" ? "isolated-maapl-usdc" : "isolated-mnvda-usdc"}`}
+          href={`/app/borrow?market=${assetMeta.marketKey}`}
           className="inline-flex items-center gap-1 font-semibold text-[#0047FF] hover:underline"
         >
           Borrow with {selectedAsset} <ArrowUpRight className="w-3.5 h-3.5" />

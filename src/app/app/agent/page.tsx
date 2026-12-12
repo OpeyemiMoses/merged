@@ -396,7 +396,11 @@ function AgentWorkspaceInner() {
               skeleton={<Skeleton variant="onBlue" className="h-8 w-20 mt-1" />}
             >
               <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                <AnimatedMetricValue value={summaryStats.activeGuards} suffix=" / 3" mode="mount" />
+                <AnimatedMetricValue
+                  value={summaryStats.activeGuards}
+                  suffix={` / ${BASE_SEPOLIA_MARKETS.length}`}
+                  mode="mount"
+                />
               </p>
             </SkeletonReveal>
             <p className="text-[11px] text-white/70">24/7 non-custodial watch</p>
@@ -751,14 +755,22 @@ function AgentWorkspaceInner() {
               </div>
 
               {/* Market Selector */}
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {BASE_SEPOLIA_MARKETS.map((m) => {
                   const active = m.key === selectedMarket.key;
                   const shortLabel = m.key.includes("aapl")
                     ? "mAAPL"
                     : m.key.includes("nvda")
                       ? "mNVDA"
-                      : "Portfolio";
+                      : m.key.includes("msft")
+                        ? "mMSFT"
+                        : m.key.includes("amzn")
+                          ? "mAMZN"
+                          : m.key.includes("tsla")
+                            ? "mTSLA"
+                            : m.key.includes("googl")
+                              ? "mGOOGL"
+                              : "Portfolio";
                   return (
                     <button
                       key={m.key}

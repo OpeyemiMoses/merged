@@ -61,9 +61,20 @@ function pickTargetMarket(
       ? byTicker("aapl")
       : inputLower.includes("nvda") || inputLower.includes("nvidia")
         ? byTicker("nvda")
-        : inputLower.includes("portfolio") || inputLower.includes("unified")
-          ? byTicker("portfolio")
-          : undefined;
+        : inputLower.includes("msft") || inputLower.includes("microsoft")
+          ? byTicker("msft")
+          : inputLower.includes("amzn") || inputLower.includes("amazon")
+            ? byTicker("amzn")
+            : inputLower.includes("tsla") || inputLower.includes("tesla")
+              ? byTicker("tsla")
+              : inputLower.includes("googl") ||
+                  inputLower.includes("goog") ||
+                  inputLower.includes("google") ||
+                  inputLower.includes("alphabet")
+                ? byTicker("googl")
+                : inputLower.includes("portfolio") || inputLower.includes("unified")
+                  ? byTicker("portfolio")
+                  : undefined;
 
   if (!chosen) {
     // Prefer an active position with debt (lowest health factor first for safety)

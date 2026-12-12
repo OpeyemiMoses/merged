@@ -7946,30 +7946,12 @@ export const MergedTestnetFaucetAbi = [
         "internalType": "address"
       },
       {
-        "name": "mAapl_",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "mNvda_",
-        "type": "address",
-        "internalType": "address"
+        "name": "stockTokens_",
+        "type": "address[]",
+        "internalType": "address[]"
       }
     ],
     "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "AAPL_BUNDLE_AMOUNT",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -8012,7 +7994,7 @@ export const MergedTestnetFaucetAbi = [
   },
   {
     "type": "function",
-    "name": "NVDA_BUNDLE_AMOUNT",
+    "name": "STOCK_BUNDLE_AMOUNT",
     "inputs": [],
     "outputs": [
       {
@@ -8038,6 +8020,19 @@ export const MergedTestnetFaucetAbi = [
   },
   {
     "type": "function",
+    "name": "addStockToken",
+    "inputs": [
+      {
+        "name": "token",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "claimBundle",
     "inputs": [],
     "outputs": [],
@@ -8058,6 +8053,19 @@ export const MergedTestnetFaucetAbi = [
         "name": "",
         "type": "bytes32",
         "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getStockTokens",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address[]",
+        "internalType": "address[]"
       }
     ],
     "stateMutability": "view"
@@ -8119,32 +8127,6 @@ export const MergedTestnetFaucetAbi = [
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "mAapl",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "contract MockB20Token"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "mNvda",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "contract MockB20Token"
       }
     ],
     "stateMutability": "view"
@@ -8328,13 +8310,13 @@ export const MergedTestnetFaucetAbi = [
         "internalType": "uint256"
       },
       {
-        "name": "aaplAmount",
+        "name": "stockAmountEach",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "nvdaAmount",
+        "name": "stockCount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -8384,6 +8366,11 @@ export const MergedTestnetFaucetAbi = [
         "internalType": "uint256"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "ZeroAddress",
+    "inputs": []
   }
 ] as const;
 

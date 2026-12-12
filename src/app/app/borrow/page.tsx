@@ -98,13 +98,7 @@ function BorrowFlowInner() {
 
   const walletAssetBalance = useMemo(() => {
     if (!walletBalances || !activeTokenAddress) return null;
-    if (activeTokenAddress.toLowerCase() === BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL.toLowerCase()) {
-      return walletBalances.aapl;
-    }
-    if (activeTokenAddress.toLowerCase() === BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA.toLowerCase()) {
-      return walletBalances.nvda;
-    }
-    return null;
+    return walletBalances.byAddress[activeTokenAddress.toLowerCase()] ?? null;
   }, [walletBalances, activeTokenAddress]);
 
   const parsedCollateralRaw = useMemo(() => {
@@ -348,7 +342,7 @@ function BorrowFlowInner() {
                     Need {assetCfg?.symbol ?? "B20"} collateral on Base Sepolia?
                   </p>
                   <p className="text-[11px] text-[var(--text-secondary)]">
-                    Mint 50 mAAPL, 50 mNVDA, and 10,000 mUSDC directly to your wallet.
+                    Mint 50 of all 6 mock stocks (mAAPL, mNVDA, mMSFT, mAMZN, mTSLA, mGOOGL) and 10,000 mUSDC directly to your wallet.
                   </p>
                   {faucet.error ? (
                     <p className="text-[11px] text-[var(--status-danger)] pt-1">{faucet.error}</p>

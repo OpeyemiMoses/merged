@@ -21,7 +21,7 @@ describe("Live Base Sepolia Integration — SDK against deployed contracts", () 
 
   it("verifies all allowlisted B20 test assets onchain and rejects counterfeit same-symbol tokens", async () => {
     const reports = await verifyAllowlistedAssets(client);
-    expect(reports.length).toBe(2);
+    expect(reports.length).toBe(6);
 
     for (const report of reports) {
       expect(report.checks.chainMatches).toBe(true);
@@ -54,15 +54,27 @@ describe("Live Base Sepolia Integration — SDK against deployed contracts", () 
     expect(b20Aapl.multiplierWad).toBe(10n ** 18n);
 
     const markets = await readAllMarketSnapshots(client);
-    expect(markets.length).toBe(3);
+    expect(markets.length).toBe(7);
 
     const aaplMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.ISOLATED_AAPL)!;
     const nvdaMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.ISOLATED_NVDA)!;
+    const msftMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.ISOLATED_MSFT)!;
+    const amznMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.ISOLATED_AMZN)!;
+    const tslaMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.ISOLATED_TSLA)!;
+    const googlMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.ISOLATED_GOOGL)!;
     const portMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.PORTFOLIO_B20)!;
 
     expect(aaplMarket.active).toBe(true);
     expect(aaplMarket.availableLiquidity).toBeGreaterThanOrEqual(25_000_000_000n);
     expect(nvdaMarket.availableLiquidity).toBeGreaterThanOrEqual(25_000_000_000n);
+    expect(msftMarket.active).toBe(true);
+    expect(msftMarket.availableLiquidity).toBeGreaterThanOrEqual(25_000_000_000n);
+    expect(amznMarket.active).toBe(true);
+    expect(amznMarket.availableLiquidity).toBeGreaterThanOrEqual(25_000_000_000n);
+    expect(tslaMarket.active).toBe(true);
+    expect(tslaMarket.availableLiquidity).toBeGreaterThanOrEqual(25_000_000_000n);
+    expect(googlMarket.active).toBe(true);
+    expect(googlMarket.availableLiquidity).toBeGreaterThanOrEqual(25_000_000_000n);
     expect(portMarket.availableLiquidity).toBeGreaterThanOrEqual(50_000_000_000n);
 
     const supplierPos = await readSupplierPosition(client, MARKET_IDS.PORTFOLIO_B20, DEPLOYER_TEST_WALLET);
@@ -83,7 +95,7 @@ describe("Live Base Sepolia Integration — SDK against deployed contracts", () 
     ]);
 
     const portMarket = markets.find((m) => m.descriptor.id === MARKET_IDS.PORTFOLIO_B20)!;
-    expect(onchainPos.holdings.length).toBe(2);
+    expect(onchainPos.holdings.length).toBe(6);
 
     // Mirror onchain holdings into pure TypeScript riskEngine
     const preview = previewPositionRisk({

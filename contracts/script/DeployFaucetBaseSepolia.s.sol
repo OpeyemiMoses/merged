@@ -19,7 +19,10 @@ contract DeployFaucetBaseSepolia is Script {
 
         vm.startBroadcast(deployerKey);
 
-        MergedTestnetFaucet faucet = new MergedTestnetFaucet(deployer, USDC, M_AAPL, M_NVDA);
+        address[] memory stocks = new address[](2);
+        stocks[0] = M_AAPL;
+        stocks[1] = M_NVDA;
+        MergedTestnetFaucet faucet = new MergedTestnetFaucet(deployer, USDC, stocks);
 
         MockUSDC(USDC).grantRole(MockUSDC(USDC).MINTER_ROLE(), address(faucet));
         MockB20Token(M_AAPL).grantRole(MockB20Token(M_AAPL).ISSUER_ADMIN_ROLE(), address(faucet));

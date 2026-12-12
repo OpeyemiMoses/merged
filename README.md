@@ -23,7 +23,7 @@ Merged is a non-custodial, open-ended lending protocol on Base that lets holders
 
 ### Project Summary
 
-- **What it does:** Enables holders of allowlisted B20 tokenized stocks (`mAAPL`, `mNVDA` on testnet) to deposit shares as non-custodial collateral and borrow USDC with no fixed maturity date or late fees.
+- **What it does:** Enables holders of allowlisted B20 tokenized stocks (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL` on testnet) to deposit shares as non-custodial collateral and borrow USDC with no fixed maturity date or late fees.
 - **Problem solved:** Tokenized stock holders on Base must sell shares (losing long-term upside and triggering taxable events) just to access working USDC liquidity.
 - **Core innovation:** Dual lending modes (Isolated single-stock pools + Unified multi-stock portfolio credit with a 60% concentration cap) sharing a B20-multiplier-aware, Chainlink-guarded onchain risk engine where supplier yield comes strictly from realized borrower interest (90% suppliers / 10% timelocked protocol reserve).
 - **Why it matters:** Turns passive tokenized equities on Base into productive, composable collateral while enforcing institutional-grade accounting invariants onchain.
@@ -32,7 +32,7 @@ Merged is a non-custodial, open-ended lending protocol on Base that lets holders
 
 - **Live Web Application (Railway):** [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app)
 - **Live 24/7 Autonomous Repay Keeper:** Running continuously on Railway (`merged-repay-keeper` worker), polling Base Sepolia every 20 seconds for armed `MergedRepayAgent` policies.
-- **Live Smart Contracts:** Deployed and seeded with `100,000+ mUSDC` liquidity across 3 active pools + `MergedRepayAgent` on **Base Sepolia** (`chainId: 84532`).
+- **Live Smart Contracts:** Deployed and seeded with `200,000+ mUSDC` liquidity across 7 active pools (6 Isolated + 1 Unified Portfolio) + `MergedRepayAgent` on **Base Sepolia** (`chainId: 84532`).
 - **Demo Video:** To be linked here once recorded for submission.
 - **Run Locally (Optional):**
 
@@ -48,11 +48,11 @@ pnpm run dev
 
 ### How to Evaluate (Step-by-Step Walkthrough)
 
-1. **Explore the Landing Page (`/`):** Test the live interactive Borrow Simulator sliders (backed by real Base Sepolia oracle prices and BigInt risk-engine math) and inspect the 3 live pools.
+1. **Explore the Landing Page (`/`):** Test the live interactive Borrow Simulator sliders across all 6 stocks (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) backed by real Base Sepolia oracle prices and BigInt risk-engine math, and inspect all 7 live pools.
 2. **Connect Wallet (`/app/overview`):** Click **Connect Wallet** (MetaMask, Coinbase Wallet, OKX Wallet, or any EIP-6963 browser wallet) and switch to **Base Sepolia** (`84532`). You need a small amount of Base Sepolia ETH for gas.
-3. **Mint Free Test Assets (Wallet-Signed Faucet):** Open your connected wallet dropdown in the top right and click **Mint Test Tokens** to sign an onchain `claimBundle()` transaction on `MergedTestnetFaucet`. This mints `10,000 mUSDC`, `50 mAAPL`, and `50 mNVDA` directly to your wallet (60-second cooldown). Click **Add tokens to wallet** right below to import all 3 test tokens in one click.
-4. **Supply USDC (`/app/supply`):** Choose any of the 3 vaults (`mAAPL / USDC Isolated`, `mNVDA / USDC Isolated`, or `B20 Unified Portfolio / USDC`), approve `mUSDC`, deposit, and verify your live claim and share balance.
-5. **Borrow Against Stock Collateral (`/app/borrow`):** Select a market, approve and deposit `mAAPL` or `mNVDA`, inspect the live **Health Factor** and **Est. Liquidation Price** preview, and borrow `mUSDC`.
+3. **Mint Free Test Assets (Wallet-Signed Faucet):** Open your connected wallet dropdown in the top right and click **Mint Test Bundle** to sign an onchain `claimBundle()` transaction on `MergedTestnetFaucet`. This mints `10,000 mUSDC` plus `50` each of `mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, and `mGOOGL` directly to your wallet (60-second cooldown). Click **Add mUSDC & all 6 stock tokens to wallet** right below to import all 7 test tokens in one click.
+4. **Supply USDC (`/app/supply`):** Choose any of the 7 vaults (6 Isolated single-stock pools + 1 Unified Portfolio pool), approve `mUSDC`, deposit, and verify your live claim and share balance.
+5. **Borrow Against Stock Collateral (`/app/borrow`):** Select a market, approve and deposit any of the 6 mock B20 stocks, inspect the live **Health Factor** and **Est. Liquidation Price** preview, and borrow `mUSDC`.
 6. **Use the Repay Agent (`/app/agent`):** Grant a bounded non-custodial `mUSDC` spending cap (revocable anytime), type plain-English commands like `"Repay $500 on AAPL"`, `"Restore HF to 2.2"`, or `"Repay all"`, or arm a 24/7 **Auto-Repay Guard Policy** so your loan automatically repays if Health Factor drops below your chosen trigger.
 7. **Manage & Repay (`/app/portfolio` -> `/app/positions/[positionId]`):** Inspect your combined portfolio metrics, make a partial repayment or click **Full Repay** (dust-safe repayment settling accrued debt to zero), and withdraw your shares.
 8. **Inspect Activity, Liquidations & Live Base B20 Directory (`/app/activity` and `/app/markets`):** Verify that `/app/activity` shows only your connected wallet's confirmed Base Sepolia transactions with BaseScan links, inspect borrower health on the permissionless **Liquidations** tab, and browse live Coinbase Base B20 stocks, Chainlink NAV feeds, and corporate actions on the **Base B20 Directory** tab.
@@ -60,7 +60,7 @@ pnpm run dev
 ### Key Features to Test
 
 - Wallet-signed onchain testnet faucet (`MergedTestnetFaucet.claimBundle()`) + one-click wallet token import
-- Isolated single-stock borrowing (`mAAPL`, `mNVDA`) and Unified Portfolio borrowing (60% per-asset concentration cap)
+- Isolated single-stock borrowing (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) and Unified Portfolio borrowing (60% per-asset concentration cap)
 - Live onchain Health Factor, LTV, Borrow Power, and exact Liquidation Price simulation
 - Real-time ERC-4626 USDC Supply Vaults with free-liquidity withdrawal bounds
 - Dust-safe partial and full repayment (`repayMax` semantics)
@@ -83,10 +83,14 @@ Core protocol contracts are verified via Sourcify on chain `84532` and live on B
 | `LiquidationEngine` | `0x6065F43061602a0094BB6bB9EA57d26573da3660` | [BaseScan](https://sepolia.basescan.org/address/0x6065F43061602a0094BB6bB9EA57d26573da3660) |
 | `ProtocolReserve` | `0x6404785812410187175e01d854426Dc612AfAb0C` | [BaseScan](https://sepolia.basescan.org/address/0x6404785812410187175e01d854426Dc612AfAb0C) |
 | `MergedRepayAgent` | `0x91c3787a30F034990283d5E77Bc7820C6172e9C3` | [BaseScan](https://sepolia.basescan.org/address/0x91c3787a30F034990283d5E77Bc7820C6172e9C3) |
-| `MergedTestnetFaucet` | `0x2D40e9a67C82a2f7a92a6f22A8fDB559F7b79182` | [BaseScan](https://sepolia.basescan.org/address/0x2D40e9a67C82a2f7a92a6f22A8fDB559F7b79182) |
+| `MergedTestnetFaucet` (6-Stock V2) | `0x4cDd817a2BE4a824Cc07e185f9754CeA8a5f963E` | [BaseScan](https://sepolia.basescan.org/address/0x4cDd817a2BE4a824Cc07e185f9754CeA8a5f963E) |
 | `MockUSDC` (`mUSDC`) | `0x694d026698354D7958C350384BB6756C77D2Bc05` | [BaseScan](https://sepolia.basescan.org/address/0x694d026698354D7958C350384BB6756C77D2Bc05) |
 | `mAAPL` (Mock B20) | `0x01F7c215b1425C581136fB3E08E2741bf03f36B3` | [BaseScan](https://sepolia.basescan.org/address/0x01F7c215b1425C581136fB3E08E2741bf03f36B3) |
 | `mNVDA` (Mock B20) | `0xf7735e44356114F4836Cc2b5De4B29b0419A4165` | [BaseScan](https://sepolia.basescan.org/address/0xf7735e44356114F4836Cc2b5De4B29b0419A4165) |
+| `mMSFT` (Mock B20) | `0x0FfDDF4fd82F6817A3d09CdFDB9663a691E7B8c5` | [BaseScan](https://sepolia.basescan.org/address/0x0FfDDF4fd82F6817A3d09CdFDB9663a691E7B8c5) |
+| `mAMZN` (Mock B20) | `0x8DA0C6073D273e63Ca90831Ef3CEf2a846207765` | [BaseScan](https://sepolia.basescan.org/address/0x8DA0C6073D273e63Ca90831Ef3CEf2a846207765) |
+| `mTSLA` (Mock B20) | `0x22F29014D50156bf35aF4A2E5E26Ac97E185EF43` | [BaseScan](https://sepolia.basescan.org/address/0x22F29014D50156bf35aF4A2E5E26Ac97E185EF43) |
+| `mGOOGL` (Mock B20) | `0x1C9878cF357Fdb112A746bf0a4a57c869aCA2404` | [BaseScan](https://sepolia.basescan.org/address/0x1C9878cF357Fdb112A746bf0a4a57c869aCA2404) |
 
 All pool, vault, and oracle feed addresses are stored in [config/base-sepolia.json](config/base-sepolia.json). Judges can independently verify live onchain reads and contract state by running:
 
@@ -103,7 +107,7 @@ pnpm run test:live
 ### Important Notes
 
 - **Unaudited Testnet Prototype:** Operating exclusively on Base Sepolia (`84532`). Base Mainnet (`8453`) is intentionally blocked in code (`src/config/chains.ts`) until independent audits and regulatory review are completed.
-- **Labeled Mock Assets:** `mAAPL`, `mNVDA`, and `mUSDC` are Base Sepolia test tokens with no real financial value, built behind swappable B20 and Chainlink interfaces.
+- **Labeled Mock Assets:** `mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`, and `mUSDC` are Base Sepolia test tokens with no real financial value, built behind swappable B20 and Chainlink interfaces.
 - **Geographic Eligibility:** Per Base Stocks Maxxing Season rules, this protocol is not intended for US users.
 
 ---
@@ -117,7 +121,7 @@ Long-term equity investors holding tokenized stocks on Base face an all-or-nothi
 Merged provides purpose-built, non-custodial lending infrastructure designed specifically for B20 tokenized stocks on Base:
 
 - **Strict Contract-Address Allowlisting:** Collateral assets are verified by contract address and bytecode, never by ticker string.
-- **Dual Risk Modes:** Borrowers can isolate risk inside dedicated single-stock markets (`mAAPL`, `mNVDA`) or combine multiple allowlisted stocks inside one Unified Portfolio account governed by per-asset LTVs and a 60% concentration cap.
+- **Dual Risk Modes:** Borrowers can isolate risk inside dedicated single-stock markets (`mAAPL`, `mNVDA`, `mMSFT`, `mAMZN`, `mTSLA`, `mGOOGL`) or combine multiple allowlisted stocks inside one Unified Portfolio account governed by per-asset LTVs and a 60% concentration cap.
 - **B20 & Oracle Safety:** Reads corporate-action multipliers cleanly without double-counting Chainlink total-return feeds, and fails closed on stale prices, corporate-action halts, or L2 sequencer downtime while keeping repayments open.
 - **Real Yield Only:** USDC suppliers receive ERC-4626 vault shares backed strictly by 90% of realized borrower interest, with withdrawals enforced against pool free liquidity.
 
@@ -132,7 +136,7 @@ Merged provides purpose-built, non-custodial lending infrastructure designed spe
 | **Open-Ended Loans** | Per-second kinked interest accrual with no maturity date, no late fees, and dust-safe full repayment. | Borrowers hold as long as Health Factor stays above `1.00`. |
 | **Live Risk & Liquidation Preview** | Solidity-parity BigInt risk engine (`src/lib/risk/riskEngine.ts`) simulates Health Factor, LTV, Borrow Power, and exact Liquidation Price before signing. | Eliminates guesswork before submitting onchain transactions. |
 | **Permissionless Liquidations** | Anyone can inspect borrower health and atomically liquidate positions at or below `HF = 1.00` within strict close-factor and bonus bounds. | Protects USDC suppliers from bad debt during market drawdowns. |
-| **Wallet-Signed Testnet Faucet** | `MergedTestnetFaucet.claimBundle()` lets testers mint `mUSDC`, `mAAPL`, and `mNVDA` directly from their connected wallet with zero server keys. | Instant, self-serve evaluation on Base Sepolia. |
+| **Wallet-Signed Testnet Faucet** | `MergedTestnetFaucet.claimBundle()` lets testers mint `10,000 mUSDC` and `50` each of all 6 mock stocks directly from their connected wallet with zero server keys. | Instant, self-serve evaluation on Base Sepolia. |
 
 ---
 

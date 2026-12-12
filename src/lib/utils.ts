@@ -19,6 +19,7 @@ export function getMascotForSymbol(symbol: string): string {
   if (s === "MSFT") return "/brand/mascots/mascot-msft.png";
   if (s === "AMZN") return "/brand/mascots/mascot-amzn.png";
   if (s === "TSLA") return "/brand/mascots/mascot-tsla.png";
+  if (s === "GOOGL" || s === "GOOG") return "/brand/mascots/mascot-googl.png";
   return "/brand/mascots/mascot-msft.png";
 }
 
@@ -30,6 +31,18 @@ export function getMascotForTokenAddress(address: Address | null): string {
   }
   if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA.toLowerCase()) {
     return "/brand/mascots/mascot-nvda.png";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT.toLowerCase()) {
+    return "/brand/mascots/mascot-msft.png";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN.toLowerCase()) {
+    return "/brand/mascots/mascot-amzn.png";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA.toLowerCase()) {
+    return "/brand/mascots/mascot-tsla.png";
+  }
+  if (lower === BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL.toLowerCase()) {
+    return "/brand/mascots/mascot-googl.png";
   }
   return "/brand/mascots/mascot-msft.png";
 }

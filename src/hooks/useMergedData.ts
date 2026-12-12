@@ -85,22 +85,40 @@ export function useWalletTokenBalances() {
     enabled: Boolean(address),
     queryFn: async () => {
       if (!address) return null;
-      const [ethBalance, usdcBalance, aaplBal, nvdaBal] = await Promise.all([
-        client.getBalance({ address }),
-        client.readContract({
-          address: BASE_SEPOLIA_CONFIG.contracts.usdc,
-          abi: IB20TokenAbi,
-          functionName: "balanceOf",
-          args: [address],
-        }),
-        readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL, address),
-        readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA, address),
-      ]);
+      const [ethBalance, usdcBalance, aaplBal, nvdaBal, msftBal, amznBal, tslaBal, googlBal] =
+        await Promise.all([
+          client.getBalance({ address }),
+          client.readContract({
+            address: BASE_SEPOLIA_CONFIG.contracts.usdc,
+            abi: IB20TokenAbi,
+            functionName: "balanceOf",
+            args: [address],
+          }),
+          readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL, address),
+          readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA, address),
+          readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT, address),
+          readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN, address),
+          readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA, address),
+          readB20UserBalance(client, BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL, address),
+        ]);
+      const byAddress: Record<string, typeof aaplBal> = {
+        [BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL.toLowerCase()]: aaplBal,
+        [BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA.toLowerCase()]: nvdaBal,
+        [BASE_SEPOLIA_CONFIG.mockMarkets.mMSFT.toLowerCase()]: msftBal,
+        [BASE_SEPOLIA_CONFIG.mockMarkets.mAMZN.toLowerCase()]: amznBal,
+        [BASE_SEPOLIA_CONFIG.mockMarkets.mTSLA.toLowerCase()]: tslaBal,
+        [BASE_SEPOLIA_CONFIG.mockMarkets.mGOOGL.toLowerCase()]: googlBal,
+      };
       return {
         ethBalance,
         usdcBalance,
         aapl: aaplBal,
         nvda: nvdaBal,
+        msft: msftBal,
+        amzn: amznBal,
+        tsla: tslaBal,
+        googl: googlBal,
+        byAddress,
       };
     },
     refetchInterval: 15_000,

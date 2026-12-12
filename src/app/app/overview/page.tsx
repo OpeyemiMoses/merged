@@ -146,7 +146,7 @@ export default function OverviewPage() {
               <InfoTooltip
                 tone="onBlue"
                 label="Total Supplied Liquidity"
-                content="Total USDC deposited by suppliers across all 3 pools, including both idle cash and USDC currently lent to borrowers."
+                content="Total USDC deposited by suppliers across all 7 pools, including both idle cash and USDC currently lent to borrowers."
               />
             </div>
             <SkeletonReveal
@@ -169,7 +169,7 @@ export default function OverviewPage() {
               delay={0.18}
               granularity="word"
               stepDelay={0.025}
-              text="Across 3 USDC lending pools"
+              text="Across 7 USDC lending pools"
               className="text-[11px] text-white/70"
             />
           </div>

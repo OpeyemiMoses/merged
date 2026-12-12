@@ -1132,7 +1132,7 @@ export default function LandingPage() {
       </main>
 
       {/* SECTION 12: DISTINCT ORIGINAL MERGED INSTITUTIONAL OBSIDIAN FOOTER */}
-      <footer className="relative z-10 bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF]">
+      <footer className="relative z-10 bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] pb-20 md:pb-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="md:col-span-5 space-y-4">
@@ -1269,6 +1269,37 @@ export default function LandingPage() {
         </div>
       </footer>
       </div>
+
+      {/* Fixed Bottom Section Navigation on Mobile */}
+      <nav
+        aria-label="Mobile landing page sections"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--bg-surface)]/92 backdrop-blur-xl border-t border-[var(--border-subtle)] shadow-[0_-8px_30px_rgba(11,15,25,0.08)]"
+      >
+        <div className="grid grid-cols-6 px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+          {[
+            { href: "#simulator", label: "Simulator", icon: Gauge },
+            { href: "#how-it-works", label: "Steps", icon: Layers },
+            { href: "#pools", label: "Pools", icon: Droplets },
+            { href: "#markets", label: "Markets", icon: BarChart3 },
+            { href: "#security", label: "Security", icon: ShieldCheck },
+            { href: "#stocks", label: "Stocks", icon: Sparkles },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[#0047FF] active:text-[#0047FF] transition-colors"
+              >
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="text-[10px] font-medium leading-none tracking-tight truncate max-w-full">
+                  {item.label}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

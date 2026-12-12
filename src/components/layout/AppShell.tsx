@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,8 +12,6 @@ import {
   ExternalLink,
   Landmark,
   LayoutDashboard,
-  Menu,
-  X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { BlueDottedParticles } from "@/components/motion/BlueDottedParticles";
@@ -33,7 +31,6 @@ const APP_NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <div className="h-dvh overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
@@ -50,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Dashboard Navigation (balanced between logo and right controls) */}
+          {/* Center: Desktop Dashboard Navigation */}
           <nav
             aria-label="Primary application navigation"
             className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 lg:pr-4"
@@ -79,58 +76,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Right: Wallet Controls */}
           <div className="flex items-center justify-end gap-2.5 shrink-0">
             <WalletControls />
-            <button
-              type="button"
-              aria-label="Toggle navigation menu"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Nav Drawer */}
-        {mobileMenuOpen ? (
-          <nav
-            aria-label="Mobile navigation"
-            className="lg:hidden bg-[var(--bg-canvas)]/95 backdrop-blur-xl px-5 py-4 grid grid-cols-2 gap-3"
-          >
-            {APP_NAV.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "inline-flex items-center gap-2 py-2 text-sm font-medium w-fit merged-underline-hover transition-colors",
-                    active
-                      ? "text-[#0047FF] merged-underline-active"
-                      : "text-[var(--text-secondary)] hover:text-[#0047FF]"
-                  )}
-                >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        ) : null}
       </header>
 
       {/* Scrollable Viewport with Smooth Top Alpha Fade under Fixed Transparent Nav */}
       <div className="merged-top-fade-scroll relative z-10 flex flex-col">
         {/* Main Content */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-36 pb-12 space-y-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-12 space-y-8">
           <WrongNetworkBanner />
           {children}
         </main>
 
         {/* Institutional Obsidian Footer */}
-        <footer className="bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] py-8 px-5 sm:px-8 text-xs mt-14">
+        <footer className="bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] pt-8 pb-24 lg:pb-8 px-5 sm:px-8 text-xs mt-14">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <BrandLogo compact forceVariant="dark" />
@@ -173,6 +132,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       </div>
+
+      {/* Fixed Bottom Navigation Bar on Mobile & Tablet */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--bg-surface)]/92 backdrop-blur-xl border-t border-[var(--border-subtle)] shadow-[0_-8px_30px_rgba(11,15,25,0.08)]"
+      >
+        <div className="max-w-2xl mx-auto grid grid-cols-7 px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+          {APP_NAV.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors",
+                  active
+                    ? "text-[#0047FF]"
+                    : "text-[var(--text-secondary)] hover:text-[#0047FF]"
+                )}
+              >
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1.5 w-6 h-0.5 rounded-full bg-[#0047FF]"
+                  />
+                ) : null}
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="text-[10px] font-medium leading-none tracking-tight truncate max-w-full">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

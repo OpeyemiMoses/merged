@@ -11,7 +11,6 @@ import {
   HealthBadge,
   OracleStatusBadge,
   Skeleton,
-  TestAssetTag,
 } from "@/components/ui/Primitives";
 import {
   useMarkets,
@@ -64,10 +63,7 @@ export default function OverviewPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Protocol Overview</h1>
-            <TestAssetTag label="Base Sepolia Testnet" />
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Protocol Overview</h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Live onchain liquidity, borrowing markets, and oracle status across isolated and unified
             portfolio pools.
@@ -106,7 +102,7 @@ export default function OverviewPage() {
                 {formatUsdc(stats.supplied)}
               </p>
             )}
-            <p className="text-[11px] text-white/70">Testnet demo liquidity (mUSDC)</p>
+            <p className="text-[11px] text-white/70">Across 3 USDC lending pools</p>
           </div>
 
           <div className="lg:px-6 space-y-1">
@@ -200,7 +196,7 @@ export default function OverviewPage() {
                         <div>
                           <h3 className="text-base font-bold">{m.descriptor.name}</h3>
                           <p className="text-[11px] text-[var(--text-muted)]">
-                            Test asset — verified Base Sepolia contract
+                            Allowlisted B20 collateral · Base Sepolia
                           </p>
                         </div>
 
@@ -273,7 +269,7 @@ export default function OverviewPage() {
           ) : activeBorrowerPositions.length === 0 ? (
             <EmptyState
               title="No active borrowing positions"
-              description="Deposit allowlisted mAAPL or mNVDA test collateral to borrow USDC with no fixed maturity date."
+              description="Deposit allowlisted mAAPL or mNVDA collateral to borrow USDC with no fixed maturity date."
               action={
                 <Link href="/app/borrow">
                   <Button size="sm">Start Borrow Flow</Button>

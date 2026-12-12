@@ -13,13 +13,17 @@ import {
   HealthBadge,
   OracleStatusBadge,
   Skeleton,
-  TestAssetTag,
   TxFeedbackBanner,
 } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { useContractAction } from "@/hooks/useContractAction";
-import { useMarkets, useUserPosition } from "@/hooks/useMergedData";
+import {
+  useMarkets,
+  useTokenAllowance,
+  useUserPosition,
+  useWalletTokenBalances,
+} from "@/hooks/useMergedData";
 import {
   buildBorrowTx,
   buildDepositCollateralTx,
@@ -48,15 +52,24 @@ export default function PositionDetailPage() {
   );
 
   const { data: position, isLoading: posLoading } = useUserPosition(market?.descriptor.id);
+  const { data: walletBalances } = useWalletTokenBalances();
   const { txState, execute, reset, busy } = useContractAction();
 
   const [tab, setTab] = useState<ActionTab>("repay");
   const [amountInput, setAmountInput] = useState("");
   const [selectedToken, setSelectedToken] = useState<Address | null>(null);
-  const [approved, setApproved] = useState(false);
 
   const activeToken: Address | undefined =
     selectedToken ?? market?.descriptor.supportedCollateralAddresses[0];
+
+  const { data: repayAllowance = 0n } = useTokenAllowance(
+    BASE_SEPOLIA_CONFIG.contracts.usdc,
+    market?.descriptor.poolAddress
+  );
+  const { data: addColAllowance = 0n } = useTokenAllowance(
+    activeToken,
+    BASE_SEPOLIA_CONFIG.contracts.collateralVault
+  );
 
   const safeMaxWithdraw = useMemo(() => {
     if (!market || !position || !activeToken) return 0n;
@@ -131,15 +144,34 @@ export default function PositionDetailPage() {
     }
   })();
 
+  const debtAssets = position?.debtAssets ?? 0n;
+  const repayMaxApprovalTarget = debtAssets + 10_000_000n; // +10 mUSDC interest accrual buffer
+  const repayMaxMinHeadroom = debtAssets + 1_000_000n;
+  const needsPartialRepayApproval = parsedUsdc > 0n && repayAllowance < parsedUsdc;
+  const hasPartialRepayApproval = parsedUsdc > 0n && repayAllowance >= parsedUsdc;
+  const hasRepayMaxApproval = debtAssets > 0n && repayAllowance >= repayMaxMinHeadroom;
+  const needsAddColApproval = parsedCol > 0n && addColAllowance < parsedCol;
+  const hasAddColApproval = parsedCol > 0n && addColAllowance >= parsedCol;
+
+  const activeWalletCollateralRaw = (() => {
+    if (!walletBalances || !activeToken) return 0n;
+    if (activeToken.toLowerCase() === BASE_SEPOLIA_CONFIG.mockMarkets.mAAPL.toLowerCase()) {
+      return walletBalances.aapl.rawBalance;
+    }
+    if (activeToken.toLowerCase() === BASE_SEPOLIA_CONFIG.mockMarkets.mNVDA.toLowerCase()) {
+      return walletBalances.nvda.rawBalance;
+    }
+    return 0n;
+  })();
+
   const handleApproveRepay = async (amt: bigint) => {
-    const ok = await execute(
+    await execute(
       buildErc20ApproveTx({
         tokenAddress: BASE_SEPOLIA_CONFIG.contracts.usdc,
         spender: market.descriptor.poolAddress,
         amount: amt,
       })
     );
-    if (ok) setApproved(true);
   };
 
   const handlePartialRepay = async () => {
@@ -147,17 +179,19 @@ export default function PositionDetailPage() {
     const ok = await execute(buildRepayTx({ marketId: market.descriptor.id, assets: parsedUsdc }));
     if (ok) {
       setAmountInput("");
-      setApproved(false);
     }
   };
 
   const handleRepayMax = async () => {
+    if (!hasRepayMaxApproval) {
+      await handleApproveRepay(repayMaxApprovalTarget);
+      return;
+    }
     const ok = await execute(
       buildRepayTx({ marketId: market.descriptor.id, assets: 0n, repayMax: true })
     );
     if (ok) {
       setAmountInput("");
-      setApproved(false);
     }
   };
 
@@ -175,14 +209,13 @@ export default function PositionDetailPage() {
 
   const handleApproveAddCol = async () => {
     if (!activeToken || parsedCol <= 0n) return;
-    const ok = await execute(
+    await execute(
       buildErc20ApproveTx({
         tokenAddress: activeToken,
         spender: BASE_SEPOLIA_CONFIG.contracts.collateralVault,
         amount: parsedCol,
       })
     );
-    if (ok) setApproved(true);
   };
 
   const handleAddCollateral = async () => {
@@ -196,7 +229,6 @@ export default function PositionDetailPage() {
     );
     if (ok) {
       setAmountInput("");
-      setApproved(false);
     }
   };
 
@@ -219,10 +251,7 @@ export default function PositionDetailPage() {
           Back to Portfolio
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">{market.descriptor.name} Position</h1>
-            <TestAssetTag label="Base Sepolia" />
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">{market.descriptor.name} Position</h1>
           {position ? <HealthBadge healthFactorWad={position.healthFactorWad} /> : null}
         </div>
       </div>
@@ -316,7 +345,6 @@ export default function PositionDetailPage() {
                 onClick={() => {
                   setTab(key);
                   setAmountInput("");
-                  setApproved(false);
                 }}
                 className={cn(
                   "py-2 px-2 rounded-md text-xs font-medium cursor-pointer transition-colors",
@@ -340,7 +368,6 @@ export default function PositionDetailPage() {
                     type="button"
                     onClick={() => {
                       setSelectedToken(addr);
-                      setApproved(false);
                     }}
                     className={cn(
                       "px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer",
@@ -359,12 +386,13 @@ export default function PositionDetailPage() {
           {tab === "repay" ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <div className="flex justify-between text-xs">
+                <div className="flex flex-wrap justify-between gap-2 text-xs">
                   <label htmlFor="pos-repay" className="text-[var(--text-secondary)]">
                     Partial Repay Amount (mUSDC)
                   </label>
-                  <span className="font-mono text-[var(--text-muted)]">
-                    Debt: {position ? formatUsdc(position.debtAssets) : "$0.00"}
+                  <span className="font-mono text-[var(--text-muted)] tabular-nums">
+                    Debt: {position ? formatUsdc(position.debtAssets) : "$0.00"} · Wallet:{" "}
+                    {walletBalances ? formatUsdc(walletBalances.usdcBalance) : "—"}
                   </span>
                 </div>
                 <input
@@ -376,7 +404,6 @@ export default function PositionDetailPage() {
                   value={amountInput}
                   onChange={(e) => {
                     setAmountInput(e.target.value);
-                    setApproved(false);
                   }}
                   className="w-full rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
                 />
@@ -385,14 +412,16 @@ export default function PositionDetailPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <Button
                   variant="secondary"
-                  disabled={busy || !position || position.debtAssets === 0n}
-                  onClick={() =>
-                    handleApproveRepay(
-                      parsedUsdc > 0n ? parsedUsdc : (position?.debtAssets ?? 0n) + 1_000_000n
-                    )
+                  disabled={
+                    busy ||
+                    !position ||
+                    debtAssets === 0n ||
+                    parsedUsdc <= 0n ||
+                    hasPartialRepayApproval
                   }
+                  onClick={() => handleApproveRepay(parsedUsdc)}
                 >
-                  {approved ? (
+                  {hasPartialRepayApproval ? (
                     <>
                       <CheckCircle2 className="w-4 h-4 text-[var(--status-healthy)]" />
                       USDC Approved
@@ -402,7 +431,13 @@ export default function PositionDetailPage() {
                   )}
                 </Button>
                 <Button
-                  disabled={busy || parsedUsdc <= 0n || !position || position.debtAssets === 0n}
+                  disabled={
+                    busy ||
+                    parsedUsdc <= 0n ||
+                    !position ||
+                    debtAssets === 0n ||
+                    needsPartialRepayApproval
+                  }
                   onClick={handlePartialRepay}
                 >
                   2. Partial Repay
@@ -418,10 +453,12 @@ export default function PositionDetailPage() {
                   size="lg"
                   variant="primary"
                   className="w-full"
-                  disabled={busy || !position || position.debtAssets === 0n}
+                  disabled={busy || !position || debtAssets === 0n}
                   onClick={handleRepayMax}
                 >
-                  Repay Max &amp; Clear Debt ({position ? formatUsdc(position.debtAssets) : "$0.00"})
+                  {hasRepayMaxApproval
+                    ? `Repay Max & Clear Debt (${position ? formatUsdc(position.debtAssets) : "$0.00"})`
+                    : `Approve USDC for Repay Max (${formatUsdc(debtAssets)} + accrual buffer)`}
                 </Button>
               </div>
             </div>
@@ -479,32 +516,68 @@ export default function PositionDetailPage() {
           {tab === "addCollateral" ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="pos-add" className="text-xs text-[var(--text-secondary)] block">
-                  Add Collateral Amount ({activeToken ? getAllowlistedAssetByAddress(activeToken)?.symbol : ""})
-                </label>
-                <input
-                  id="pos-add"
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="0.00"
-                  value={amountInput}
-                  onChange={(e) => {
-                    setAmountInput(e.target.value);
-                    setApproved(false);
-                  }}
-                  className="w-full rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
-                />
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="pos-add" className="text-[var(--text-secondary)]">
+                    Add Collateral Amount ({activeToken ? getAllowlistedAssetByAddress(activeToken)?.symbol : ""})
+                  </label>
+                  <span className="font-mono text-[var(--text-muted)] tabular-nums">
+                    Wallet: {Number(formatUnits(activeWalletCollateralRaw, 18)).toFixed(4)}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    id="pos-add"
+                    type="number"
+                    min="0"
+                    step="any"
+                    placeholder="0.00"
+                    value={amountInput}
+                    onChange={(e) => {
+                      setAmountInput(e.target.value);
+                    }}
+                    className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono"
+                  />
+                  {activeWalletCollateralRaw > 0n ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setAmountInput(formatUnits(activeWalletCollateralRaw, 18))}
+                    >
+                      Max
+                    </Button>
+                  ) : null}
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <Button
                   variant="secondary"
-                  disabled={busy || parsedCol <= 0n}
+                  disabled={
+                    busy ||
+                    parsedCol <= 0n ||
+                    parsedCol > activeWalletCollateralRaw ||
+                    hasAddColApproval
+                  }
                   onClick={handleApproveAddCol}
                 >
-                  1. Approve
+                  {hasAddColApproval ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-[var(--status-healthy)]" />
+                      Approved
+                    </>
+                  ) : (
+                    "1. Approve"
+                  )}
                 </Button>
-                <Button disabled={busy || parsedCol <= 0n} onClick={handleAddCollateral}>
+                <Button
+                  disabled={
+                    busy ||
+                    parsedCol <= 0n ||
+                    parsedCol > activeWalletCollateralRaw ||
+                    needsAddColApproval
+                  }
+                  onClick={handleAddCollateral}
+                >
                   2. Add Collateral
                 </Button>
               </div>

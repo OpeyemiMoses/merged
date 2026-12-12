@@ -23,7 +23,7 @@
 
 * **Implemented (Phase B — Smart Contracts & Base Sepolia Deployment):** Full Solidity contract architecture (`contracts/src/`), labeled Base Sepolia mocks, 17/17 Foundry unit/fuzz/20-invariant tests, live Base Sepolia deployment (`config/base-sepolia.json`), and confirmed Base Sepolia E2E smoke transactions (`contracts/script/SmokeTestBaseSepolia.s.sol`).
 * **Implemented (Phase C — B20 Discovery, Pricing, Risk & SDK Layer):** Typed Foundry ABI exports (`src/lib/contracts/abis.ts`), strict contract-address allowlist (`src/config/assets.ts`), 7-step B20 stock discovery & verification pipeline (`src/lib/b20/stockDiscovery.ts`), B20 multiplier adapter (`src/lib/b20/b20Adapter.ts`), Chainlink/sequencer oracle status service (`src/lib/oracle/oracleService.ts`), Solidity-parity BigInt risk engine (`src/lib/risk/riskEngine.ts`), live Base Sepolia reader/indexer/transaction builder, plus 13/13 unit + live Base Sepolia integration tests.
-* **Deferred by Request (Phase D — UI):** Frontend UI is intentionally not built yet so the entire underlying onchain & TypeScript architecture is verified first.
+* **Implemented (Phase D — Next.js 15 Full-Stack App & Base Sepolia Faucet):** Complete App Router interface (`/`, `/app/overview`, `/app/markets`, `/app/markets/[marketId]`, `/app/borrow`, `/app/supply`, `/app/portfolio`, `/app/positions/[positionId]`, `/app/activity`, `/app/transparency`), wagmi + viem non-custodial wallet connection, live onchain allowance checks, dust-safe `repayMax()` settlement, interactive Solidity-parity borrow simulator, and a rate-limited Base Sepolia faucet (`POST /api/faucet`) minting `10,000 mUSDC`, `50 mAAPL`, and `50 mNVDA`.
 
 ---
 

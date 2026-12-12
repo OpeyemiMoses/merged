@@ -95,12 +95,9 @@ export default function TransparencyPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-            Protocol Transparency
-          </h1>
-          <TestAssetTag label="Base Sepolia (84532)" />
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+          Protocol Transparency
+        </h1>
         <p className="text-sm text-[var(--text-secondary)]">
           Verified onchain contract addresses, 7-step B20 allowlist checks, oracle provenance,
           reserve timelock controls, and honest hackathon safety boundaries.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Address, Hex } from "viem";
 import { useAccount } from "wagmi";
@@ -114,7 +114,6 @@ export function useProtocolActivity(userOnly: boolean) {
     queryKey: ["merged", "activity", userOnly ? address : "all"],
     queryFn: () =>
       fetchProtocolActivity(client, {
-        lookbackBlocks: 40_000n,
         user: userOnly && address ? address : undefined,
       }),
     refetchInterval: 30_000,
@@ -134,6 +133,86 @@ export function useProtocolTransparency() {
     },
     refetchInterval: 30_000,
   });
+}
+
+export function useTokenAllowance(tokenAddress?: Address, spender?: Address) {
+  const { address } = useAccount();
+  const client = useBaseSepoliaClient();
+
+  return useQuery({
+    queryKey: ["merged", "allowance", tokenAddress, spender, address],
+    enabled: Boolean(address && tokenAddress && spender),
+    queryFn: async () => {
+      if (!address || !tokenAddress || !spender) return 0n;
+      return client.readContract({
+        address: tokenAddress,
+        abi: IB20TokenAbi,
+        functionName: "allowance",
+        args: [address, spender],
+      });
+    },
+    refetchInterval: 15_000,
+  });
+}
+
+export interface FaucetClaimResult {
+  ok: boolean;
+  recipient: string;
+  minted: {
+    mUSDC: string;
+    mAAPL: string;
+    mNVDA: string;
+  };
+  transactions: {
+    mUSDC: { hash: string; explorerUrl: string };
+    mAAPL: { hash: string; explorerUrl: string };
+    mNVDA: { hash: string; explorerUrl: string };
+  };
+}
+
+export function useFaucetClaim() {
+  const { address } = useAccount();
+  const queryClient = useQueryClient();
+  const [claiming, setClaiming] = useState(false);
+  const [result, setResult] = useState<FaucetClaimResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const claim = useCallback(async () => {
+    if (!address) {
+      setError("Connect your wallet first.");
+      return false;
+    }
+    setClaiming(true);
+    setError(null);
+    setResult(null);
+    try {
+      const res = await fetch("/api/faucet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address }),
+      });
+      const data = (await res.json()) as FaucetClaimResult & { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Failed to mint testnet tokens.");
+        return false;
+      }
+      setResult(data);
+      await queryClient.invalidateQueries({ queryKey: ["merged"] });
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error while requesting tokens.");
+      return false;
+    } finally {
+      setClaiming(false);
+    }
+  }, [address, queryClient]);
+
+  const reset = useCallback(() => {
+    setResult(null);
+    setError(null);
+  }, []);
+
+  return { claim, claiming, result, error, reset };
 }
 
 export function useRefreshProtocol() {

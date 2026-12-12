@@ -12,7 +12,6 @@ import {
   EmptyState,
   OracleStatusBadge,
   Skeleton,
-  TestAssetTag,
 } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
 import { getAddressExplorerUrl } from "@/config/chains";
@@ -71,10 +70,7 @@ export default function MarketDetailPage() {
               className="w-12 h-12 object-contain"
             />
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight">{market.descriptor.name}</h1>
-                <TestAssetTag label="Testnet Market" />
-              </div>
+              <h1 className="text-2xl font-semibold tracking-tight">{market.descriptor.name}</h1>
               <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">
                 Pool {shortenAddress(market.descriptor.poolAddress, 6)} · Vault{" "}
                 {shortenAddress(market.descriptor.supplyVaultAddress, 6)}

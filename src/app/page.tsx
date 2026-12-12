@@ -160,15 +160,6 @@ export default function LandingPage() {
               </Link>
             </motion.div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="text-[11px] text-[var(--text-muted)]"
-            >
-              Base Sepolia Testnet (84532) · Unaudited prototype · Mock B20 test assets · Not available to US users
-            </motion.p>
-
             {/* Staggered Spring-Animated Trio of Transparent 3D Merged Orbs */}
             <div className="pt-6 sm:pt-8 flex items-end justify-center max-w-2xl mx-auto">
               <motion.div
@@ -552,7 +543,7 @@ export default function LandingPage() {
                       <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                         <div className="space-y-2">
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                            {m.descriptor.marketType} · Test Asset
+                            {m.descriptor.marketType} Market
                           </p>
                           <h3 className="font-display text-lg font-bold">{m.descriptor.name}</h3>
                           <p className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
@@ -575,11 +566,6 @@ export default function LandingPage() {
                 );
               })}
             </div>
-
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Live Base Sepolia testnet reads (chainId 84532). Mock B20 tokens are test assets — not
-              real equities.
-            </p>
           </div>
         </section>
 
@@ -739,11 +725,6 @@ export default function LandingPage() {
                 </ScrollReveal>
               ))}
             </div>
-
-            <p className="text-[11px] text-[var(--text-muted)]">
-              mAAPL and mNVDA are live clearly labeled Base Sepolia test assets. MSFT, AMZN, and
-              TSLA represent collateral themes planned for verified B20 allowlisting.
-            </p>
           </div>
         </section>
 

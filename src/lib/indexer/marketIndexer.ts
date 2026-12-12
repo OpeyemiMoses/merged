@@ -24,8 +24,45 @@ const EVENTS = {
   poolWithdraw: parseAbiItem("event Withdraw(address indexed caller, address indexed receiver, uint256 assets)"),
 } as const;
 
+export const BASE_SEPOLIA_DEPLOY_BLOCK = 70_577_080n;
+const MAX_LOG_BLOCK_SPAN = 45_000n;
+
+async function getLogsChunked<TEvent extends (typeof EVENTS)[keyof typeof EVENTS]>(
+  client: MergedPublicClient,
+  params: {
+    address: Address;
+    event: TEvent;
+    fromBlock: bigint;
+    toBlock: bigint;
+  }
+) {
+  const ranges: Array<{ from: bigint; to: bigint }> = [];
+  let cursor = params.fromBlock;
+  while (cursor <= params.toBlock) {
+    const end =
+      cursor + MAX_LOG_BLOCK_SPAN - 1n < params.toBlock
+        ? cursor + MAX_LOG_BLOCK_SPAN - 1n
+        : params.toBlock;
+    ranges.push({ from: cursor, to: end });
+    cursor = end + 1n;
+  }
+
+  const batches = await Promise.all(
+    ranges.map((r) =>
+      client.getLogs({
+        address: params.address,
+        event: params.event,
+        fromBlock: r.from,
+        toBlock: r.to,
+      })
+    )
+  );
+  return batches.flat();
+}
+
 /**
- * Indexes real onchain protocol events from Base Sepolia logs within a bounded block lookback window.
+ * Indexes real onchain protocol events from Base Sepolia logs using chunked block ranges.
+ * Defaults to scanning from the Base Sepolia deployment block so confirmed history stays visible.
  * Never fabricates activity entries.
  */
 export async function fetchProtocolActivity(
@@ -39,24 +76,29 @@ export async function fetchProtocolActivity(
   }
 ): Promise<ProtocolActivityEvent[]> {
   const latestBlock = options?.toBlock ?? (await client.getBlockNumber());
-  const lookback = options?.lookbackBlocks ?? 10_000n;
-  const fromBlock = options?.fromBlock ?? (latestBlock > lookback ? latestBlock - lookback : 0n);
+  const defaultFrom =
+    options?.lookbackBlocks !== undefined
+      ? latestBlock > options.lookbackBlocks
+        ? latestBlock - options.lookbackBlocks
+        : 0n
+      : BASE_SEPOLIA_DEPLOY_BLOCK;
+  const fromBlock = options?.fromBlock ?? defaultFrom;
 
   const posMgr = BASE_SEPOLIA_CONFIG.contracts.positionManager;
 
   const [depLogs, wdLogs, borrowLogs, repayLogs, liqLogs] = await Promise.all([
-    client.getLogs({ address: posMgr, event: EVENTS.positionDeposit, fromBlock, toBlock: latestBlock }),
-    client.getLogs({ address: posMgr, event: EVENTS.positionWithdraw, fromBlock, toBlock: latestBlock }),
-    client.getLogs({ address: posMgr, event: EVENTS.positionBorrow, fromBlock, toBlock: latestBlock }),
-    client.getLogs({ address: posMgr, event: EVENTS.positionRepay, fromBlock, toBlock: latestBlock }),
-    client.getLogs({ address: posMgr, event: EVENTS.positionLiquidated, fromBlock, toBlock: latestBlock }),
+    getLogsChunked(client, { address: posMgr, event: EVENTS.positionDeposit, fromBlock, toBlock: latestBlock }),
+    getLogsChunked(client, { address: posMgr, event: EVENTS.positionWithdraw, fromBlock, toBlock: latestBlock }),
+    getLogsChunked(client, { address: posMgr, event: EVENTS.positionBorrow, fromBlock, toBlock: latestBlock }),
+    getLogsChunked(client, { address: posMgr, event: EVENTS.positionRepay, fromBlock, toBlock: latestBlock }),
+    getLogsChunked(client, { address: posMgr, event: EVENTS.positionLiquidated, fromBlock, toBlock: latestBlock }),
   ]);
 
   const poolLogGroups = await Promise.all(
     BASE_SEPOLIA_MARKETS.map(async (m) => {
       const [sup, wdr] = await Promise.all([
-        client.getLogs({ address: m.poolAddress, event: EVENTS.poolSupply, fromBlock, toBlock: latestBlock }),
-        client.getLogs({ address: m.poolAddress, event: EVENTS.poolWithdraw, fromBlock, toBlock: latestBlock }),
+        getLogsChunked(client, { address: m.poolAddress, event: EVENTS.poolSupply, fromBlock, toBlock: latestBlock }),
+        getLogsChunked(client, { address: m.poolAddress, event: EVENTS.poolWithdraw, fromBlock, toBlock: latestBlock }),
       ]);
       return { marketId: m.id, sup, wdr };
     })

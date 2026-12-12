@@ -2,21 +2,22 @@
 
 import React, { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Coins } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Coins, Droplets, Loader2 } from "lucide-react";
 import { formatUnits, parseUnits } from "viem";
 import { useAccount } from "wagmi";
 import {
   Button,
   Card,
-  TestAssetTag,
   TxFeedbackBanner,
 } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { BASE_SEPOLIA_MARKETS } from "@/config/markets";
 import { useContractAction } from "@/hooks/useContractAction";
 import {
+  useFaucetClaim,
   useMarkets,
   useSupplierPositions,
+  useTokenAllowance,
   useWalletTokenBalances,
 } from "@/hooks/useMergedData";
 import {
@@ -40,11 +41,16 @@ function SupplyFlowInner() {
   const [selectedKey, setSelectedKey] = useState(initialKey);
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amountInput, setAmountInput] = useState("");
-  const [approved, setApproved] = useState(false);
+  const faucet = useFaucetClaim();
 
   const market = useMemo(
     () => markets?.find((m) => m.descriptor.key === selectedKey) ?? markets?.[0],
     [markets, selectedKey]
+  );
+
+  const { data: usdcAllowance = 0n } = useTokenAllowance(
+    BASE_SEPOLIA_CONFIG.contracts.usdc,
+    market?.descriptor.poolAddress
   );
 
   const supplierPos = useMemo(
@@ -60,17 +66,22 @@ function SupplyFlowInner() {
     }
   }, [amountInput]);
 
+  const needsApproval = mode === "deposit" && parsedUsdc > 0n && usdcAllowance < parsedUsdc;
+  const hasSufficientAllowance =
+    mode === "deposit" && parsedUsdc > 0n && usdcAllowance >= parsedUsdc;
+  const exceedsWalletUsdc =
+    mode === "deposit" && Boolean(walletBalances) && parsedUsdc > (walletBalances?.usdcBalance ?? 0n);
+
   const handleApprove = async () => {
     if (!market || parsedUsdc <= 0n) return;
     // SupplyVault._deposit routes safeTransferFrom via LendingPool.onVaultDeposit
-    const ok = await execute(
+    await execute(
       buildErc20ApproveTx({
         tokenAddress: BASE_SEPOLIA_CONFIG.contracts.usdc,
         spender: market.descriptor.poolAddress,
         amount: parsedUsdc,
       })
     );
-    if (ok) setApproved(true);
   };
 
   const handleDeposit = async () => {
@@ -84,7 +95,6 @@ function SupplyFlowInner() {
     );
     if (ok) {
       setAmountInput("");
-      setApproved(false);
     }
   };
 
@@ -107,13 +117,10 @@ function SupplyFlowInner() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Supply USDC</h1>
-          <TestAssetTag label="ERC-4626 Vaults · Base Sepolia" />
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Supply USDC</h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Supply USDC into isolated or unified lending vaults to receive ERC-4626 shares backed
-          strictly by realized borrower interest (90% supplier / 10% reserve).
+          Supply USDC into isolated or unified ERC-4626 lending vaults to earn realized borrower
+          interest (90% supplier / 10% protocol reserve).
         </p>
       </div>
 
@@ -133,7 +140,6 @@ function SupplyFlowInner() {
                   type="button"
                   onClick={() => {
                     setSelectedKey(m.descriptor.key);
-                    setApproved(false);
                   }}
                   className={cn(
                     "w-full p-4 rounded-xl border text-left transition-colors cursor-pointer space-y-3",
@@ -198,7 +204,6 @@ function SupplyFlowInner() {
                 onClick={() => {
                   setMode("deposit");
                   setAmountInput("");
-                  setApproved(false);
                 }}
                 className={cn(
                   "py-2 rounded-md text-xs font-semibold cursor-pointer transition-colors",
@@ -221,6 +226,43 @@ function SupplyFlowInner() {
                 Withdraw USDC
               </button>
             </div>
+
+            {isConnected &&
+            mode === "deposit" &&
+            walletBalances &&
+            walletBalances.usdcBalance === 0n ? (
+              <div className="rounded-xl border border-[#0052FF]/25 bg-[var(--brand-blue-tint)] p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
+                    Need mUSDC on Base Sepolia?
+                  </p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Claim 10,000 mUSDC + 50 mAAPL + 50 mNVDA.
+                  </p>
+                  {faucet.error ? (
+                    <p className="text-[11px] text-[var(--status-danger)] pt-1">{faucet.error}</p>
+                  ) : null}
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={faucet.claiming}
+                  onClick={() => void faucet.claim()}
+                >
+                  {faucet.claiming ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Minting…
+                    </>
+                  ) : (
+                    <>
+                      <Droplets className="w-3.5 h-3.5" />
+                      Get 10k mUSDC
+                    </>
+                  )}
+                </Button>
+              </div>
+            ) : null}
 
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
@@ -245,7 +287,6 @@ function SupplyFlowInner() {
                   value={amountInput}
                   onChange={(e) => {
                     setAmountInput(e.target.value);
-                    setApproved(false);
                   }}
                   className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono tabular-nums"
                 />
@@ -264,6 +305,11 @@ function SupplyFlowInner() {
                   Max
                 </Button>
               </div>
+              {exceedsWalletUsdc ? (
+                <p className="text-xs text-[var(--status-warn)]">
+                  Amount exceeds your wallet mUSDC balance.
+                </p>
+              ) : null}
             </div>
 
             {/* Honest Liquidity Constraint Warning */}
@@ -304,10 +350,16 @@ function SupplyFlowInner() {
                 <Button
                   type="button"
                   variant="secondary"
-                  disabled={!isConnected || busy || parsedUsdc <= 0n}
+                  disabled={
+                    !isConnected ||
+                    busy ||
+                    parsedUsdc <= 0n ||
+                    exceedsWalletUsdc ||
+                    hasSufficientAllowance
+                  }
                   onClick={handleApprove}
                 >
-                  {approved ? (
+                  {hasSufficientAllowance ? (
                     <>
                       <CheckCircle2 className="w-4 h-4 text-[var(--status-healthy)]" />
                       Approved
@@ -318,7 +370,13 @@ function SupplyFlowInner() {
                 </Button>
                 <Button
                   type="button"
-                  disabled={!isConnected || busy || parsedUsdc <= 0n}
+                  disabled={
+                    !isConnected ||
+                    busy ||
+                    parsedUsdc <= 0n ||
+                    exceedsWalletUsdc ||
+                    needsApproval
+                  }
                   onClick={handleDeposit}
                 >
                   <Coins className="w-4 h-4" />

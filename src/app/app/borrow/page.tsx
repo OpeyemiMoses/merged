@@ -3,7 +3,7 @@
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Lock, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Droplets, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
 import {
@@ -11,7 +11,6 @@ import {
   Card,
   HealthBadge,
   OracleStatusBadge,
-  TestAssetTag,
   TxFeedbackBanner,
 } from "@/components/ui/Primitives";
 import { getAllowlistedAssetByAddress } from "@/config/assets";
@@ -19,7 +18,9 @@ import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { BASE_SEPOLIA_MARKETS } from "@/config/markets";
 import { useContractAction } from "@/hooks/useContractAction";
 import {
+  useFaucetClaim,
   useMarkets,
+  useTokenAllowance,
   useUserPosition,
   useWalletTokenBalances,
 } from "@/hooks/useMergedData";
@@ -68,10 +69,14 @@ function BorrowFlowInner() {
   }, [market, selectedTokenAddr]);
 
   const { data: userPosition } = useUserPosition(market?.descriptor.id);
+  const { data: collateralAllowance = 0n } = useTokenAllowance(
+    activeTokenAddress,
+    BASE_SEPOLIA_CONFIG.contracts.collateralVault
+  );
+  const faucet = useFaucetClaim();
 
   const [collateralInput, setCollateralInput] = useState("");
   const [borrowInput, setBorrowInput] = useState("");
-  const [approvedForDeposit, setApprovedForDeposit] = useState(false);
 
   const assetCfg = activeTokenAddress ? getAllowlistedAssetByAddress(activeTokenAddress) : undefined;
   const activeOracle =
@@ -147,16 +152,22 @@ function BorrowFlowInner() {
     });
   }, [market, userPosition, activeTokenAddress, parsedCollateralRaw, parsedBorrowUsdc]);
 
+  const needsCollateralApproval =
+    parsedCollateralRaw > 0n && collateralAllowance < parsedCollateralRaw;
+  const hasSufficientCollateralAllowance =
+    parsedCollateralRaw > 0n && collateralAllowance >= parsedCollateralRaw;
+  const exceedsWalletCollateral =
+    walletAssetBalance !== null && parsedCollateralRaw > walletAssetBalance.rawBalance;
+
   const handleApproveCollateral = async () => {
     if (!activeTokenAddress || parsedCollateralRaw <= 0n) return;
-    const ok = await execute(
+    await execute(
       buildErc20ApproveTx({
         tokenAddress: activeTokenAddress,
         spender: BASE_SEPOLIA_CONFIG.contracts.collateralVault,
         amount: parsedCollateralRaw,
       })
     );
-    if (ok) setApprovedForDeposit(true);
   };
 
   const handleDepositCollateral = async () => {
@@ -170,7 +181,6 @@ function BorrowFlowInner() {
     );
     if (ok) {
       setCollateralInput("");
-      setApprovedForDeposit(false);
     }
   };
 
@@ -191,10 +201,7 @@ function BorrowFlowInner() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Borrow USDC</h1>
-          <TestAssetTag />
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Borrow USDC</h1>
         <p className="text-sm text-[var(--text-secondary)]">
           Deposit allowlisted B20 stock collateral into an isolated market or unified portfolio and
           borrow USDC with no fixed repayment deadline.
@@ -221,7 +228,6 @@ function BorrowFlowInner() {
                     type="button"
                     onClick={() => {
                       setSelectedMarketKey(m.key);
-                      setApprovedForDeposit(false);
                     }}
                     className={cn(
                       "p-3 rounded-xl border text-left transition-colors cursor-pointer flex items-center gap-2.5",
@@ -265,7 +271,6 @@ function BorrowFlowInner() {
                       type="button"
                       onClick={() => {
                         setSelectedTokenAddr(addr);
-                        setApprovedForDeposit(false);
                       }}
                       className={cn(
                         "px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer",
@@ -278,6 +283,40 @@ function BorrowFlowInner() {
                     </button>
                   );
                 })}
+              </div>
+            ) : null}
+
+            {isConnected && walletAssetBalance && walletAssetBalance.rawBalance === 0n ? (
+              <div className="rounded-xl border border-[#0052FF]/25 bg-[var(--brand-blue-tint)] p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
+                    Need {assetCfg?.symbol ?? "B20"} collateral on Base Sepolia?
+                  </p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Mint 50 mAAPL, 50 mNVDA, and 10,000 mUSDC directly to your wallet.
+                  </p>
+                  {faucet.error ? (
+                    <p className="text-[11px] text-[var(--status-danger)] pt-1">{faucet.error}</p>
+                  ) : null}
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={faucet.claiming}
+                  onClick={() => void faucet.claim()}
+                >
+                  {faucet.claiming ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Minting…
+                    </>
+                  ) : (
+                    <>
+                      <Droplets className="w-3.5 h-3.5" />
+                      Get Test Tokens
+                    </>
+                  )}
+                </Button>
               </div>
             ) : null}
 
@@ -305,7 +344,6 @@ function BorrowFlowInner() {
                   value={collateralInput}
                   onChange={(e) => {
                     setCollateralInput(e.target.value);
-                    setApprovedForDeposit(false);
                   }}
                   className="flex-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-3.5 py-2.5 text-sm font-mono tabular-nums"
                 />
@@ -322,6 +360,12 @@ function BorrowFlowInner() {
                   </Button>
                 ) : null}
               </div>
+
+              {exceedsWalletCollateral ? (
+                <p className="text-xs text-[var(--status-warn)]">
+                  Amount exceeds your wallet {assetCfg?.symbol ?? "collateral"} balance.
+                </p>
+              ) : null}
             </div>
 
             {assetCfg && activeOracle ? (
@@ -346,25 +390,37 @@ function BorrowFlowInner() {
               <Button
                 type="button"
                 variant="secondary"
-                disabled={!isConnected || busy || parsedCollateralRaw <= 0n}
+                disabled={
+                  !isConnected ||
+                  busy ||
+                  parsedCollateralRaw <= 0n ||
+                  exceedsWalletCollateral ||
+                  hasSufficientCollateralAllowance
+                }
                 onClick={handleApproveCollateral}
               >
-                {approvedForDeposit ? (
+                {hasSufficientCollateralAllowance ? (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-[var(--status-healthy)]" />
                     Approved
                   </>
                 ) : (
-                  `Approve ${assetCfg?.symbol ?? "Collateral"}`
+                  `1. Approve ${assetCfg?.symbol ?? "Collateral"}`
                 )}
               </Button>
               <Button
                 type="button"
-                disabled={!isConnected || busy || parsedCollateralRaw <= 0n}
+                disabled={
+                  !isConnected ||
+                  busy ||
+                  parsedCollateralRaw <= 0n ||
+                  exceedsWalletCollateral ||
+                  needsCollateralApproval
+                }
                 onClick={handleDepositCollateral}
               >
                 <Lock className="w-4 h-4" />
-                Deposit Collateral
+                2. Deposit Collateral
               </Button>
             </div>
           </Card>

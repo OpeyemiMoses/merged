@@ -113,7 +113,7 @@ export default function ActivityPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           title="No matching onchain events"
-          description="No confirmed protocol transactions matched the active filter within the last 40,000 Base Sepolia blocks."
+          description="No confirmed protocol transactions matched the active filter on Base Sepolia yet."
         />
       ) : (
         <Card className="overflow-x-auto">

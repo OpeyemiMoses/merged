@@ -124,7 +124,6 @@ describe("Live Base Sepolia Integration — SDK against deployed contracts", () 
 
   it("indexes real confirmed Base Sepolia protocol events with BaseScan links", async () => {
     const events = await fetchProtocolActivity(client, {
-      lookbackBlocks: 20_000n,
       user: DEPLOYER_TEST_WALLET,
     });
 

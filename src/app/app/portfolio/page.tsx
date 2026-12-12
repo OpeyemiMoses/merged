@@ -104,7 +104,7 @@ export default function PortfolioPage() {
         ) : activePositions.length === 0 ? (
           <EmptyState
             title="No active borrowing positions"
-            description="Deposit allowlisted mAAPL or mNVDA test collateral to open an isolated or unified portfolio loan."
+            description="Deposit allowlisted mAAPL or mNVDA collateral to open an isolated or unified portfolio loan."
             action={
               <Link href="/app/borrow">
                 <Button size="sm">Open Borrow Position</Button>
@@ -215,17 +215,17 @@ export default function PortfolioPage() {
           <h2 className="text-sm font-semibold">Unstaked Wallet Balances (Base Sepolia)</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono tabular-nums">
             <div className="p-3 rounded-lg bg-[var(--bg-elevated)]">
-              <span className="font-sans text-[var(--text-muted)] block">Mock USDC (mUSDC)</span>
+              <span className="font-sans text-[var(--text-muted)] block">mUSDC</span>
               <span className="text-sm font-semibold">{formatUsdc(wallet.usdcBalance)}</span>
             </div>
             <div className="p-3 rounded-lg bg-[var(--bg-elevated)]">
-              <span className="font-sans text-[var(--text-muted)] block">Mock B20 mAAPL</span>
+              <span className="font-sans text-[var(--text-muted)] block">mAAPL</span>
               <span className="text-sm font-semibold">
                 {Number(formatUnits(wallet.aapl.rawBalance, 18)).toFixed(4)} raw
               </span>
             </div>
             <div className="p-3 rounded-lg bg-[var(--bg-elevated)]">
-              <span className="font-sans text-[var(--text-muted)] block">Mock B20 mNVDA</span>
+              <span className="font-sans text-[var(--text-muted)] block">mNVDA</span>
               <span className="text-sm font-semibold">
                 {Number(formatUnits(wallet.nvda.rawBalance, 18)).toFixed(4)} raw
               </span>

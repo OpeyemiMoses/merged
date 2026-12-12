@@ -13,12 +13,14 @@
 contracts/out/
 contracts/cache/
 contracts/lib/
-contracts/broadcast/*/run-latest.json.tmp
+contracts/broadcast/
 contracts/lcov.info
 
-# Node / future frontend
+# Node / Next.js
 node_modules/
 .next/
+next-env.d.ts
+tsconfig.tsbuildinfo
 dist/
 coverage/
 *.log

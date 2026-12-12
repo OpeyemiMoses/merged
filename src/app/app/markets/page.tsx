@@ -8,7 +8,6 @@ import {
   Card,
   OracleStatusBadge,
   Skeleton,
-  TestAssetTag,
 } from "@/components/ui/Primitives";
 import { ALLOWLISTED_ASSETS, getAllowlistedAssetByAddress } from "@/config/assets";
 import { useMarkets } from "@/hooks/useMergedData";
@@ -121,9 +120,8 @@ export default function MarketsPage() {
                             <div className="flex items-center gap-1.5">
                               <span className="inline-flex items-center gap-1 text-[11px] text-[var(--status-healthy)]">
                                 <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-                                Allowlisted
+                                Allowlisted B20
                               </span>
-                              <TestAssetTag label="Test asset" />
                             </div>
                           </div>
                         </div>
@@ -222,9 +220,10 @@ export default function MarketsPage() {
                     <Link href={`/app/markets/${m.descriptor.key}`} className="font-semibold text-sm">
                       {m.descriptor.name}
                     </Link>
-                    <div className="mt-0.5">
-                      <TestAssetTag label="Test asset" />
-                    </div>
+                    <p className="text-[11px] text-[var(--status-healthy)] inline-flex items-center gap-1 mt-0.5">
+                      <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                      Allowlisted B20
+                    </p>
                   </div>
                 </div>
                 <OracleStatusBadge status={oracleStatus} />

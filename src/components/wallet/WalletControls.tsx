@@ -1,13 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
-import { ChevronDown, ExternalLink, LogOut, Moon, Sun, Wallet, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Droplets,
+  ExternalLink,
+  Loader2,
+  LogOut,
+  Moon,
+  Sun,
+  Wallet,
+  X,
+} from "lucide-react";
 import { formatUnits } from "viem";
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { useTheme } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CHAIN_ID, getAddressExplorerUrl } from "@/config/chains";
-import { useWalletTokenBalances } from "@/hooks/useMergedData";
+import { useFaucetClaim, useWalletTokenBalances } from "@/hooks/useMergedData";
 import { formatUsdc } from "@/lib/formatting/format";
 import { shortenAddress } from "@/lib/utils";
 
@@ -18,11 +29,18 @@ export function WalletControls() {
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
   const { data: balances } = useWalletTokenBalances();
+  const faucet = useFaucetClaim();
 
+  const [mounted, setMounted] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
-  const wrongNetwork = isConnected && chainId !== BASE_SEPOLIA_CHAIN_ID;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const connected = mounted && isConnected && Boolean(address);
+  const wrongNetwork = connected && chainId !== BASE_SEPOLIA_CHAIN_ID;
 
   return (
     <div className="flex items-center gap-2 relative">
@@ -30,14 +48,14 @@ export function WalletControls() {
       <button
         type="button"
         onClick={toggleTheme}
-        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        aria-label={`Switch to ${mounted && theme === "dark" ? "light" : "dark"} mode`}
         className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
       >
-        {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        {mounted && theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
 
       {/* Network Indicator */}
-      {isConnected ? (
+      {connected ? (
         wrongNetwork ? (
           <Button
             size="sm"
@@ -60,7 +78,7 @@ export function WalletControls() {
       )}
 
       {/* Connect / Connected Wallet */}
-      {isConnected && address ? (
+      {connected && address ? (
         <div className="relative">
           <Button
             size="sm"
@@ -74,7 +92,7 @@ export function WalletControls() {
           </Button>
 
           {accountMenuOpen ? (
-            <div className="absolute right-0 mt-2 w-72 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-xl p-4 z-50 space-y-3">
+            <div className="absolute right-0 mt-2 w-80 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-xl p-4 z-50 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[var(--text-secondary)]">
                   Connected Wallet
@@ -101,21 +119,83 @@ export function WalletControls() {
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Mock USDC (mUSDC)</span>
+                  <span className="text-[var(--text-secondary)]">mUSDC</span>
                   <span>{balances ? formatUsdc(balances.usdcBalance) : "—"}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Mock B20 mAAPL</span>
+                  <span className="text-[var(--text-secondary)]">mAAPL</span>
                   <span>
                     {balances ? Number(formatUnits(balances.aapl.rawBalance, 18)).toFixed(2) : "—"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Mock B20 mNVDA</span>
+                  <span className="text-[var(--text-secondary)]">mNVDA</span>
                   <span>
                     {balances ? Number(formatUnits(balances.nvda.rawBalance, 18)).toFixed(2) : "—"}
                   </span>
                 </div>
+              </div>
+
+              {/* Base Sepolia Faucet */}
+              <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full justify-center"
+                  disabled={faucet.claiming}
+                  onClick={() => void faucet.claim()}
+                >
+                  {faucet.claiming ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Minting on Base Sepolia…
+                    </>
+                  ) : (
+                    <>
+                      <Droplets className="w-3.5 h-3.5 text-[#0052FF]" />
+                      Get Test Tokens (10k mUSDC + 50 AAPL/NVDA)
+                    </>
+                  )}
+                </Button>
+
+                {faucet.result ? (
+                  <div className="rounded-lg bg-[var(--status-healthy-bg)] border border-[var(--status-healthy)]/30 p-2 text-[11px] space-y-1">
+                    <p className="font-medium text-[var(--status-healthy)] flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Minted 10,000 mUSDC, 50 mAAPL &amp; 50 mNVDA
+                    </p>
+                    <div className="flex items-center gap-2.5 text-[#3B82F6]">
+                      <a
+                        href={faucet.result.transactions.mUSDC.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:underline"
+                      >
+                        mUSDC tx
+                      </a>
+                      <a
+                        href={faucet.result.transactions.mAAPL.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:underline"
+                      >
+                        mAAPL tx
+                      </a>
+                      <a
+                        href={faucet.result.transactions.mNVDA.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:underline"
+                      >
+                        mNVDA tx
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
+
+                {faucet.error ? (
+                  <p className="text-[11px] text-[var(--status-danger)]">{faucet.error}</p>
+                ) : null}
               </div>
 
               <Button
@@ -197,8 +277,7 @@ export function WalletControls() {
             ) : null}
 
             <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-              Hackathon testnet prototype on Base Sepolia. Unaudited contracts — never send mainnet
-              assets. Not offered to US users.
+              Connected to Base Sepolia (84532). Never send Base Mainnet assets to testnet contracts.
             </p>
           </div>
         </div>

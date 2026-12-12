@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShieldAlert, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { WrongNetworkBanner } from "@/components/ui/Primitives";
 import { WalletControls } from "@/components/wallet/WalletControls";
@@ -25,18 +25,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Honest Testnet Posture Strip */}
-      <div className="bg-[#0047FF] text-white/90 px-4 py-1.5 text-center text-[11px] sm:text-xs">
-        <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
-          <ShieldAlert className="w-3.5 h-3.5 text-white shrink-0" aria-hidden="true" />
-          <span>
-            <strong className="text-white">Base Sepolia Testnet Demonstrator</strong> — Unaudited
-            hackathon prototype · Mock B20 tokens are test assets, not real stocks · Not available
-            to US users.
-          </span>
-        </span>
-      </div>
-
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -119,7 +107,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandLogo compact forceVariant="dark" />
-            <span>Merged · Non-custodial stock-collateralized lending on Base Sepolia (84532)</span>
+            <span>
+              Merged · Base Sepolia (84532) · Unaudited testnet · Not available to US users
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/app/transparency" className="hover:text-white transition-colors">

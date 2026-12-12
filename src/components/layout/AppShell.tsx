@@ -26,19 +26,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Honest Testnet Posture Strip */}
-      <div className="bg-[#0052FF]/12 border-b border-[#0052FF]/25 px-4 py-1.5 text-center text-[11px] sm:text-xs text-[var(--text-secondary)]">
+      <div className="bg-[#0047FF] text-white/90 px-4 py-1.5 text-center text-[11px] sm:text-xs">
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
-          <ShieldAlert className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" aria-hidden="true" />
+          <ShieldAlert className="w-3.5 h-3.5 text-white shrink-0" aria-hidden="true" />
           <span>
-            <strong className="text-[var(--text-primary)]">Base Sepolia Testnet Demonstrator</strong>{" "}
-            — Unaudited hackathon prototype · Mock B20 tokens are test assets, not real stocks · Not
-            available to US users.
+            <strong className="text-white">Base Sepolia Testnet Demonstrator</strong> — Unaudited
+            hackathon prototype · Mock B20 tokens are test assets, not real stocks · Not available
+            to US users.
           </span>
         </span>
       </div>
 
       {/* Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Merged Home">
@@ -114,22 +114,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--border-subtle)] py-6 px-4 sm:px-6 text-xs text-[var(--text-muted)]">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      {/* Distinct Institutional Obsidian Footer */}
+      <footer className="bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] py-8 px-4 sm:px-6 text-xs mt-10">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <BrandLogo compact />
+            <BrandLogo compact forceVariant="dark" />
             <span>Merged · Non-custodial stock-collateralized lending on Base Sepolia (84532)</span>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/app/transparency" className="hover:text-[var(--text-primary)]">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/app/transparency" className="hover:text-white transition-colors">
               Contracts &amp; Oracles
             </Link>
             <a
               href="https://github.com/OpeyemiMoses/merged"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[var(--text-primary)]"
+              className="hover:text-white transition-colors"
             >
               GitHub
             </a>
@@ -137,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="https://sepolia.basescan.org/address/0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[var(--text-primary)]"
+              className="hover:text-white transition-colors"
             >
               BaseScan
             </a>

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider } from "wagmi";
 import { wagmiConfig } from "@/config/wagmi";
 
-type Theme = "dark" | "light";
+type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -13,7 +13,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
 });
 
@@ -35,21 +35,24 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       })
   );
 
-  const [theme, setTheme] = useState<Theme>("dark");
+  // Light Editorial Base Blue & Ice-Mist is now the signature default theme
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("merged-theme");
-    if (saved === "light" || saved === "dark") {
+    const saved = window.localStorage.getItem("merged-theme-v2");
+    if (saved === "dark" || saved === "light") {
       setTheme(saved);
-      document.documentElement.classList.toggle("light", saved === "light");
+      document.documentElement.classList.toggle("dark", saved === "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
     }
   }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      window.localStorage.setItem("merged-theme", next);
-      document.documentElement.classList.toggle("light", next === "light");
+      const next = prev === "light" ? "dark" : "light";
+      window.localStorage.setItem("merged-theme-v2", next);
+      document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });
   };

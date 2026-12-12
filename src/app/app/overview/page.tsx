@@ -94,57 +94,59 @@ export default function OverviewPage() {
         </Card>
       ) : null}
 
-      {/* Protocol Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-5 space-y-1">
-          <p className="text-xs text-[var(--text-secondary)]">Total Supplied Liquidity</p>
-          {isLoading || !stats ? (
-            <Skeleton className="h-8 w-28" />
-          ) : (
-            <p className="text-2xl font-semibold font-mono tabular-nums">
-              {formatUsdc(stats.supplied)}
-            </p>
-          )}
-          <p className="text-xs text-[var(--text-muted)]">Testnet demo liquidity (mUSDC)</p>
-        </Card>
+      {/* Base Cobalt Blue Live Summary Banner (Matching Landing Section 2) */}
+      <div className="merged-blue-band rounded-3xl p-6 sm:p-7 shadow-[0_18px_40px_-16px_rgba(0,71,255,0.45)]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/20 tabular-nums">
+          <div className="lg:pr-6 space-y-1">
+            <p className="text-xs text-white/75">Total Supplied Liquidity</p>
+            {isLoading || !stats ? (
+              <Skeleton className="h-8 w-28 bg-white/20" />
+            ) : (
+              <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
+                {formatUsdc(stats.supplied)}
+              </p>
+            )}
+            <p className="text-[11px] text-white/70">Testnet demo liquidity (mUSDC)</p>
+          </div>
 
-        <Card className="p-5 space-y-1">
-          <p className="text-xs text-[var(--text-secondary)]">Total Borrowed</p>
-          {isLoading || !stats ? (
-            <Skeleton className="h-8 w-28" />
-          ) : (
-            <p className="text-2xl font-semibold font-mono tabular-nums">
-              {formatUsdc(stats.borrowed)}
-            </p>
-          )}
-          <p className="text-xs text-[var(--text-muted)]">
-            Utilization: {stats ? `${stats.utilPct.toFixed(2)}%` : "—"}
-          </p>
-        </Card>
+          <div className="lg:px-6 space-y-1">
+            <p className="text-xs text-white/75">Available USDC Liquidity</p>
+            {isLoading || !stats ? (
+              <Skeleton className="h-8 w-28 bg-white/20" />
+            ) : (
+              <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
+                {formatUsdc(stats.available)}
+              </p>
+            )}
+            <p className="text-[11px] text-white/70">Immediately borrowable / withdrawable</p>
+          </div>
 
-        <Card className="p-5 space-y-1">
-          <p className="text-xs text-[var(--text-secondary)]">Available USDC Liquidity</p>
-          {isLoading || !stats ? (
-            <Skeleton className="h-8 w-28" />
-          ) : (
-            <p className="text-2xl font-semibold font-mono tabular-nums text-[#3B82F6]">
-              {formatUsdc(stats.available)}
+          <div className="lg:px-6 space-y-1">
+            <p className="text-xs text-white/75">Total Borrowed</p>
+            {isLoading || !stats ? (
+              <Skeleton className="h-8 w-28 bg-white/20" />
+            ) : (
+              <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
+                {formatUsdc(stats.borrowed)}
+              </p>
+            )}
+            <p className="text-[11px] text-white/70">
+              Utilization: {stats ? `${stats.utilPct.toFixed(2)}%` : "—"}
             </p>
-          )}
-          <p className="text-xs text-[var(--text-muted)]">Immediately borrowable / withdrawable</p>
-        </Card>
+          </div>
 
-        <Card className="p-5 space-y-1">
-          <p className="text-xs text-[var(--text-secondary)]">Protocol Reserves Accrued</p>
-          {isLoading || !stats ? (
-            <Skeleton className="h-8 w-28" />
-          ) : (
-            <p className="text-2xl font-semibold font-mono tabular-nums">
-              {formatUsdc(stats.reserves, 4)}
-            </p>
-          )}
-          <p className="text-xs text-[var(--text-muted)]">10% reserve factor · Timelocked</p>
-        </Card>
+          <div className="lg:pl-6 space-y-1">
+            <p className="text-xs text-white/75">Protocol Reserves Accrued</p>
+            {isLoading || !stats ? (
+              <Skeleton className="h-8 w-28 bg-white/20" />
+            ) : (
+              <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
+                {formatUsdc(stats.reserves, 4)}
+              </p>
+            )}
+            <p className="text-[11px] text-white/70">10% reserve factor · Timelocked</p>
+          </div>
+        </div>
       </div>
 
       {/* Featured Markets */}
@@ -173,75 +175,80 @@ export default function OverviewPage() {
                 const firstOracle = oracleStatuses[0];
                 const allHealthy = oracleStatuses.every((o) => o.status === "HEALTHY");
                 return (
-                  <Card key={m.descriptor.id} className="p-5 flex flex-col justify-between gap-4">
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
-                            alt={m.descriptor.name}
-                            width={44}
-                            height={44}
-                            className="w-11 h-11 object-contain"
-                          />
-                          <div>
-                            <h3 className="text-sm font-semibold">{m.descriptor.name}</h3>
-                            <span className="text-[11px] text-[var(--text-muted)]">
-                              {m.descriptor.marketType === "ISOLATED"
-                                ? "Isolated Market"
-                                : "Multi-Asset Portfolio"}
-                            </span>
-                          </div>
-                        </div>
+                  <Card key={m.descriptor.id} className="overflow-hidden flex flex-col justify-between">
+                    {/* Split-Top Ice-Wash Header Matching Landing Section 7 */}
+                    <div className="merged-card-top-wash px-5 py-5 flex items-center justify-between gap-3">
+                      <img
+                        src={getMascotForTokenAddress(m.descriptor.isolatedCollateralAddress)}
+                        alt={m.descriptor.name}
+                        width={64}
+                        height={64}
+                        className="w-16 h-16 object-contain"
+                      />
+                      <div className="flex flex-col items-end gap-1.5">
                         {firstOracle ? (
                           <OracleStatusBadge status={allHealthy ? "HEALTHY" : firstOracle.status} />
                         ) : null}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3 text-xs pt-1 tabular-nums">
-                        <div className="p-2.5 rounded-lg bg-[var(--bg-elevated)]">
-                          <p className="text-[var(--text-muted)]">Available USDC</p>
-                          <p className="font-mono font-semibold text-sm mt-0.5">
-                            {formatUsdc(m.availableLiquidity)}
-                          </p>
-                        </div>
-                        <div className="p-2.5 rounded-lg bg-[var(--bg-elevated)]">
-                          <p className="text-[var(--text-muted)]">Borrow APR</p>
-                          <p className="font-mono font-semibold text-sm mt-0.5">
-                            {formatRayPercent(m.borrowAprRay)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[var(--text-muted)]">Supply APR (Est. APY)</p>
-                          <p className="font-mono font-medium mt-0.5">
-                            {formatRayPercent(m.supplyAprRay)} ({formatRayPercent(m.estimatedSupplyApyRay)})
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[var(--text-muted)]">Utilization</p>
-                          <p className="font-mono font-medium mt-0.5">
-                            {formatRayPercent(m.utilizationRay)}
-                          </p>
-                        </div>
+                        <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                          {m.descriptor.marketType}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)]">
-                      <Link href={`/app/markets/${m.descriptor.key}`}>
-                        <Button size="sm" variant="ghost" className="w-full">
-                          Details
-                        </Button>
-                      </Link>
-                      <Link href={`/app/supply?market=${m.descriptor.key}`}>
-                        <Button size="sm" variant="secondary" className="w-full">
-                          Supply
-                        </Button>
-                      </Link>
-                      <Link href={`/app/borrow?market=${m.descriptor.key}`}>
-                        <Button size="sm" className="w-full">
-                          Borrow
-                        </Button>
-                      </Link>
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div className="space-y-3">
+                        <div>
+                          <h3 className="text-base font-bold">{m.descriptor.name}</h3>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            Test asset — verified Base Sepolia contract
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 text-xs pt-1 tabular-nums">
+                          <div className="p-2.5 rounded-xl bg-[var(--bg-elevated)]">
+                            <p className="text-[var(--text-muted)]">Available USDC</p>
+                            <p className="font-mono font-bold text-sm mt-0.5 text-[#0047FF]">
+                              {formatUsdc(m.availableLiquidity)}
+                            </p>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-[var(--bg-elevated)]">
+                            <p className="text-[var(--text-muted)]">Borrow APR</p>
+                            <p className="font-mono font-bold text-sm mt-0.5">
+                              {formatRayPercent(m.borrowAprRay)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[var(--text-muted)]">Supply APR (Est. APY)</p>
+                            <p className="font-mono font-medium mt-0.5">
+                              {formatRayPercent(m.supplyAprRay)} ({formatRayPercent(m.estimatedSupplyApyRay)})
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[var(--text-muted)]">Utilization</p>
+                            <p className="font-mono font-medium mt-0.5">
+                              {formatRayPercent(m.utilizationRay)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                        <Link href={`/app/markets/${m.descriptor.key}`}>
+                          <Button size="sm" variant="ghost" className="w-full">
+                            Details
+                          </Button>
+                        </Link>
+                        <Link href={`/app/supply?market=${m.descriptor.key}`}>
+                          <Button size="sm" variant="secondary" className="w-full">
+                            Supply
+                          </Button>
+                        </Link>
+                        <Link href={`/app/borrow?market=${m.descriptor.key}`}>
+                          <Button size="sm" className="w-full">
+                            Borrow
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
                   </Card>
                 );

@@ -1,60 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  /* Semantic Surface Tokens (Institutional Obsidian Dark — Default) */
-  --bg-canvas: #090c12;
-  --bg-surface: #101521;
-  --bg-elevated: #161d2d;
-  --bg-subtle: #121826;
+  /* Default Theme: Light Editorial Base Blue & Ice-Mist (Matching Landing + App) */
+  --bg-canvas: #f4f7ff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef3ff;
+  --bg-subtle: #e7eeff;
 
   /* Borders & Dividers */
-  --border-subtle: #1e2738;
-  --border-strong: #2c3852;
+  --border-subtle: #e2eafb;
+  --border-strong: #cdd9f4;
 
   /* Typography Hierarchy */
+  --text-primary: #0a1024;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Brand & Action Tokens (Base Cobalt Blue + Crisp White) */
+  --brand-blue: #0047ff;
+  --brand-blue-deep: #0035cc;
+  --brand-blue-bright: #0052ff;
+  --brand-blue-tint: #ebf1ff;
+  --brand-ice: #f4f7ff;
+  --focus-ring: #0052ff;
+
+  /* Signature Card Shadow (Soft Blue-Tinted Ambient Elevation) */
+  --card-shadow: 0 10px 30px -12px rgba(0, 71, 255, 0.08), 0 2px 6px -2px rgba(10, 16, 36, 0.04);
+  --card-shadow-lg: 0 24px 60px -18px rgba(0, 71, 255, 0.14), 0 4px 14px -4px rgba(10, 16, 36, 0.05);
+
+  /* Semantic Status Tokens (Always paired with icon + text) */
+  --status-healthy: #059669;
+  --status-healthy-bg: rgba(16, 185, 129, 0.12);
+  --status-warn: #d97706;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-danger: #dc2626;
+  --status-danger-bg: rgba(239, 68, 68, 0.1);
+  --status-info: #0284c7;
+  --status-info-bg: rgba(14, 165, 233, 0.1);
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --motion-standard: 220ms;
+}
+
+.dark {
+  --bg-canvas: #090c14;
+  --bg-surface: #111726;
+  --bg-elevated: #172033;
+  --bg-subtle: #131b2c;
+  --border-subtle: #1f2a40;
+  --border-strong: #2d3c5a;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-
-  /* Brand & Action Tokens (Base Blue + Crisp White) */
-  --brand-blue: #0052ff;
-  --brand-blue-hover: #003ecc;
-  --brand-blue-tint: rgba(0, 82, 255, 0.14);
-  --brand-ice: #ebf2ff;
-  --focus-ring: #3b82f6;
-
-  /* Semantic Status Tokens (Always paired with icon + text) */
+  --brand-blue-tint: rgba(0, 82, 255, 0.16);
+  --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --card-shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.7);
   --status-healthy: #10b981;
-  --status-healthy-bg: rgba(16, 185, 129, 0.12);
   --status-warn: #f59e0b;
-  --status-warn-bg: rgba(245, 158, 11, 0.12);
   --status-danger: #ef4444;
-  --status-danger-bg: rgba(239, 68, 68, 0.12);
   --status-info: #38bdf8;
-  --status-info-bg: rgba(56, 189, 248, 0.12);
-
-  /* Motion Durations & Easing */
-  --motion-fast: 120ms;
-  --motion-standard: 200ms;
-  --motion-deliberate: 320ms;
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.light {
-  --bg-canvas: #f7f9fc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-subtle: #eef2f7;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text-primary: #0a0f1c;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --brand-blue-tint: rgba(0, 82, 255, 0.08);
-  --status-healthy-bg: rgba(16, 185, 129, 0.1);
-  --status-warn-bg: rgba(245, 158, 11, 0.12);
-  --status-danger-bg: rgba(239, 68, 68, 0.1);
-  --status-info-bg: rgba(14, 165, 233, 0.1);
 }
 
 html,
@@ -75,11 +80,47 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.merged-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
+.merged-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+.merged-card-elevated {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow-lg);
+}
+
+.merged-hero-wash {
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0, 82, 255, 0.09) 0%, rgba(244, 247, 255, 0) 70%),
+    linear-gradient(180deg, #eef3ff 0%, #f7f9ff 65%, #f4f7ff 100%);
+}
+
+.dark .merged-hero-wash {
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0, 82, 255, 0.22) 0%, rgba(9, 12, 20, 0) 70%),
+    linear-gradient(180deg, #0b1120 0%, #090c14 100%);
+}
+
+.merged-blue-band {
+  background: linear-gradient(135deg, #0038ff 0%, #0052ff 55%, #0044eb 100%);
+  color: #ffffff;
+}
+
+.merged-mist-band {
+  background-color: #f2f6ff;
+}
+
+.dark .merged-mist-band {
+  background-color: #0d1322;
+}
+
+.merged-card-top-wash {
+  background: linear-gradient(180deg, #e7efff 0%, #f5f8ff 100%);
+}
+
+.dark .merged-card-top-wash {
+  background: linear-gradient(180deg, #16233f 0%, #111726 100%);
 }
 
 @keyframes orb-float {
@@ -93,15 +134,15 @@ body {
 }
 
 .animate-orb-float {
-  animation: orb-float 5.4s ease-in-out infinite;
+  animation: orb-float 5.2s ease-in-out infinite;
 }
 
 .animate-orb-float-slow {
-  animation: orb-float 6.6s ease-in-out infinite;
+  animation: orb-float 6.4s ease-in-out infinite;
 }
 
 .animate-orb-float-delay {
-  animation: orb-float 6s ease-in-out 1.2s infinite;
+  animation: orb-float 5.8s ease-in-out 1.2s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,13 +3,20 @@
 import React from "react";
 import { useTheme } from "@/components/providers/AppProviders";
 
-export function BrandLogo({ compact = false }: { compact?: boolean }) {
+export function BrandLogo({
+  compact = false,
+  forceVariant,
+}: {
+  compact?: boolean;
+  forceVariant?: "dark" | "light";
+}) {
   const { theme } = useTheme();
+  const mode = forceVariant ?? theme;
 
   if (compact) {
     return (
       <img
-        src={theme === "light" ? "/brand/logo-mark-light.svg" : "/brand/logo-mark-dark.svg"}
+        src={mode === "dark" ? "/brand/logo-mark-dark.svg" : "/brand/logo-mark-light.svg"}
         alt="Merged"
         width={30}
         height={30}
@@ -20,11 +27,11 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
 
   return (
     <img
-      src={theme === "light" ? "/brand/logo-lockup-light.svg" : "/brand/logo-lockup-dark.svg"}
+      src={mode === "dark" ? "/brand/logo-lockup-dark.svg" : "/brand/logo-lockup-light.svg"}
       alt="Merged"
-      width={148}
-      height={26}
-      className="h-[26px] w-auto shrink-0"
+      width={142}
+      height={25}
+      className="h-[25px] w-auto shrink-0"
     />
   );
 }

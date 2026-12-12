@@ -24,22 +24,26 @@ export function Button({
   className,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "white";
   size?: "sm" | "md" | "lg";
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 font-medium rounded-full transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
   const variants = {
-    primary: "bg-[#0052FF] hover:bg-[#003ECC] text-white",
+    primary:
+      "bg-[#0047FF] hover:bg-[#0035CC] text-white shadow-[0_6px_20px_-6px_rgba(0,71,255,0.55)]",
     secondary:
-      "bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)]",
-    ghost: "bg-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-    danger: "bg-[#EF4444] hover:bg-[#DC2626] text-white",
+      "bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)]",
+    ghost:
+      "bg-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+    danger: "bg-[#DC2626] hover:bg-[#B91C1C] text-white",
+    white:
+      "bg-white hover:bg-[#EEF3FF] text-[#0047FF] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.22)]",
   };
   const sizes = {
-    sm: "text-xs px-3 py-1.5 min-h-[32px]",
-    md: "text-sm px-4 py-2 min-h-[40px]",
-    lg: "text-sm px-5 py-2.5 min-h-[44px]",
+    sm: "text-xs px-3.5 py-1.5 min-h-[34px]",
+    md: "text-sm px-5 py-2 min-h-[40px]",
+    lg: "text-sm px-6 py-2.5 min-h-[44px]",
   };
 
   return <button className={cn(base, variants[variant], sizes[size], className)} {...props} />;
@@ -47,15 +51,18 @@ export function Button({
 
 export function Card({
   className,
+  elevated = false,
   children,
 }: {
   className?: string;
+  elevated?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div
       className={cn(
-        "rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]",
+        "rounded-2xl transition-colors",
+        elevated ? "merged-card-elevated" : "merged-card",
         className
       )}
     >

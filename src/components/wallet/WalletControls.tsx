@@ -43,7 +43,7 @@ export function WalletControls() {
   const wrongNetwork = connected && chainId !== BASE_SEPOLIA_CHAIN_ID;
 
   return (
-    <div className="flex items-center gap-2 relative">
+    <div className="flex items-center gap-2.5 relative shrink-0 whitespace-nowrap">
       {/* Theme Toggle */}
       <button
         type="button"

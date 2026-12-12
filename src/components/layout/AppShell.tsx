@@ -38,20 +38,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Animated Blue Dotted Particles Background */}
       <BlueDottedParticles density={44} />
 
-      {/* Fixed Transparent Top Navigation with Centered Links */}
+      {/* Fixed Transparent Top Navigation */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-transparent">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex lg:grid lg:grid-cols-[auto_1fr_auto] items-center justify-between gap-6">
           {/* Left: Brand Logo */}
-          <div className="flex items-center justify-start">
+          <div className="flex items-center justify-start shrink-0">
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Merged Home">
               <BrandLogo />
             </Link>
           </div>
 
-          {/* Center: Dashboard Navigation */}
+          {/* Center: Dashboard Navigation (balanced between logo and right controls) */}
           <nav
             aria-label="Primary application navigation"
-            className="hidden lg:flex items-center justify-center gap-7"
+            className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 lg:pr-4"
           >
             {APP_NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 py-1.5 text-sm font-medium transition-colors merged-underline-hover",
+                    "inline-flex items-center gap-1.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors merged-underline-hover",
                     active
                       ? "text-[#0047FF] merged-underline-active"
                       : "text-[var(--text-secondary)] hover:text-[#0047FF]"
@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right: Wallet Controls */}
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex items-center justify-end gap-2.5 shrink-0">
             <WalletControls />
             <button
               type="button"

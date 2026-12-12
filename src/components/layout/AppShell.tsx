@@ -83,13 +83,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Scrollable Viewport with Smooth Top Alpha Fade under Fixed Transparent Nav */}
       <div className="merged-top-fade-scroll relative z-10 flex flex-col">
         {/* Main Content */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-12 space-y-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-24 lg:pb-12 space-y-8">
           <WrongNetworkBanner />
           {children}
         </main>
 
-        {/* Institutional Obsidian Footer */}
-        <footer className="bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] pt-8 pb-24 lg:pb-8 px-5 sm:px-8 text-xs mt-14">
+        {/* Institutional Obsidian Footer (Desktop only; mobile uses fixed bottom nav) */}
+        <footer className="hidden lg:block bg-[#090C14] text-slate-400 border-t-2 border-[#0047FF] py-8 px-5 sm:px-8 text-xs mt-14">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <BrandLogo compact forceVariant="dark" />

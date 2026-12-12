@@ -154,15 +154,13 @@ export function useContractAction() {
     }
 
     try {
-      // Estimate gas with a 20% safety margin and fetch realistic Base Sepolia EIP-1559 fees
-      let gasWithBuffer: bigint | undefined;
+      // Pre-simulate onchain to catch revert errors cleanly before opening the wallet popup
       try {
-        const estimated = await client.estimateGas({
+        await client.estimateGas({
           account: address,
           to: prepared.to,
           data: prepared.data,
         });
-        gasWithBuffer = (estimated * 120n) / 100n;
       } catch (simErr) {
         setTxState({
           status: "error",
@@ -172,29 +170,12 @@ export function useContractAction() {
         return false;
       }
 
-      let maxFeePerGas: bigint | undefined;
-      let maxPriorityFeePerGas: bigint | undefined;
-      try {
-        const fees = await client.estimateFeesPerGas();
-        if (fees.maxFeePerGas) {
-          maxFeePerGas = fees.maxFeePerGas * 2n < 50_000_000n ? 50_000_000n : fees.maxFeePerGas * 2n;
-        }
-        if (fees.maxPriorityFeePerGas !== undefined) {
-          maxPriorityFeePerGas =
-            fees.maxPriorityFeePerGas < 1_000_000n ? 1_000_000n : fees.maxPriorityFeePerGas;
-        }
-      } catch {
-        // let wallet choose fee if RPC fee estimation is unavailable
-      }
-
+      // Let the connected wallet (OKX, MetaMask, Coinbase) compute native Base Sepolia gas fees
       setTxState({ status: "confirming", label: prepared.description });
       const hash = await sendTransactionAsync({
         chainId: BASE_SEPOLIA_CHAIN_ID,
         to: prepared.to,
         data: prepared.data,
-        gas: gasWithBuffer,
-        maxFeePerGas,
-        maxPriorityFeePerGas,
       });
 
       setTxState({ status: "pending", label: prepared.description, txHash: hash });

@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Address, Hex } from "viem";
-import { useAccount, useSendTransaction, useSwitchChain } from "wagmi";
+import { useAccount, useSwitchChain, useWriteContract } from "wagmi";
 import { BASE_SEPOLIA_CHAIN_ID, createBaseSepoliaPublicClient, getTxExplorerUrl } from "@/config/chains";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { BASE_SEPOLIA_MARKETS } from "@/config/markets";
@@ -16,7 +16,6 @@ import {
   readSupplierPosition,
   readUserPosition,
 } from "@/lib/contracts/protocolReader";
-import { buildFaucetClaimTx } from "@/lib/contracts/transactionService";
 import { fetchProtocolActivity } from "@/lib/indexer/marketIndexer";
 import { decodeProtocolError } from "./useContractAction";
 
@@ -172,7 +171,7 @@ export interface FaucetClaimResult {
  */
 export function useFaucetClaim() {
   const { address, isConnected, chainId } = useAccount();
-  const { sendTransactionAsync } = useSendTransaction();
+  const { writeContractAsync } = useWriteContract();
   const { switchChainAsync } = useSwitchChain();
   const client = useBaseSepoliaClient();
   const queryClient = useQueryClient();
@@ -209,37 +208,12 @@ export function useFaucetClaim() {
         return false;
       }
 
-      const prepared = buildFaucetClaimTx();
-      const estimated = await client.estimateGas({
-        account: address,
-        to: prepared.to,
-        data: prepared.data,
-      });
-      const gas = (estimated * 120n) / 100n;
-
-      let maxFeePerGas: bigint | undefined;
-      let maxPriorityFeePerGas: bigint | undefined;
-      try {
-        const fees = await client.estimateFeesPerGas();
-        if (fees.maxFeePerGas) {
-          maxFeePerGas = fees.maxFeePerGas * 2n < 50_000_000n ? 50_000_000n : fees.maxFeePerGas * 2n;
-        }
-        if (fees.maxPriorityFeePerGas !== undefined) {
-          maxPriorityFeePerGas =
-            fees.maxPriorityFeePerGas < 1_000_000n ? 1_000_000n : fees.maxPriorityFeePerGas;
-        }
-      } catch {
-        // fallback to wallet defaults
-      }
-
       setPhase("confirming");
-      const hash = await sendTransactionAsync({
+      const hash = await writeContractAsync({
         chainId: BASE_SEPOLIA_CHAIN_ID,
-        to: prepared.to,
-        data: prepared.data,
-        gas,
-        maxFeePerGas,
-        maxPriorityFeePerGas,
+        address: BASE_SEPOLIA_CONFIG.contracts.faucet,
+        abi: MergedTestnetFaucetAbi,
+        functionName: "claimBundle",
       });
 
       setPhase("pending");
@@ -263,7 +237,7 @@ export function useFaucetClaim() {
       setClaiming(false);
       setPhase("idle");
     }
-  }, [address, isConnected, chainId, client, sendTransactionAsync, switchChainAsync, queryClient]);
+  }, [address, isConnected, chainId, client, writeContractAsync, switchChainAsync, queryClient]);
 
   const reset = useCallback(() => {
     setResult(null);

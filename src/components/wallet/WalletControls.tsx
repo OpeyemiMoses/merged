@@ -389,6 +389,16 @@ export function WalletControls() {
                 {faucet.error ? (
                   <p className="text-[11px] text-[var(--status-danger)]">{faucet.error}</p>
                 ) : null}
+
+                <a
+                  href="https://www.alchemy.com/faucets/base-sepolia"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-1 w-full text-[11px] text-[var(--text-muted)] hover:text-[#0047FF] pt-1 transition-colors"
+                >
+                  Need Base Sepolia ETH for gas? Get free testnet ETH
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
 
               <Button

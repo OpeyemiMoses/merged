@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Address, Hex } from "viem";
-import { useAccount, useSendTransaction } from "wagmi";
+import { useAccount, useSendTransaction, useSwitchChain } from "wagmi";
 import { BASE_SEPOLIA_CHAIN_ID, createBaseSepoliaPublicClient, getTxExplorerUrl } from "@/config/chains";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { BASE_SEPOLIA_MARKETS } from "@/config/markets";
@@ -173,6 +173,7 @@ export interface FaucetClaimResult {
 export function useFaucetClaim() {
   const { address, isConnected, chainId } = useAccount();
   const { sendTransactionAsync } = useSendTransaction();
+  const { switchChainAsync } = useSwitchChain();
   const client = useBaseSepoliaClient();
   const queryClient = useQueryClient();
 
@@ -186,16 +187,16 @@ export function useFaucetClaim() {
       setError("Connect your wallet first.");
       return false;
     }
-    if (chainId !== BASE_SEPOLIA_CHAIN_ID) {
-      setError("Switch your wallet to Base Sepolia first.");
-      return false;
-    }
 
     setClaiming(true);
     setError(null);
     setResult(null);
 
     try {
+      if (chainId !== BASE_SEPOLIA_CHAIN_ID) {
+        await switchChainAsync({ chainId: BASE_SEPOLIA_CHAIN_ID });
+      }
+
       // Check onchain cooldown before prompting wallet
       const waitSec = await client.readContract({
         address: BASE_SEPOLIA_CONFIG.contracts.faucet,
@@ -214,14 +215,31 @@ export function useFaucetClaim() {
         to: prepared.to,
         data: prepared.data,
       });
-      const gas = (estimated * 125n) / 100n;
+      const gas = (estimated * 120n) / 100n;
+
+      let maxFeePerGas: bigint | undefined;
+      let maxPriorityFeePerGas: bigint | undefined;
+      try {
+        const fees = await client.estimateFeesPerGas();
+        if (fees.maxFeePerGas) {
+          maxFeePerGas = fees.maxFeePerGas * 2n < 50_000_000n ? 50_000_000n : fees.maxFeePerGas * 2n;
+        }
+        if (fees.maxPriorityFeePerGas !== undefined) {
+          maxPriorityFeePerGas =
+            fees.maxPriorityFeePerGas < 1_000_000n ? 1_000_000n : fees.maxPriorityFeePerGas;
+        }
+      } catch {
+        // fallback to wallet defaults
+      }
 
       setPhase("confirming");
       const hash = await sendTransactionAsync({
         chainId: BASE_SEPOLIA_CHAIN_ID,
         to: prepared.to,
         data: prepared.data,
-        gas: gas < 180_000n ? 180_000n : gas,
+        gas,
+        maxFeePerGas,
+        maxPriorityFeePerGas,
       });
 
       setPhase("pending");
@@ -245,7 +263,7 @@ export function useFaucetClaim() {
       setClaiming(false);
       setPhase("idle");
     }
-  }, [address, isConnected, chainId, client, sendTransactionAsync, queryClient]);
+  }, [address, isConnected, chainId, client, sendTransactionAsync, switchChainAsync, queryClient]);
 
   const reset = useCallback(() => {
     setResult(null);

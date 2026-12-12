@@ -350,7 +350,7 @@ export function WalletControls() {
                 <Button
                   size="sm"
                   className="w-full justify-center"
-                  disabled={faucet.claiming || wrongNetwork}
+                  disabled={faucet.claiming}
                   onClick={() => void faucet.claim()}
                 >
                   {faucet.claiming ? (

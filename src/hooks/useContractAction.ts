@@ -154,7 +154,7 @@ export function useContractAction() {
     }
 
     try {
-      // Simulate & estimate gas with a 25% safety buffer so interest accrual between blocks never runs out of gas
+      // Estimate gas with a 20% safety margin and fetch realistic Base Sepolia EIP-1559 fees
       let gasWithBuffer: bigint | undefined;
       try {
         const estimated = await client.estimateGas({
@@ -162,10 +162,8 @@ export function useContractAction() {
           to: prepared.to,
           data: prepared.data,
         });
-        const padded = (estimated * 125n) / 100n;
-        gasWithBuffer = padded < 120_000n ? 120_000n : padded;
+        gasWithBuffer = (estimated * 120n) / 100n;
       } catch (simErr) {
-        // Surface clear decoded contract error before opening the wallet popup
         setTxState({
           status: "error",
           label: prepared.description,
@@ -174,12 +172,29 @@ export function useContractAction() {
         return false;
       }
 
+      let maxFeePerGas: bigint | undefined;
+      let maxPriorityFeePerGas: bigint | undefined;
+      try {
+        const fees = await client.estimateFeesPerGas();
+        if (fees.maxFeePerGas) {
+          maxFeePerGas = fees.maxFeePerGas * 2n < 50_000_000n ? 50_000_000n : fees.maxFeePerGas * 2n;
+        }
+        if (fees.maxPriorityFeePerGas !== undefined) {
+          maxPriorityFeePerGas =
+            fees.maxPriorityFeePerGas < 1_000_000n ? 1_000_000n : fees.maxPriorityFeePerGas;
+        }
+      } catch {
+        // let wallet choose fee if RPC fee estimation is unavailable
+      }
+
       setTxState({ status: "confirming", label: prepared.description });
       const hash = await sendTransactionAsync({
         chainId: BASE_SEPOLIA_CHAIN_ID,
         to: prepared.to,
         data: prepared.data,
         gas: gasWithBuffer,
+        maxFeePerGas,
+        maxPriorityFeePerGas,
       });
 
       setTxState({ status: "pending", label: prepared.description, txHash: hash });

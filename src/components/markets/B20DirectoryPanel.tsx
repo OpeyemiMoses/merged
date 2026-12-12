@@ -189,97 +189,95 @@ export function B20DirectoryPanel() {
               </>
             }
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {displayedTokens.map((token) => (
-                <Card
-                  key={token.contractAddress}
-                  className="p-4 space-y-3 hover:border-[#0047FF]/35 transition-colors"
-                >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-3 min-w-0">
-                      {token.iconUrl ? (
-                        <img
-                          src={token.iconUrl}
-                          alt={token.symbol}
-                          width={36}
-                          height={36}
-                          className="w-9 h-9 rounded-full object-cover border border-[var(--border-subtle)] shrink-0 bg-white"
-                        />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-[var(--brand-blue-tint)] text-[#0047FF] flex items-center justify-center font-mono text-xs font-bold shrink-0">
-                          {token.symbol.slice(0, 3)}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold truncate">{token.symbol}</p>
-                        <p className="text-xs text-[var(--text-muted)] truncate">{token.name}</p>
+            {displayedTokens.map((token) => (
+              <Card
+                key={token.contractAddress}
+                className="p-4 space-y-3 hover:border-[#0047FF]/35 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {token.iconUrl ? (
+                      <img
+                        src={token.iconUrl}
+                        alt={token.symbol}
+                        width={36}
+                        height={36}
+                        className="w-9 h-9 rounded-full object-cover border border-[var(--border-subtle)] shrink-0 bg-white"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-[var(--brand-blue-tint)] text-[#0047FF] flex items-center justify-center font-mono text-xs font-bold shrink-0">
+                        {token.symbol.slice(0, 3)}
                       </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold truncate">{token.symbol}</p>
+                      <p className="text-xs text-[var(--text-muted)] truncate">{token.name}</p>
                     </div>
+                  </div>
 
+                  {token.navFeedAddress ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--status-healthy-bg)] text-[var(--status-healthy)] shrink-0">
+                      <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                      NAV Feed
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums bg-[var(--bg-elevated)] rounded-xl p-2.5">
+                  <div>
+                    <span className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)] block">
+                      Multiplier
+                    </span>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {token.multiplier.toFixed(6)}x
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)] block">
+                      Supply ({token.decimals} dec)
+                    </span>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {token.totalSupply.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-muted)]">
+                  <a
+                    href={`https://basescan.org/token/${token.contractAddress}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[#0047FF] hover:underline"
+                  >
+                    {shortenAddress(token.contractAddress, 5)}
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
+
+                  <div className="flex items-center gap-3">
                     {token.navFeedAddress ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--status-healthy-bg)] text-[var(--status-healthy)] shrink-0">
-                        <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-                        NAV Feed
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums bg-[var(--bg-elevated)] rounded-xl p-2.5">
-                    <div>
-                      <span className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)] block">
-                        Multiplier
-                      </span>
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        {token.multiplier.toFixed(6)}x
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)] block">
-                        Supply ({token.decimals} dec)
-                      </span>
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        {token.totalSupply.toLocaleString("en-US", { maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-muted)]">
-                    <a
-                      href={`https://basescan.org/token/${token.contractAddress}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-[#0047FF] hover:underline"
-                    >
-                      {shortenAddress(token.contractAddress, 5)}
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-
-                    <div className="flex items-center gap-3">
-                      {token.navFeedAddress ? (
-                        <a
-                          href={`https://basescan.org/address/${token.navFeedAddress}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[#0047FF]"
-                        >
-                          Oracle
-                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                        </a>
-                      ) : null}
                       <a
-                        href={token.prospectusUrl}
+                        href={`https://basescan.org/address/${token.navFeedAddress}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[#0047FF]"
                       >
-                        <FileText className="w-3 h-3" aria-hidden="true" />
-                        Prospectus
+                        Oracle
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
-                    </div>
+                    ) : null}
+                    <a
+                      href={token.prospectusUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[#0047FF]"
+                    >
+                      <FileText className="w-3 h-3" aria-hidden="true" />
+                      Prospectus
+                    </a>
                   </div>
-                </Card>
-              ))}
-            </div>
+                </div>
+              </Card>
+            ))}
           </SkeletonReveal>
 
           {filteredTokens.length > visibleCount ? (

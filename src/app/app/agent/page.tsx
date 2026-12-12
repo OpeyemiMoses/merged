@@ -937,73 +937,71 @@ function AgentWorkspaceInner() {
               </>
             }
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {(watchedAgentState?.policies ?? []).map((p) => {
-                const status = guardStatusLabel(p.preview.statusCode, p.enabled);
-                return (
-                  <div
-                    key={p.marketId}
-                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-4 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold truncate">{p.marketName}</p>
-                        <span
-                          className={cn(
-                            "text-[11px] font-semibold px-2.5 py-0.5 rounded-lg whitespace-nowrap",
-                            status.tone === "healthy"
-                              ? "bg-[var(--status-healthy-bg)] text-[var(--status-healthy)]"
-                              : status.tone === "warn"
-                                ? "bg-[var(--status-warn-bg)] text-[var(--status-warn)]"
-                                : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
-                          )}
-                        >
-                          {status.text}
-                        </span>
-                      </div>
-
-                      <dl className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
-                        <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]">
-                          <dt className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                            Trigger / Target
-                          </dt>
-                          <dd className="font-semibold mt-0.5">
-                            {p.enabled
-                              ? `${formatHealthFactor(p.triggerHealthFactorWad)} -> ${
-                                  p.repayFullOnTrigger
-                                    ? "Full"
-                                    : formatHealthFactor(p.targetHealthFactorWad)
-                                }`
-                              : "Off"}
-                          </dd>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]">
-                          <dt className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                            Agent Repaid
-                          </dt>
-                          <dd className="font-semibold mt-0.5">
-                            {formatUsdc(p.totalRepaidByAgent)}
-                          </dd>
-                        </div>
-                      </dl>
+            {(watchedAgentState?.policies ?? []).map((p) => {
+              const status = guardStatusLabel(p.preview.statusCode, p.enabled);
+              return (
+                <div
+                  key={p.marketId}
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-4 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-bold truncate">{p.marketName}</p>
+                      <span
+                        className={cn(
+                          "text-[11px] font-semibold px-2.5 py-0.5 rounded-lg whitespace-nowrap shrink-0",
+                          status.tone === "healthy"
+                            ? "bg-[var(--status-healthy-bg)] text-[var(--status-healthy)]"
+                            : status.tone === "warn"
+                              ? "bg-[var(--status-warn-bg)] text-[var(--status-warn)]"
+                              : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                        )}
+                      >
+                        {status.text}
+                      </span>
                     </div>
 
-                    <Button
-                      size="sm"
-                      variant={p.preview.eligible ? "primary" : "secondary"}
-                      className="w-full"
-                      disabled={!isConnected || busy || !p.preview.eligible}
-                      onClick={() => handleRunAutoRepay(p.marketId, watchedBorrower)}
-                    >
-                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      {p.preview.eligible
-                        ? `Rescue (${formatUsdc(p.preview.recommendedRepayAssets)})`
-                        : "Watching Position"}
-                    </Button>
+                    <dl className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
+                      <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]">
+                        <dt className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Trigger / Target
+                        </dt>
+                        <dd className="font-semibold mt-0.5">
+                          {p.enabled
+                            ? `${formatHealthFactor(p.triggerHealthFactorWad)} -> ${
+                                p.repayFullOnTrigger
+                                  ? "Full"
+                                  : formatHealthFactor(p.targetHealthFactorWad)
+                              }`
+                            : "Off"}
+                        </dd>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]">
+                        <dt className="font-sans text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Agent Repaid
+                        </dt>
+                        <dd className="font-semibold mt-0.5">
+                          {formatUsdc(p.totalRepaidByAgent)}
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
-                );
-              })}
-            </div>
+
+                  <Button
+                    size="sm"
+                    variant={p.preview.eligible ? "primary" : "secondary"}
+                    className="w-full"
+                    disabled={!isConnected || busy || !p.preview.eligible}
+                    onClick={() => handleRunAutoRepay(p.marketId, watchedBorrower)}
+                  >
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                    {p.preview.eligible
+                      ? `Rescue (${formatUsdc(p.preview.recommendedRepayAssets)})`
+                      : "Watching Position"}
+                  </Button>
+                </div>
+              );
+            })}
           </SkeletonReveal>
         )}
       </Card>

@@ -7,6 +7,7 @@ import { ArrowUpRight, BarChart3, Coins, ShieldCheck } from "lucide-react";
 import { B20DirectoryPanel } from "@/components/markets/B20DirectoryPanel";
 import { EcosystemPartnersPanel } from "@/components/markets/EcosystemPartnersPanel";
 import { LiquidationPanel } from "@/components/markets/LiquidationPanel";
+import { LiveStockPriceRibbon } from "@/components/markets/LiveStockPriceRibbon";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
 import {
@@ -102,6 +103,7 @@ export default function MarketsPage() {
         <EcosystemPartnersPanel />
       ) : (
         <>
+          <LiveStockPriceRibbon />
       {/* Desktop Table */}
       <Card className="hidden lg:block overflow-x-auto">
         <table className="w-full text-left border-collapse">

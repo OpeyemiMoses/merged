@@ -16,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAccount } from "wagmi";
+import { LiveStockPriceRibbon } from "@/components/markets/LiveStockPriceRibbon";
 import {
   DashboardCardMotion,
   DashboardEntrance,
@@ -295,6 +296,9 @@ export default function OverviewPage() {
           </div>
         </div>
       </div>
+
+      {/* Live Onchain Stock Prices Ribbon */}
+      <LiveStockPriceRibbon />
 
       {/* Featured Markets */}
       <section className="space-y-5">

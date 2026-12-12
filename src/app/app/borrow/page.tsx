@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowRight,
+  Bot,
   CheckCircle2,
   Droplets,
   Gauge,
@@ -514,21 +516,57 @@ function BorrowFlowInner() {
                   variant="secondary"
                   size="sm"
                   disabled={currentMaxBorrow <= 0n}
-                  onClick={() =>
-                    setBorrowInput(formatUnits((currentMaxBorrow * 80n) / 100n, 6))
-                  }
-                >
-                  80% Safe
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={currentMaxBorrow <= 0n}
                   onClick={() => setBorrowInput(formatUnits(currentMaxBorrow, 6))}
                 >
                   Max
                 </Button>
+              </div>
+
+              {/* 1-Click Borrow Presets */}
+              <div className="grid grid-cols-3 gap-2 pt-1">
+                {[
+                  {
+                    label: "Conservative",
+                    sub: "25% LTV",
+                    compute: () => {
+                      const colUsd = userPosition?.collateralValueUsdWad ?? 0n;
+                      const debt = userPosition?.debtAssets ?? 0n;
+                      const targetTotalUsdc = (colUsd * 25n) / (100n * 10n ** 12n);
+                      const additional = targetTotalUsdc > debt ? targetTotalUsdc - debt : 0n;
+                      return additional > currentMaxBorrow ? currentMaxBorrow : additional;
+                    },
+                  },
+                  {
+                    label: "Balanced",
+                    sub: "40% LTV",
+                    compute: () => {
+                      const colUsd = userPosition?.collateralValueUsdWad ?? 0n;
+                      const debt = userPosition?.debtAssets ?? 0n;
+                      const targetTotalUsdc = (colUsd * 40n) / (100n * 10n ** 12n);
+                      const additional = targetTotalUsdc > debt ? targetTotalUsdc - debt : 0n;
+                      return additional > currentMaxBorrow ? currentMaxBorrow : additional;
+                    },
+                  },
+                  {
+                    label: "Max Available",
+                    sub: "Up to limit",
+                    compute: () => currentMaxBorrow,
+                  },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={currentMaxBorrow <= 0n}
+                    onClick={() => {
+                      const amt = preset.compute();
+                      setBorrowInput(amt > 0n ? formatUnits(amt, 6) : "");
+                    }}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[#0047FF] hover:bg-[var(--brand-blue-tint)] px-3 py-2 text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">{preset.label}</p>
+                    <p className="text-[11px] font-mono text-[var(--text-muted)]">{preset.sub}</p>
+                  </button>
+                ))}
               </div>
 
               {borrowExceedsCurrent ? (
@@ -565,6 +603,28 @@ function BorrowFlowInner() {
             >
               Confirm Borrow {parsedBorrowUsdc > 0n ? formatUsdc(parsedBorrowUsdc) : "USDC"}
             </Button>
+
+            {/* 1-Click Handoff to Repay Agent */}
+            <div className="rounded-2xl border border-[#0047FF]/20 bg-[var(--brand-blue-tint)] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Bot className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <p className="text-xs font-bold text-[var(--text-primary)]">
+                    Protect This Loan with Repay Agent
+                  </p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Arm 24/7 automatic Health Factor protection so your loan repays itself if stock
+                    prices dip.
+                  </p>
+                </div>
+              </div>
+              <Link href="/app/agent">
+                <Button type="button" size="sm">
+                  Arm Guard
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Button>
+              </Link>
+            </div>
           </Card>
         </div>
 

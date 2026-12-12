@@ -46,7 +46,7 @@ export function Button({
     primary:
       "bg-[#0047FF] hover:bg-[#0035CC] hover:-translate-y-0.5 text-white shadow-[0_6px_20px_-6px_rgba(0,71,255,0.55)] disabled:hover:translate-y-0",
     secondary:
-      "bg-transparent hover:bg-transparent text-[var(--text-primary)] hover:text-[#0047FF] border border-[var(--border-strong)] hover:border-transparent merged-underline-hover",
+      "bg-transparent hover:bg-transparent border-0 text-[var(--text-primary)] hover:text-[#0047FF] merged-underline-hover",
     ghost:
       "bg-transparent hover:bg-transparent text-[var(--text-secondary)] hover:text-[#0047FF] merged-underline-hover",
     danger: "bg-[#DC2626] hover:bg-[#B91C1C] text-white",

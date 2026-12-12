@@ -772,7 +772,7 @@ export default function LandingPage() {
               <Link href="/app/markets">
                 <button
                   type="button"
-                  className="px-5 py-2.5 rounded-xl border border-white/35 text-white hover:border-white/75 active:scale-[0.98] text-sm font-semibold transition-all cursor-pointer"
+                  className="px-4 py-2.5 text-white hover:text-white/90 text-sm font-semibold transition-colors cursor-pointer relative after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-white after:origin-left after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300"
                 >
                   Explore Markets
                 </button>

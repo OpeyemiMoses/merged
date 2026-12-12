@@ -28,10 +28,12 @@ export function encodeErc8021DataSuffix(codes: readonly string[]): Hex | null {
 /**
  * Resolves the configured Base Builder Code from NEXT_PUBLIC_BASE_BUILDER_CODE.
  * Accepts either a plain Builder Code (e.g. "bc_b7k3p9da") or a pre-encoded ERC-8021 hex suffix.
- * Defaults to "merged" so every transaction carries verifiable ERC-8021 attribution out of the box.
+ * Defaults to the registered Merged Builder Code so every transaction is attributed out of the box.
  */
+export const MERGED_BUILDER_CODE = "bc_gc42f3o2" as const;
+
 export function getBuilderCodeSuffix(): Hex | null {
-  const raw = process.env.NEXT_PUBLIC_BASE_BUILDER_CODE?.trim() || "merged";
+  const raw = process.env.NEXT_PUBLIC_BASE_BUILDER_CODE?.trim() || MERGED_BUILDER_CODE;
   if (raw.toLowerCase() === "off" || raw.toLowerCase() === "none") return null;
 
   if (isHex(raw) && raw.toLowerCase().endsWith(ERC8021_MARKER.slice(2))) {

@@ -91,7 +91,7 @@ pnpm run test:live
 ### Testing Evidence
 
 - **Foundry Smart Contracts (`forge test`):** `17/17` tests passing, including 256 fuzz runs and 2,048 stateful invariant calls validating all 20 protocol invariants.
-- **TypeScript SDK & Live Chain Integration (`vitest`):** `12/12` pure BigInt risk/oracle/allowlist/ERC-8021/B20 unit tests passing and `4/4` live Base Sepolia integration tests passing (`16/16` total).
+- **TypeScript SDK & Live Chain Integration (`vitest`):** `13/13` pure BigInt risk/oracle/allowlist/ERC-8021/B20 unit tests passing and `4/4` live Base Sepolia integration tests passing (`17/17` total).
 - **Build & Type Safety:** `tsc --noEmit` (`0` errors) and `next build` (`0` warnings, `0` errors across all routes).
 
 ### Important Notes
@@ -182,7 +182,7 @@ Merged separates deterministic onchain accounting (`contracts/src/`), a pure Big
 | --- | --- | --- |
 | **Base (`Base Sepolia 84532`)** | Deployed | Primary L2 execution environment for all contracts and lending markets |
 | **Coinbase Tokenized Stocks API** | Live Integrated (`/api/b20-directory`) | Real-time directory of 100 Base B20 stocks, Chainlink NAV feed mappings, prospectuses, and corporate actions |
-| **Base Builder Codes (ERC-8021)** | Integrated (`src/lib/contracts/builderCode.ts`) | Appends ERC-8021 Schema 0 `dataSuffix` (`0x8021...`) to user write transactions for Base activity attribution |
+| **Base Builder Codes (ERC-8021)** | Integrated (`bc_gc42f3o2`) | Appends registered ERC-8021 Schema 0 `dataSuffix` (`0x62635f6763343266336f320b0080218021802180218021802180218021`) to all user write transactions |
 | **Base B20 / ERC-8056 Standard** | Adapter Implemented (Mock B20 on Testnet) | Supports `balanceOfUI` (ERC-8056) and `scaledBalanceOf` with 7-step allowlist verification (`src/lib/b20/`) |
 | **Chainlink (`AggregatorV3Interface`)** | Integrated (Mock Feeds on Testnet) | Price feeds, freshness checks, and L2 sequencer uptime validation (`OracleAdapter.sol`) |
 | **OpenZeppelin `v5.1.0`** | Integrated | Audited base primitives for ERC-4626, AccessControl, ReentrancyGuard, SafeERC20 |

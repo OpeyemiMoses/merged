@@ -11,6 +11,7 @@ Merged lets you lock allowlisted B20 tokenized stocks as non-custodial collatera
 If prices slide overnight, you do not have to wake up liquidated: you can arm a bounded, non-custodial **Auto-Repay Guard** once, and the 24/7 Railway keeper calls [`MergedRepayAgent.executeAutoRepay`](contracts/src/agent/MergedRepayAgent.sol#L330) to pay down only enough USDC to lift your Health Factor back to your chosen target ([`scripts/repay-keeper.ts`](scripts/repay-keeper.ts)).
 
 App: **https://merged.devhub.forum** (works with MetaMask, Coinbase Wallet, OKX Wallet, or any EIP-6963 browser wallet on Base Sepolia)
+Demo: **https://youtu.be/oIg8uEcPF10**
 
 Built on Base Sepolia (`chainId: 84532`) for **Base Stocks Maxxing Season (Programmable Stock Markets)**:
 

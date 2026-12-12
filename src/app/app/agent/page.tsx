@@ -1004,8 +1004,8 @@ function AgentWorkspaceInner() {
                     : "Autonomous Keeper Scanner (Read-Only Mode)"}
                 </p>
                 <p className="text-[var(--text-secondary)]">
-                  {keeperStatus?.keeperAddress
-                    ? `Gas-only keeper ${shortenAddress(keeperStatus.keeperAddress, 5)} (${keeperStatus.keeperEthBalance ?? "Base Sepolia"}) · Watching ${keeperStatus.armedPoliciesCount} armed guard${keeperStatus.armedPoliciesCount === 1 ? "" : "s"} onchain`
+                  {keeperStatus?.keeperSignerConfigured
+                    ? `Watching ${keeperStatus.armedPoliciesCount} armed guard${keeperStatus.armedPoliciesCount === 1 ? "" : "s"} onchain across all ${BASE_SEPOLIA_MARKETS.length} markets.`
                     : "Scans Base Sepolia for armed Auto-Repay Guard policies and triggers rescues automatically when Health Factor crosses your trigger."}
                 </p>
               </div>

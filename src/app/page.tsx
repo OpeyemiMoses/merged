@@ -165,55 +165,55 @@ export default function LandingPage() {
               </Link>
             </motion.div>
 
-            {/* Staggered Gently Floating Trio of 3D Merged Orbs */}
-            <div className="pt-8 sm:pt-10 flex items-end justify-center max-w-2xl mx-auto">
+            {/* Dynamic Trio of 3 Full-Body Posing Stock Ninjas */}
+            <div className="pt-8 sm:pt-12 flex items-end justify-center max-w-3xl mx-auto">
               <motion.div
-                initial={{ opacity: 0, y: 36, rotate: -10, scale: 0.85 }}
-                animate={{ opacity: 1, y: 0, rotate: -5, scale: 1 }}
+                initial={{ opacity: 0, y: 36, x: -16, scale: 0.88 }}
+                animate={{ opacity: 1, y: -18, x: 0, scale: 1 }}
                 transition={{ type: "spring", stiffness: 150, damping: 18, delay: 0.22 }}
-                className="w-28 sm:w-44 -mr-4 sm:-mr-3"
+                className="w-32 sm:w-52 -mr-4 sm:-mr-6"
               >
                 <div className="animate-orb-float-slow">
                   <OrbInteractive
-                    src="/brand/mascots/mascot-nvda.png"
-                    alt="NVDA Merged Orb"
-                    size={180}
-                    tilt={-9}
-                    className="w-full h-auto drop-shadow-[0_22px_28px_rgba(0,71,255,0.16)]"
+                    src="/brand/mascots/hero-ninja-nvda.png"
+                    alt="NVDA Stock Ninja"
+                    size={220}
+                    tilt={-6}
+                    className="w-full h-auto drop-shadow-[0_24px_28px_rgba(0,71,255,0.16)]"
                   />
                 </div>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 42, scale: 0.82 }}
-                animate={{ opacity: 1, y: -12, scale: 1 }}
+                initial={{ opacity: 0, y: 42, scale: 0.86 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: "spring", stiffness: 165, damping: 18, delay: 0.14 }}
-                className="w-36 sm:w-52 z-10"
+                className="w-44 sm:w-64 z-10"
               >
                 <div className="animate-orb-float">
                   <OrbInteractive
-                    src="/brand/mascots/mascot-msft.png"
-                    alt="MSFT Merged Orb"
-                    size={212}
-                    tilt={4}
+                    src="/brand/mascots/hero-ninja-msft.png"
+                    alt="MSFT Stock Ninja"
+                    size={260}
+                    tilt={2}
                     className="w-full h-auto drop-shadow-[0_28px_34px_rgba(0,71,255,0.24)]"
                   />
                 </div>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 36, rotate: 10, scale: 0.85 }}
-                animate={{ opacity: 1, y: 0, rotate: 5, scale: 1 }}
+                initial={{ opacity: 0, y: 36, x: 16, scale: 0.88 }}
+                animate={{ opacity: 1, y: -6, x: 0, scale: 1 }}
                 transition={{ type: "spring", stiffness: 150, damping: 18, delay: 0.28 }}
-                className="w-28 sm:w-44 -ml-4 sm:-ml-3"
+                className="w-28 sm:w-44 -ml-4 sm:-ml-5"
               >
                 <div className="animate-orb-float-delay">
                   <OrbInteractive
-                    src="/brand/mascots/mascot-amzn.png"
-                    alt="AMZN Merged Orb"
-                    size={180}
-                    tilt={9}
-                    className="w-full h-auto drop-shadow-[0_22px_28px_rgba(0,71,255,0.16)]"
+                    src="/brand/mascots/hero-ninja-amzn.png"
+                    alt="AMZN Stock Ninja"
+                    size={200}
+                    tilt={5}
+                    className="w-full h-auto drop-shadow-[0_24px_28px_rgba(0,71,255,0.16)]"
                   />
                 </div>
               </motion.div>

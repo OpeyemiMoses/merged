@@ -529,7 +529,7 @@ function BorrowFlowInner() {
 
         {/* Right: Live Risk & Position Summary */}
         <div className="lg:col-span-5 space-y-5">
-          <Card className="p-6 space-y-5 sticky top-24">
+          <Card className="p-6 space-y-5 sticky top-36">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold inline-flex items-center gap-2">
                 <Gauge className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />

@@ -210,7 +210,7 @@ function SupplyFlowInner() {
 
         {/* Deposit / Withdraw Panel */}
         <div className="lg:col-span-5">
-          <Card className="p-6 space-y-5 sticky top-24">
+          <Card className="p-6 space-y-5 sticky top-36">
             <div className="flex items-center gap-6 border-b border-[var(--border-subtle)] pb-3">
               <button
                 type="button"

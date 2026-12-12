@@ -59,7 +59,7 @@ export default function LandingPage() {
   }, [markets]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
+    <div className="h-dvh overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
       <BlueDottedParticles density={42} />
 
       {/* Fixed Transparent Top Navigation with Landing Section Jumps */}
@@ -113,9 +113,11 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main id="top" className="flex-1 relative z-10">
-        {/* SECTION 1: Expressive Centered Hero with Playful Staggered 3D Orbs */}
-        <section className="merged-hero-wash relative overflow-hidden pt-32 sm:pt-40 pb-16 sm:pb-20 px-4 sm:px-6">
+      {/* Scrollable Viewport with Smooth Top Alpha Fade under Fixed Transparent Nav */}
+      <div className="merged-top-fade-scroll relative z-10 flex flex-col">
+        <main id="top" className="flex-1">
+          {/* SECTION 1: Expressive Centered Hero with Playful Staggered 3D Orbs */}
+          <section className="merged-hero-wash relative overflow-hidden pt-36 sm:pt-44 pb-16 sm:pb-20 px-4 sm:px-6">
           {/* Soft floating ambient radial aura */}
           <div
             className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[560px] h-[280px] rounded-full bg-[#0052FF]/10 blur-3xl"
@@ -256,7 +258,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 3: Split Feature Band with LIVE Interactive Borrow Simulator (Pure White) */}
-        <section id="simulator" className="scroll-mt-20 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
+        <section id="simulator" className="scroll-mt-32 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-6">
               <div className="space-y-3">
@@ -320,7 +322,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 4: 3-Card Mode Showcase (Ice-Mist Band) */}
-        <section id="how-it-works" className="scroll-mt-20 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
+        <section id="how-it-works" className="scroll-mt-32 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-11">
             <ScrollReveal className="max-w-2xl space-y-3">
               <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
@@ -448,7 +450,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 6: Full-Bleed Base Cobalt Blue Split Band */}
-        <section id="pools" className="scroll-mt-20 merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
+        <section id="pools" className="scroll-mt-32 merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
               <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white">
@@ -512,7 +514,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 7: 3-Card Split-Top Live Market Showcase (Ice-Mist Band) */}
-        <section id="markets" className="scroll-mt-20 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
+        <section id="markets" className="scroll-mt-32 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-9">
             <ScrollReveal className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-2">
@@ -584,7 +586,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 8: Interactive Orbital Verification Band (Pure White) */}
-        <section id="security" className="scroll-mt-20 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
+        <section id="security" className="scroll-mt-32 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
@@ -698,7 +700,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 10: 5-Mascot Playful Lineup Band (Pure White) */}
-        <section id="stocks" className="scroll-mt-20 bg-[var(--bg-surface)] py-20 sm:py-24 px-4 sm:px-6">
+        <section id="stocks" className="scroll-mt-32 bg-[var(--bg-surface)] py-20 sm:py-24 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-10">
             <ScrollReveal className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
@@ -876,6 +878,7 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }

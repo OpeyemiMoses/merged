@@ -4,7 +4,7 @@ import { buildRouteMetadata } from "@/lib/seo/metadata";
 export const metadata = buildRouteMetadata({
   title: "Your Activity | Merged",
   description:
-    "View your confirmed deposits, borrows, repayments, and withdrawals on Base Sepolia with direct BaseScan links.",
+    "View your confirmed deposits, borrows, repayments, and withdrawals on Base with direct BaseScan links.",
   path: "/app/activity",
 });
 

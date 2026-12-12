@@ -703,7 +703,7 @@ export default function LandingPage() {
               <div className="space-y-2">
                 <WriteInText
                   as="p"
-                  text="Live Base Sepolia Markets"
+                  text="Live Base Markets"
                   granularity="char"
                   stepDelay={0.02}
                   showCursor

@@ -211,7 +211,7 @@ export function InteractiveLandingSimulator({
             <p className="text-sm font-bold">{selectedAsset} / USDC</p>
             <p className="text-xs text-[var(--text-muted)]">
               Live Oracle: <span className="font-mono font-semibold">${unitUsd.toFixed(2)}</span> ·
-              Base Sepolia
+              Base
             </p>
           </div>
         </div>

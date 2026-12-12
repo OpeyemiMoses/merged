@@ -4,7 +4,7 @@ import { buildRouteMetadata } from "@/lib/seo/metadata";
 export const metadata = buildRouteMetadata({
   title: "Protocol Overview | Merged",
   description:
-    "Live Base Sepolia liquidity, isolated stock markets, and unified portfolio lending overview on Merged.",
+    "Live onchain liquidity on Base, isolated stock markets, and unified portfolio lending overview on Merged.",
   path: "/app/overview",
 });
 

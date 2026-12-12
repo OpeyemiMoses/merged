@@ -325,7 +325,7 @@ export default function OverviewPage() {
                           <div className="space-y-1">
                             <h3 className="text-base font-bold">{m.descriptor.name}</h3>
                             <p className="text-xs text-[var(--text-muted)]">
-                              Verified B20 collateral · Base Sepolia
+                              Verified B20 collateral · Base
                             </p>
                           </div>
 

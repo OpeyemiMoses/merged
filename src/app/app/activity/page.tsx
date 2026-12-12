@@ -3,7 +3,18 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  CheckCircle2,
+  ExternalLink,
+  Landmark,
+  Lock,
+  RefreshCw,
+  Unlock,
+} from "lucide-react";
 import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
@@ -26,6 +37,25 @@ const EVENT_FILTERS: { id: "ALL" | ActivityEventType; label: string }[] = [
   { id: "LIQUIDATION", label: "Liquidation" },
 ];
 
+function EventTypeIcon({ type }: { type: ActivityEventType }) {
+  switch (type) {
+    case "SUPPLY":
+      return <ArrowDownToLine className="w-3.5 h-3.5 text-[var(--status-healthy)] shrink-0" />;
+    case "WITHDRAW":
+      return <ArrowUpFromLine className="w-3.5 h-3.5 text-[#0047FF] shrink-0" />;
+    case "COLLATERAL_DEPOSITED":
+      return <Lock className="w-3.5 h-3.5 text-[#0047FF] shrink-0" />;
+    case "COLLATERAL_WITHDRAWN":
+      return <Unlock className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />;
+    case "BORROW":
+      return <Landmark className="w-3.5 h-3.5 text-[#0047FF] shrink-0" />;
+    case "REPAY":
+      return <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-healthy)] shrink-0" />;
+    case "LIQUIDATION":
+      return <AlertTriangle className="w-3.5 h-3.5 text-[var(--status-danger)] shrink-0" />;
+  }
+}
+
 export default function ActivityPage() {
   const { address, isConnected } = useAccount();
   const [typeFilter, setTypeFilter] = useState<"ALL" | ActivityEventType>("ALL");
@@ -42,7 +72,10 @@ export default function ActivityPage() {
     return (
       <DashboardEntrance className="space-y-8">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Your Activity</h1>
+          <h1 className="text-3xl font-bold tracking-tight inline-flex items-center gap-2.5">
+            <Activity className="w-7 h-7 text-[#0047FF]" aria-hidden="true" />
+            Your Activity
+          </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             View your confirmed deposits, borrows, repayments, and withdrawals on Base Sepolia.
           </p>
@@ -59,7 +92,10 @@ export default function ActivityPage() {
     <DashboardEntrance className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Your Activity</h1>
+          <h1 className="text-3xl font-bold tracking-tight inline-flex items-center gap-2.5">
+            <Activity className="w-7 h-7 text-[#0047FF]" aria-hidden="true" />
+            Your Activity
+          </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Confirmed transactions for{" "}
             <span className="font-mono text-[var(--text-primary)]">{shortenAddress(address)}</span>.
@@ -156,7 +192,12 @@ export default function ActivityPage() {
                     transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.32) }}
                     className="hover:bg-[var(--bg-elevated)]/40 transition-colors"
                   >
-                    <td className="py-4 px-5 font-semibold">{ev.type.replace(/_/g, " ")}</td>
+                    <td className="py-4 px-5 font-semibold">
+                      <span className="inline-flex items-center gap-2">
+                        <EventTypeIcon type={ev.type} />
+                        {ev.type.replace(/_/g, " ")}
+                      </span>
+                    </td>
                     <td className="py-4 px-5 text-[var(--text-secondary)]">
                       {market?.name ?? shortenAddress(ev.marketId)}
                     </td>

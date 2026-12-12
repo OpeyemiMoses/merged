@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
+import { Coins, Landmark, Layers, Lock, Receipt, Wallet, Zap } from "lucide-react";
 import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import {
@@ -88,31 +89,40 @@ export default function PortfolioPage() {
       {/* Aggregate Totals */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 tabular-nums">
         {[
-          { label: "Supplied Liquidity Claim", value: formatUsdc(totals.suppliedUsdc), accent: false },
-          { label: "Locked Collateral Value", value: formatWadUsd(totals.colUsd), accent: false },
-          { label: "Total Debt Outstanding", value: formatUsdc(totals.debtUsdc), accent: false },
-          { label: "Available Borrow Capacity", value: formatUsdc(totals.availBorrow), accent: true },
-        ].map((stat, idx) => (
-          <DashboardCardMotion key={stat.label} delay={idx * 0.05}>
-            <Card className="p-6 space-y-1.5">
-              <p className="text-xs text-[var(--text-secondary)]">{stat.label}</p>
-              <p
-                className={
-                  stat.accent
-                    ? "text-2xl font-bold font-mono text-[#0047FF]"
-                    : "text-2xl font-bold font-mono"
-                }
-              >
-                {stat.value}
-              </p>
-            </Card>
-          </DashboardCardMotion>
-        ))}
+          { label: "Supplied Liquidity Claim", value: formatUsdc(totals.suppliedUsdc), accent: false, icon: Coins },
+          { label: "Locked Collateral Value", value: formatWadUsd(totals.colUsd), accent: false, icon: Lock },
+          { label: "Total Debt Outstanding", value: formatUsdc(totals.debtUsdc), accent: false, icon: Receipt },
+          { label: "Available Borrow Capacity", value: formatUsdc(totals.availBorrow), accent: true, icon: Zap },
+        ].map((stat, idx) => {
+          const Icon = stat.icon;
+          return (
+            <DashboardCardMotion key={stat.label} delay={idx * 0.05}>
+              <Card className="p-6 space-y-2">
+                <p className="text-xs text-[var(--text-secondary)] inline-flex items-center gap-1.5">
+                  <Icon className="w-3.5 h-3.5 text-[#0047FF]" aria-hidden="true" />
+                  {stat.label}
+                </p>
+                <p
+                  className={
+                    stat.accent
+                      ? "text-2xl font-bold font-mono text-[#0047FF]"
+                      : "text-2xl font-bold font-mono"
+                  }
+                >
+                  {stat.value}
+                </p>
+              </Card>
+            </DashboardCardMotion>
+          );
+        })}
       </div>
 
       {/* Borrowing Positions */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">Borrowing Positions</h2>
+        <h2 className="text-base font-semibold inline-flex items-center gap-2">
+          <Landmark className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+          Borrowing Positions
+        </h2>
         {posLoading ? (
           <Skeleton className="h-28 w-full" />
         ) : activePositions.length === 0 ? (
@@ -181,7 +191,10 @@ export default function PortfolioPage() {
 
       {/* Supplied Vault Positions */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">Supplied USDC Vaults</h2>
+        <h2 className="text-base font-semibold inline-flex items-center gap-2">
+          <Layers className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+          Supplied USDC Vaults
+        </h2>
         {supLoading ? (
           <Skeleton className="h-24 w-full" />
         ) : activeSupplies.length === 0 ? (
@@ -227,8 +240,11 @@ export default function PortfolioPage() {
 
       {/* Wallet Balances */}
       {wallet ? (
-        <Card className="p-5 space-y-3">
-          <h2 className="text-sm font-semibold">Unstaked Wallet Balances (Base Sepolia)</h2>
+        <Card className="p-6 space-y-4">
+          <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+            <Wallet className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+            Unstaked Wallet Balances
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono tabular-nums">
             <div className="p-3 rounded-lg bg-[var(--bg-elevated)]">
               <span className="font-sans text-[var(--text-muted)] block">mUSDC</span>

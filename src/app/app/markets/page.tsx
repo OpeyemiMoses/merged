@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BarChart3, Coins, ShieldCheck } from "lucide-react";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import {
   Button,
@@ -32,7 +32,10 @@ export default function MarketsPage() {
     <DashboardEntrance className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Lending Markets</h1>
+          <h1 className="text-3xl font-bold tracking-tight inline-flex items-center gap-2.5">
+            <BarChart3 className="w-7 h-7 text-[#0047FF]" aria-hidden="true" />
+            Lending Markets
+          </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Compare isolated single-stock markets and the unified B20 portfolio pool on Base
             Sepolia.
@@ -185,14 +188,18 @@ export default function MarketsPage() {
                         <OracleStatusBadge status={oracleStatus} />
                       </td>
                       <td className="py-4 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex items-center gap-2">
                           <Link href={`/app/supply?market=${m.descriptor.key}`}>
                             <Button size="sm" variant="secondary">
+                              <Coins className="w-3.5 h-3.5" aria-hidden="true" />
                               Supply
                             </Button>
                           </Link>
                           <Link href={`/app/borrow?market=${m.descriptor.key}`}>
-                            <Button size="sm">Borrow</Button>
+                            <Button size="sm">
+                              Borrow
+                              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </Button>
                           </Link>
                         </div>
                       </td>
@@ -267,7 +274,10 @@ export default function MarketsPage() {
 
       {/* Verified Collateral Summary */}
       <Card className="p-6 space-y-4">
-        <h2 className="text-sm font-semibold">Verified Collateral Assets</h2>
+        <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+          Verified Collateral Assets
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           {ALLOWLISTED_ASSETS.map((a) => (
             <div

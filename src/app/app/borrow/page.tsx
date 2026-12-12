@@ -3,7 +3,17 @@
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Droplets, Loader2, Lock, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Droplets,
+  Gauge,
+  Landmark,
+  Layers,
+  Loader2,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
@@ -217,7 +227,10 @@ function BorrowFlowInner() {
           {/* Step 1: Choose Market */}
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">1. Select Market Mode</h2>
+              <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+                1. Select Market Mode
+              </h2>
               <span className="text-xs text-[var(--text-muted)]">Isolated or Unified Portfolio</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -257,7 +270,10 @@ function BorrowFlowInner() {
           {/* Step 2: Select & Deposit B20 Collateral */}
           <Card className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">2. Deposit Allowlisted B20 Collateral</h2>
+              <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+                2. Deposit Stock Collateral
+              </h2>
               {activeOracle ? <OracleStatusBadge status={activeOracle.status} /> : null}
             </div>
 
@@ -429,7 +445,10 @@ function BorrowFlowInner() {
           {/* Step 3: Borrow USDC */}
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">3. Borrow USDC</h2>
+              <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+                <Landmark className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+                3. Borrow USDC
+              </h2>
               <span className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
                 Onchain Max Borrow: {formatUsdc(currentMaxBorrow)}
               </span>
@@ -512,7 +531,10 @@ function BorrowFlowInner() {
         <div className="lg:col-span-5 space-y-5">
           <Card className="p-6 space-y-5 sticky top-24">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Live Position Preview</h2>
+              <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+                <Gauge className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+                Live Position Preview
+              </h2>
               {riskPreview ? <HealthBadge healthFactorWad={riskPreview.healthFactorWad} /> : null}
             </div>
 

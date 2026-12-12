@@ -3,20 +3,30 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Briefcase,
+  Coins,
+  ExternalLink,
+  Landmark,
+  LayoutDashboard,
+  Menu,
+  X,
+} from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { BlueDottedParticles } from "@/components/motion/BlueDottedParticles";
-import { WrongNetworkBanner } from "@/components/ui/Primitives";
+import { GitHubIcon, WrongNetworkBanner } from "@/components/ui/Primitives";
 import { WalletControls } from "@/components/wallet/WalletControls";
 import { cn } from "@/lib/utils";
 
 const APP_NAV = [
-  { href: "/app/overview", label: "Overview" },
-  { href: "/app/markets", label: "Markets" },
-  { href: "/app/borrow", label: "Borrow" },
-  { href: "/app/supply", label: "Supply" },
-  { href: "/app/portfolio", label: "Portfolio" },
-  { href: "/app/activity", label: "Activity" },
+  { href: "/app/overview", label: "Overview", icon: LayoutDashboard },
+  { href: "/app/markets", label: "Markets", icon: BarChart3 },
+  { href: "/app/borrow", label: "Borrow", icon: Landmark },
+  { href: "/app/supply", label: "Supply", icon: Coins },
+  { href: "/app/portfolio", label: "Portfolio", icon: Briefcase },
+  { href: "/app/activity", label: "Activity", icon: Activity },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -28,39 +38,53 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Animated Blue Dotted Particles Background */}
       <BlueDottedParticles density={44} />
 
-      {/* Blended Sticky Top Navigation (No solid bar background) */}
+      {/* Blended Sticky Top Navigation with Centered Links */}
       <header className="sticky top-0 z-40 merged-nav-blend">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-10 min-w-0">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+          {/* Left: Brand Logo */}
+          <div className="flex items-center justify-start">
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Merged Home">
               <BrandLogo />
             </Link>
-
-            <nav
-              aria-label="Primary application navigation"
-              className="hidden lg:flex items-center gap-7"
-            >
-              {APP_NAV.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "py-1.5 text-sm font-medium transition-colors merged-underline-hover",
-                      active
-                        ? "text-[#0047FF] merged-underline-active"
-                        : "text-[var(--text-secondary)] hover:text-[#0047FF]"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Center: Dashboard Navigation */}
+          <nav
+            aria-label="Primary application navigation"
+            className="hidden lg:flex items-center justify-center gap-7"
+          >
+            {APP_NAV.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 py-1.5 text-sm font-medium transition-colors merged-underline-hover",
+                    active
+                      ? "text-[#0047FF] merged-underline-active"
+                      : "text-[var(--text-secondary)] hover:text-[#0047FF]"
+                  )}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right: GitHub + Wallet Controls */}
+          <div className="flex items-center justify-end gap-2.5">
+            <a
+              href="https://github.com/OpeyemiMoses/merged"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Merged on GitHub"
+              className="hidden sm:inline-flex p-2 rounded-xl text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors"
+            >
+              <GitHubIcon className="w-4 h-4" />
+            </a>
             <WalletControls />
             <button
               type="button"
@@ -82,19 +106,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             {APP_NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "py-2 text-sm font-medium w-fit merged-underline-hover transition-colors",
+                    "inline-flex items-center gap-2 py-2 text-sm font-medium w-fit merged-underline-hover transition-colors",
                     active
                       ? "text-[#0047FF] merged-underline-active"
                       : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                   )}
                 >
-                  {item.label}
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
@@ -122,16 +148,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="https://github.com/OpeyemiMoses/merged"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
+              <GitHubIcon className="w-3.5 h-3.5" />
               GitHub
             </a>
             <a
               href="https://sepolia.basescan.org/address/0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
+              <ExternalLink className="w-3.5 h-3.5" />
               BaseScan
             </a>
           </div>

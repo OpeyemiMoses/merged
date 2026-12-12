@@ -5,11 +5,20 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  BarChart3,
+  Briefcase,
   CheckCircle2,
+  Clock,
+  Coins,
+  Droplets,
   ExternalLink,
+  Landmark,
+  Layers,
+  LayoutDashboard,
   Moon,
   ShieldCheck,
   Sun,
+  Wallet,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { BlueDottedParticles } from "@/components/motion/BlueDottedParticles";
@@ -20,7 +29,7 @@ import {
   ScrollReveal,
 } from "@/components/motion/MotionPrimitives";
 import { useTheme } from "@/components/providers/AppProviders";
-import { Button } from "@/components/ui/Primitives";
+import { Button, GitHubIcon } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CONFIG } from "@/config/contracts";
 import { useMarkets } from "@/hooks/useMergedData";
 import { formatRayPercent, formatUsdc } from "@/lib/formatting/format";
@@ -55,35 +64,50 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
       <BlueDottedParticles density={42} />
 
-      {/* Blended Sticky Top Navigation (No background box) */}
+      {/* Blended Sticky Top Navigation (Centered Links + GitHub) */}
       <header className="sticky top-0 z-40 merged-nav-blend">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
-          <Link href="/" aria-label="Merged Home" className="shrink-0">
-            <BrandLogo />
-          </Link>
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+          <div className="flex items-center justify-start">
+            <Link href="/" aria-label="Merged Home" className="shrink-0">
+              <BrandLogo />
+            </Link>
+          </div>
 
           <nav
             aria-label="Primary landing navigation"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--text-secondary)]"
+            className="hidden md:flex items-center justify-center gap-7 text-sm font-medium text-[var(--text-secondary)]"
           >
             {[
-              ["/app/overview", "Overview"],
-              ["/app/markets", "Markets"],
-              ["/app/borrow", "Borrow"],
-              ["/app/supply", "Supply"],
-              ["/app/portfolio", "Portfolio"],
-            ].map(([href, label]) => (
-              <Link
-                key={href}
-                href={href!}
-                className="py-1.5 merged-underline-hover hover:text-[#0047FF] transition-colors"
-              >
-                {label}
-              </Link>
-            ))}
+              { href: "/app/overview", label: "Overview", icon: LayoutDashboard },
+              { href: "/app/markets", label: "Markets", icon: BarChart3 },
+              { href: "/app/borrow", label: "Borrow", icon: Landmark },
+              { href: "/app/supply", label: "Supply", icon: Coins },
+              { href: "/app/portfolio", label: "Portfolio", icon: Briefcase },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex items-center gap-1.5 py-1.5 merged-underline-hover hover:text-[#0047FF] transition-colors"
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-end gap-2.5">
+            <a
+              href="https://github.com/OpeyemiMoses/merged"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Merged on GitHub"
+              className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[#0047FF] transition-colors"
+            >
+              <GitHubIcon className="w-4 h-4" />
+            </a>
             <button
               type="button"
               onClick={toggleTheme}
@@ -202,29 +226,41 @@ export default function LandingPage() {
         {/* SECTION 2: Full-Bleed Base Cobalt Blue Live Stats Strip */}
         <section className="merged-blue-band py-9 px-4 sm:px-6">
           <ScrollReveal className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/20">
-            <div className="lg:px-6 space-y-1">
+            <div className="lg:px-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-white/75 text-xs">
+                <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Total Supplied Liquidity</span>
+              </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
                 {isLoading || !liveStats ? "…" : formatUsdc(liveStats.supplied, 0)}
               </p>
-              <p className="text-xs text-white/80">Total Supplied Liquidity</p>
             </div>
-            <div className="lg:px-6 space-y-1">
+            <div className="lg:px-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-white/75 text-xs">
+                <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Available Free USDC</span>
+              </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
                 {isLoading || !liveStats ? "…" : formatUsdc(liveStats.available, 0)}
               </p>
-              <p className="text-xs text-white/80">Available Free USDC</p>
             </div>
-            <div className="lg:px-6 space-y-1">
+            <div className="lg:px-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-white/75 text-xs">
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Live Markets (2 Isolated · 1 Portfolio)</span>
+              </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
                 {liveStats ? liveStats.marketCount : 3}
               </p>
-              <p className="text-xs text-white/80">Live Markets (2 Isolated · 1 Portfolio)</p>
             </div>
-            <div className="lg:px-6 space-y-1">
+            <div className="lg:px-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-white/75 text-xs">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>No maturity date · Zero late fees</span>
+              </div>
               <p className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Open-Ended
               </p>
-              <p className="text-xs text-white/80">No maturity date · Zero late fees</p>
             </div>
           </ScrollReveal>
         </section>
@@ -818,9 +854,11 @@ export default function LandingPage() {
                     href={`https://sepolia.basescan.org/address/${BASE_SEPOLIA_CONFIG.contracts.marketRegistry}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                   >
-                    Verified Contracts <ExternalLink className="w-3 h-3" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#3B82F6]" />
+                    Verified Contracts
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 </li>
                 <li>
@@ -828,9 +866,11 @@ export default function LandingPage() {
                     href="https://github.com/OpeyemiMoses/merged"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                   >
-                    GitHub Repository <ExternalLink className="w-3 h-3" />
+                    <GitHubIcon className="w-3.5 h-3.5" />
+                    GitHub Repository
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 </li>
               </ul>

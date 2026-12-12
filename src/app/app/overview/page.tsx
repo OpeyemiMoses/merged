@@ -2,7 +2,19 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, RefreshCw, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Coins,
+  Droplets,
+  Landmark,
+  Layers,
+  RefreshCw,
+  Shield,
+  ShieldCheck,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { useAccount } from "wagmi";
 import {
   DashboardCardMotion,
@@ -81,7 +93,10 @@ export default function OverviewPage() {
             Refresh
           </Button>
           <Link href="/app/borrow">
-            <Button size="sm">Borrow USDC</Button>
+            <Button size="sm">
+              <Coins className="w-3.5 h-3.5" aria-hidden="true" />
+              Borrow USDC
+            </Button>
           </Link>
         </div>
       </div>
@@ -95,11 +110,14 @@ export default function OverviewPage() {
         </Card>
       ) : null}
 
-      {/* Base Cobalt Blue Live Summary Banner (Matching Landing Section 2) */}
+      {/* Base Cobalt Blue Live Summary Banner */}
       <div className="merged-blue-band rounded-3xl p-6 sm:p-7 shadow-[0_18px_40px_-16px_rgba(0,71,255,0.45)]">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/20 tabular-nums">
-          <div className="lg:pr-6 space-y-1">
-            <p className="text-xs text-white/75">Total Supplied Liquidity</p>
+          <div className="lg:pr-6 space-y-1.5">
+            <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
+              <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
+              Total Supplied Liquidity
+            </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
@@ -110,8 +128,11 @@ export default function OverviewPage() {
             <p className="text-[11px] text-white/70">Across 3 USDC lending pools</p>
           </div>
 
-          <div className="lg:px-6 space-y-1">
-            <p className="text-xs text-white/75">Available USDC Liquidity</p>
+          <div className="lg:px-6 space-y-1.5">
+            <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
+              Available USDC Liquidity
+            </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
@@ -122,8 +143,11 @@ export default function OverviewPage() {
             <p className="text-[11px] text-white/70">Immediately borrowable / withdrawable</p>
           </div>
 
-          <div className="lg:px-6 space-y-1">
-            <p className="text-xs text-white/75">Total Borrowed</p>
+          <div className="lg:px-6 space-y-1.5">
+            <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+              Total Borrowed
+            </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
@@ -136,8 +160,11 @@ export default function OverviewPage() {
             </p>
           </div>
 
-          <div className="lg:pl-6 space-y-1">
-            <p className="text-xs text-white/75">Protocol Reserves Accrued</p>
+          <div className="lg:pl-6 space-y-1.5">
+            <p className="text-xs text-white/75 inline-flex items-center gap-1.5">
+              <Shield className="w-3.5 h-3.5" aria-hidden="true" />
+              Protocol Reserves Accrued
+            </p>
             {isLoading || !stats ? (
               <Skeleton className="h-8 w-28 bg-white/20" />
             ) : (
@@ -153,7 +180,10 @@ export default function OverviewPage() {
       {/* Featured Markets */}
       <section className="space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold tracking-tight">Featured Lending Markets</h2>
+          <h2 className="text-lg font-bold tracking-tight inline-flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+            Featured Lending Markets
+          </h2>
           <Link
             href="/app/markets"
             className="text-xs font-semibold text-[#0047FF] pb-0.5 merged-underline-hover inline-flex items-center gap-1"
@@ -263,8 +293,14 @@ export default function OverviewPage() {
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Your Active Borrowing Positions</h2>
-            <Link href="/app/portfolio" className="text-xs text-[#3B82F6] hover:underline">
+            <h2 className="text-base font-semibold inline-flex items-center gap-2">
+              <Landmark className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+              Your Active Borrowing Positions
+            </h2>
+            <Link
+              href="/app/portfolio"
+              className="text-xs font-semibold text-[#0047FF] pb-0.5 merged-underline-hover"
+            >
               Open Portfolio
             </Link>
           </div>
@@ -313,8 +349,14 @@ export default function OverviewPage() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Your Supplied Vault Shares</h2>
-            <Link href="/app/supply" className="text-xs text-[#3B82F6] hover:underline">
+            <h2 className="text-base font-semibold inline-flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+              Your Supplied Vault Shares
+            </h2>
+            <Link
+              href="/app/supply"
+              className="text-xs font-semibold text-[#0047FF] pb-0.5 merged-underline-hover"
+            >
               Manage Supply
             </Link>
           </div>

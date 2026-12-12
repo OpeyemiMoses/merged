@@ -2,7 +2,16 @@
 
 import React, { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Coins, Droplets, Loader2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  CheckCircle2,
+  Coins,
+  Droplets,
+  Layers,
+  Loader2,
+} from "lucide-react";
 import { formatUnits, parseUnits } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
@@ -130,7 +139,10 @@ function SupplyFlowInner() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Vault Picker */}
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="text-sm font-semibold">Select Lending Vault</h2>
+          <h2 className="text-sm font-semibold inline-flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#0047FF]" aria-hidden="true" />
+            Select Lending Vault
+          </h2>
           <div className="space-y-3">
             {(markets ?? []).map((m) => {
               const active = m.descriptor.key === market?.descriptor.key;
@@ -207,12 +219,13 @@ function SupplyFlowInner() {
                   setAmountInput("");
                 }}
                 className={cn(
-                  "pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
+                  "inline-flex items-center gap-1.5 pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
                   mode === "deposit"
                     ? "text-[#0047FF] merged-underline-active"
                     : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                 )}
               >
+                <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
                 Deposit USDC
               </button>
               <button
@@ -222,12 +235,13 @@ function SupplyFlowInner() {
                   setAmountInput("");
                 }}
                 className={cn(
-                  "pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
+                  "inline-flex items-center gap-1.5 pb-1.5 text-xs font-semibold cursor-pointer transition-colors merged-underline-hover",
                   mode === "withdraw"
                     ? "text-[#0047FF] merged-underline-active"
                     : "text-[var(--text-secondary)] hover:text-[#0047FF]"
                 )}
               >
+                <ArrowUpFromLine className="w-3.5 h-3.5" aria-hidden="true" />
                 Withdraw USDC
               </button>
             </div>

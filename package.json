@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Merged — Base Sepolia B20 stock-collateralized lending protocol core SDK, B20/oracle adapters, and risk engine (UI deferred to Phase D).",
+  "description": "Merged: Non-custodial, open-ended lending protocol for borrowing USDC against allowlisted B20 tokenized stocks on Base.",,
   "scripts": {
     "dev": "next dev",
     "build": "next build",

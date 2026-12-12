@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose an improvement or new capability for Merged.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What problem does this solve for borrowers, suppliers, or integrators?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision the feature working.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Affected Modules (Optional)
+      placeholder: "e.g., PositionManager.sol, /app/portfolio, riskEngine.ts"

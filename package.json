@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:live": "vitest run tests/integration",
-    "test:all": "vitest run"
+    "test:all": "vitest run",
+    "agent:keeper": "tsx scripts/repay-keeper.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.69.0",

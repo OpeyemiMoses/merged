@@ -61,7 +61,7 @@ pnpm run dev
 - Live onchain Health Factor, LTV, Borrow Power, and exact Liquidation Price simulation
 - Real-time ERC-4626 USDC Supply Vaults with free-liquidity withdrawal bounds
 - Dust-safe partial and full repayment (`repayMax` semantics)
-- **Autonomous Repay Agent (`/app/agent`):** Non-custodial `MergedRepayAgent` smart contract for on-demand plain-English repayments, target Health Factor restoration, and 24/7 permissionless Auto-Repay Guard protection
+- **Autonomous Repay Agent (`/app/agent` + `/api/agent/keeper` + `pnpm run agent:keeper`):** Non-custodial `MergedRepayAgent` smart contract + autonomous keeper runner (30s UI Auto-Pilot, on-demand cycle API, Vercel Cron `vercel.json`, and 24/7 standalone `pnpm run agent:keeper` loop) that discovers armed guard policies onchain and executes `executeAutoRepay` hands-free when Health Factor crosses your trigger
 - Permissionless liquidation scanner and atomic execution (`LiquidationEngine`)
 - Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Chainlink NAV feed mappings, and real-time corporate actions feed
 - ERC-8021 Base Builder Codes transaction attribution suffix (`src/lib/contracts/builderCode.ts`) and ERC-8056 `balanceOfUI` adapter support

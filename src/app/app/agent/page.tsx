@@ -1,14 +1,17 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import {
   Bot,
   CheckCircle2,
   ExternalLink,
+  Loader2,
   Lock,
   Play,
+  Radio,
   RefreshCw,
   Send,
   Shield,
@@ -18,6 +21,7 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
+import type { KeeperRunSummary } from "@/lib/agent/keeperRunner";
 import { formatUnits, isAddress, parseUnits, type Address, type Hex } from "viem";
 import { useAccount } from "wagmi";
 import { DashboardEntrance } from "@/components/motion/MotionPrimitives";
@@ -129,6 +133,58 @@ function AgentWorkspaceInner() {
     return address;
   }, [watchAddressInput, address]);
   const { data: watchedAgentState, isLoading: watchLoading } = useAgentState(watchedBorrower);
+
+  // Autonomous Backend Keeper Runner state
+  const [autoPilotOn, setAutoPilotOn] = useState(false);
+  const [keeperRunning, setKeeperRunning] = useState(false);
+  const [keeperError, setKeeperError] = useState<string | null>(null);
+  const [lastKeeperRun, setLastKeeperRun] = useState<KeeperRunSummary | null>(null);
+
+  const { data: keeperStatus, refetch: refetchKeeperStatus } = useQuery<KeeperRunSummary>({
+    queryKey: ["merged", "keeper-status", watchedBorrower],
+    queryFn: async () => {
+      const qs = watchedBorrower ? `?borrower=${watchedBorrower}` : "";
+      const res = await fetch(`/api/agent/keeper${qs}`);
+      if (!res.ok) throw new Error("Unable to read autonomous keeper status");
+      return (await res.json()) as KeeperRunSummary;
+    },
+    refetchInterval: 30_000,
+  });
+
+  const triggerAutonomousKeeper = useCallback(async () => {
+    setKeeperRunning(true);
+    setKeeperError(null);
+    try {
+      const res = await fetch("/api/agent/keeper", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ borrower: watchedBorrower }),
+      });
+      const json = (await res.json()) as KeeperRunSummary & { error?: string };
+      if (!res.ok) {
+        setKeeperError(json.error ?? "Autonomous keeper cycle failed.");
+        return;
+      }
+      setLastKeeperRun(json);
+      if (json.executions.some((e) => e.status === "executed")) {
+        await refreshAll();
+      }
+      await refetchKeeperStatus();
+    } catch (err) {
+      setKeeperError(err instanceof Error ? err.message : "Autonomous keeper request failed.");
+    } finally {
+      setKeeperRunning(false);
+    }
+  }, [watchedBorrower, refreshAll, refetchKeeperStatus]);
+
+  useEffect(() => {
+    if (!autoPilotOn) return;
+    void triggerAutonomousKeeper();
+    const id = window.setInterval(() => {
+      void triggerAutonomousKeeper();
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, [autoPilotOn, triggerAutonomousKeeper]);
 
   // Interactive Command Console
   const [commandInput, setCommandInput] = useState("");
@@ -914,6 +970,120 @@ function AgentWorkspaceInner() {
             placeholder={address ? shortenAddress(address, 6) : "Paste borrower 0x... address"}
             className="w-full sm:w-72 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-mono"
           />
+        </div>
+
+        {/* Autonomous Backend Keeper Strip */}
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-4 space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs">
+              <Radio
+                className={cn(
+                  "w-4 h-4 shrink-0 mt-0.5",
+                  keeperStatus?.keeperSignerConfigured
+                    ? "text-[var(--status-healthy)]"
+                    : "text-[var(--text-muted)]"
+                )}
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[var(--text-primary)]">
+                  {keeperStatus?.keeperSignerConfigured
+                    ? "Autonomous Keeper Active (Hands-Free Execution Ready)"
+                    : "Autonomous Keeper Scanner (Read-Only Mode)"}
+                </p>
+                <p className="text-[var(--text-secondary)]">
+                  {keeperStatus?.keeperAddress
+                    ? `Gas-only keeper ${shortenAddress(keeperStatus.keeperAddress, 5)} (${keeperStatus.keeperEthBalance ?? "Base Sepolia"}) · Watching ${keeperStatus.armedPoliciesCount} armed guard${keeperStatus.armedPoliciesCount === 1 ? "" : "s"} onchain`
+                    : "Scans Base Sepolia for armed Auto-Repay Guard policies and triggers rescues automatically when Health Factor crosses your trigger."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setAutoPilotOn((v) => !v)}
+                className={cn(
+                  "px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5",
+                  autoPilotOn
+                    ? "border-[var(--status-healthy)] bg-[var(--status-healthy-bg)] text-[var(--status-healthy)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#0047FF]"
+                )}
+              >
+                <span
+                  className={cn(
+                    "w-2 h-2 rounded-full",
+                    autoPilotOn ? "bg-[var(--status-healthy)] animate-pulse" : "bg-[var(--text-muted)]"
+                  )}
+                />
+                {autoPilotOn ? "Auto-Pilot ON (30s)" : "Enable Auto-Pilot (30s)"}
+              </button>
+
+              <Button
+                size="sm"
+                disabled={keeperRunning}
+                onClick={() => void triggerAutonomousKeeper()}
+              >
+                {keeperRunning ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                {keeperRunning ? "Scanning…" : "Run Autonomous Cycle"}
+              </Button>
+            </div>
+          </div>
+
+          {keeperError ? (
+            <p className="text-xs text-[var(--status-warn)]">{keeperError}</p>
+          ) : null}
+
+          {lastKeeperRun ? (
+            <div className="pt-2.5 border-t border-[var(--border-subtle)] text-xs space-y-1.5">
+              <p className="text-[var(--text-secondary)]">
+                Last autonomous scan: checked{" "}
+                <strong className="text-[var(--text-primary)]">
+                  {lastKeeperRun.armedPoliciesCount}
+                </strong>{" "}
+                armed polic{lastKeeperRun.armedPoliciesCount === 1 ? "y" : "ies"},{" "}
+                <strong className="text-[var(--text-primary)]">
+                  {lastKeeperRun.eligibleCount}
+                </strong>{" "}
+                eligible for rescue.
+              </p>
+              {lastKeeperRun.executions.map((ex, i) => (
+                <div
+                  key={`${ex.marketId}-${ex.borrower}-${i}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface)] px-3 py-2"
+                >
+                  <span>
+                    <strong
+                      className={
+                        ex.status === "executed"
+                          ? "text-[var(--status-healthy)]"
+                          : "text-[var(--status-warn)]"
+                      }
+                    >
+                      {ex.status === "executed" ? "Auto-Repaid" : ex.status.toUpperCase()}
+                    </strong>{" "}
+                    {ex.repaidFormatted} on {ex.marketName}
+                    {ex.reason ? ` (${ex.reason})` : ""}
+                  </span>
+                  {ex.explorerUrl && ex.txHash ? (
+                    <a
+                      href={ex.explorerUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[#0047FF] hover:underline"
+                    >
+                      {shortenAddress(ex.txHash, 5)}
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         {!watchedBorrower ? (

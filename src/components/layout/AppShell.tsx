@@ -38,8 +38,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Animated Blue Dotted Particles Background */}
       <BlueDottedParticles density={44} />
 
-      {/* Blended Sticky Top Navigation with Centered Links */}
-      <header className="sticky top-0 z-40 merged-nav-blend">
+      {/* Fixed Transparent Top Navigation with Centered Links */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-transparent">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
           {/* Left: Brand Logo */}
           <div className="flex items-center justify-start">
@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-12 space-y-8">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-28 pb-12 space-y-8">
         <WrongNetworkBanner />
         {children}
       </main>

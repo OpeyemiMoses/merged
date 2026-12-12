@@ -6,17 +6,15 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
-  Briefcase,
   CheckCircle2,
   Clock,
-  Coins,
   Droplets,
   ExternalLink,
-  Landmark,
+  Gauge,
   Layers,
-  LayoutDashboard,
   Moon,
   ShieldCheck,
+  Sparkles,
   Sun,
   Wallet,
 } from "lucide-react";
@@ -64,36 +62,37 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] relative">
       <BlueDottedParticles density={42} />
 
-      {/* Blended Sticky Top Navigation (Centered Links + GitHub) */}
-      <header className="sticky top-0 z-40 merged-nav-blend">
+      {/* Fixed Transparent Top Navigation with Landing Section Jumps */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-transparent">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
           <div className="flex items-center justify-start">
-            <Link href="/" aria-label="Merged Home" className="shrink-0">
+            <a href="#top" aria-label="Merged Home" className="shrink-0">
               <BrandLogo />
-            </Link>
+            </a>
           </div>
 
           <nav
-            aria-label="Primary landing navigation"
+            aria-label="Landing page sections"
             className="hidden md:flex items-center justify-center gap-7 text-sm font-medium text-[var(--text-secondary)]"
           >
             {[
-              { href: "/app/overview", label: "Overview", icon: LayoutDashboard },
-              { href: "/app/markets", label: "Markets", icon: BarChart3 },
-              { href: "/app/borrow", label: "Borrow", icon: Landmark },
-              { href: "/app/supply", label: "Supply", icon: Coins },
-              { href: "/app/portfolio", label: "Portfolio", icon: Briefcase },
+              { href: "#simulator", label: "Simulator", icon: Gauge },
+              { href: "#how-it-works", label: "How It Works", icon: Layers },
+              { href: "#pools", label: "Pools", icon: Droplets },
+              { href: "#markets", label: "Markets", icon: BarChart3 },
+              { href: "#security", label: "Security", icon: ShieldCheck },
+              { href: "#stocks", label: "Stocks", icon: Sparkles },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <Link
+                <a
                   key={item.href}
                   href={item.href}
                   className="inline-flex items-center gap-1.5 py-1.5 merged-underline-hover hover:text-[#0047FF] transition-colors"
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{item.label}</span>
-                </Link>
+                </a>
               );
             })}
           </nav>
@@ -114,9 +113,9 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1 relative z-10">
+      <main id="top" className="flex-1 relative z-10">
         {/* SECTION 1: Expressive Centered Hero with Playful Staggered 3D Orbs */}
-        <section className="merged-hero-wash relative overflow-hidden pt-16 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6">
+        <section className="merged-hero-wash relative overflow-hidden pt-32 sm:pt-40 pb-16 sm:pb-20 px-4 sm:px-6">
           {/* Soft floating ambient radial aura */}
           <div
             className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[560px] h-[280px] rounded-full bg-[#0052FF]/10 blur-3xl"
@@ -257,7 +256,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 3: Split Feature Band with LIVE Interactive Borrow Simulator (Pure White) */}
-        <section className="bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
+        <section id="simulator" className="scroll-mt-20 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-6">
               <div className="space-y-3">
@@ -321,7 +320,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 4: 3-Card Mode Showcase (Ice-Mist Band) */}
-        <section className="merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
+        <section id="how-it-works" className="scroll-mt-20 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-11">
             <ScrollReveal className="max-w-2xl space-y-3">
               <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
@@ -449,7 +448,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 6: Full-Bleed Base Cobalt Blue Split Band */}
-        <section className="merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
+        <section id="pools" className="scroll-mt-20 merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
               <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white">
@@ -513,7 +512,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 7: 3-Card Split-Top Live Market Showcase (Ice-Mist Band) */}
-        <section className="merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
+        <section id="markets" className="scroll-mt-20 merged-mist-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-9">
             <ScrollReveal className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-2">
@@ -585,7 +584,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 8: Interactive Orbital Verification Band (Pure White) */}
-        <section className="bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
+        <section id="security" className="scroll-mt-20 bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
@@ -699,7 +698,7 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 10: 5-Mascot Playful Lineup Band (Pure White) */}
-        <section className="bg-[var(--bg-surface)] py-20 sm:py-24 px-4 sm:px-6">
+        <section id="stocks" className="scroll-mt-20 bg-[var(--bg-surface)] py-20 sm:py-24 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-10">
             <ScrollReveal className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">

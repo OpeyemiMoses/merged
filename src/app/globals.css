@@ -62,13 +62,18 @@
   --status-info: #38bdf8;
 }
 
-html,
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -129,17 +134,6 @@ h3,
 .merged-underline-hover:focus-visible::after,
 .merged-underline-active::after {
   transform: scaleX(1);
-}
-
-.merged-nav-blend {
-  background: linear-gradient(
-    180deg,
-    var(--bg-canvas) 0%,
-    color-mix(in srgb, var(--bg-canvas) 82%, transparent) 72%,
-    transparent 100%
-  );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 *:focus-visible {

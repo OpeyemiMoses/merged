@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, BarChart3, Coins, ShieldCheck } from "lucide-react";
 import { B20DirectoryPanel } from "@/components/markets/B20DirectoryPanel";
+import { EcosystemPartnersPanel } from "@/components/markets/EcosystemPartnersPanel";
 import { LiquidationPanel } from "@/components/markets/LiquidationPanel";
 import { DashboardEntrance, OrbInteractive } from "@/components/motion/MotionPrimitives";
 import { RiseText, WriteInText } from "@/components/motion/TextAnimations";
@@ -20,7 +21,13 @@ import { useMarkets } from "@/hooks/useMergedData";
 import { formatBpsPercent, formatRayPercent, formatUsdc } from "@/lib/formatting/format";
 import { cn, getMascotForTokenAddress } from "@/lib/utils";
 
-type FilterType = "ALL" | "ISOLATED" | "PORTFOLIO" | "LIQUIDATIONS" | "B20_DIRECTORY";
+type FilterType =
+  | "ALL"
+  | "ISOLATED"
+  | "PORTFOLIO"
+  | "LIQUIDATIONS"
+  | "B20_DIRECTORY"
+  | "ECOSYSTEM";
 
 export default function MarketsPage() {
   const { data: markets, isLoading } = useMarkets();
@@ -54,9 +61,11 @@ export default function MarketsPage() {
         <div
           role="tablist"
           aria-label="Filter markets by type"
-          className="inline-flex items-center gap-6 self-start pb-1"
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 self-start pb-1"
         >
-          {(["ALL", "ISOLATED", "PORTFOLIO", "LIQUIDATIONS", "B20_DIRECTORY"] as const).map((tab) => (
+          {(
+            ["ALL", "ISOLATED", "PORTFOLIO", "LIQUIDATIONS", "B20_DIRECTORY", "ECOSYSTEM"] as const
+          ).map((tab) => (
             <button
               key={tab}
               role="tab"
@@ -77,7 +86,9 @@ export default function MarketsPage() {
                     ? "Unified Portfolio"
                     : tab === "LIQUIDATIONS"
                       ? "Liquidations"
-                      : "Base B20 Directory"}
+                      : tab === "B20_DIRECTORY"
+                        ? "Base B20 Directory"
+                        : "Ecosystem Partners"}
             </button>
           ))}
         </div>
@@ -87,6 +98,8 @@ export default function MarketsPage() {
         <LiquidationPanel />
       ) : filter === "B20_DIRECTORY" ? (
         <B20DirectoryPanel />
+      ) : filter === "ECOSYSTEM" ? (
+        <EcosystemPartnersPanel />
       ) : (
         <>
       {/* Desktop Table */}

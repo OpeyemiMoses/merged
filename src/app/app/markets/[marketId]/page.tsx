@@ -296,11 +296,21 @@ export default function MarketDetailPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] pt-2 border-t border-[var(--border-subtle)]">
                   <span>Last updated: {updatedStr}</span>
-                  <span>
-                    {oracle?.priceIncludesMultiplier
-                      ? "Feed includes B20 multiplier (no double-count)"
-                      : "Scaled by B20 multiplier onchain"}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span>
+                      {oracle?.priceIncludesMultiplier
+                        ? "Live synced · B20 multiplier aware"
+                        : "Scaled by B20 multiplier onchain"}
+                    </span>
+                    <a
+                      href="https://aerodrome.finance/swap"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#0047FF] hover:underline"
+                    >
+                      Aerodrome <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
             );

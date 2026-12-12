@@ -66,7 +66,8 @@ pnpm run dev
 - Dust-safe partial and full repayment (`repayMax` semantics)
 - **Autonomous Repay Agent (`/app/agent` + `/api/agent/keeper` + `pnpm run agent:keeper`):** Non-custodial `MergedRepayAgent` smart contract + autonomous keeper runner (30s UI Auto-Pilot, on-demand cycle API, Vercel Cron `vercel.json`, and 24/7 standalone `pnpm run agent:keeper` loop) that discovers armed guard policies onchain and executes `executeAutoRepay` hands-free when Health Factor crosses your trigger
 - Permissionless liquidation scanner and atomic execution (`LiquidationEngine`)
-- Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Chainlink NAV feed mappings, and real-time corporate actions feed
+- Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Chainlink Base Mainnet NAV feed reads, real-time corporate actions feed, Aerodrome B20/USDC liquidity pools, and Morpho Blue Base lending benchmarks (`/api/ecosystem-partners`)
+- **Live Onchain Stock Price Relay (`/api/oracle/sync` + Railway 24/7 worker):** Relays real-time equity prices and Chainlink Base Mainnet B20 NAV prices (`GOOGLc`, `TSLAc`) into Base Sepolia feeds so Health Factors and Auto-Repay Guards react to live market moves
 - ERC-8021 Base Builder Codes transaction attribution suffix (`src/lib/contracts/builderCode.ts`) and ERC-8056 `balanceOfUI` adapter support
 
 ### Onchain Verification (Base Sepolia, `chainId: 84532`)

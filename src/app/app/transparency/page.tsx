@@ -9,7 +9,6 @@ import {
   Card,
   OracleStatusBadge,
   Skeleton,
-  TestAssetTag,
   TxFeedbackBanner,
 } from "@/components/ui/Primitives";
 import { BASE_SEPOLIA_CHAIN_ID, getAddressExplorerUrl } from "@/config/chains";
@@ -18,6 +17,28 @@ import { useContractAction } from "@/hooks/useContractAction";
 import { useBaseSepoliaClient, useProtocolTransparency } from "@/hooks/useMergedData";
 import { MockB20TokenAbi, MockUSDCAbi } from "@/lib/contracts/abis";
 import { formatMultiplier, formatUsdc } from "@/lib/formatting/format";
+
+const CONTRACT_LABELS: Record<string, string> = {
+  marketRegistry: "Market Registry",
+  oracleAdapter: "Price Oracle Adapter",
+  interestRateModel: "Interest Rate Model",
+  collateralVault: "Collateral Vault",
+  positionManager: "Position Manager",
+  liquidationEngine: "Liquidation Engine",
+  protocolReserve: "Protocol Reserve",
+  sequencerFeed: "Sequencer Status Feed",
+  usdc: "USDC Token",
+};
+
+const CHECK_LABELS: Record<string, string> = {
+  chainMatches: "Network verified",
+  inProtocolAllowlist: "Verified stock asset",
+  contractDeployed: "Active onchain contract",
+  b20InterfaceVerified: "Stock standard supported",
+  onchainRegistryAllowlisted: "Registered onchain",
+  oracleHealthy: "Live price feed active",
+  manualAdminEnabled: "Market enabled",
+};
 
 export default function TransparencyPage() {
   const { address, isConnected } = useAccount();
@@ -99,33 +120,32 @@ export default function TransparencyPage() {
           Protocol Transparency
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Verified onchain contract addresses, 7-step B20 allowlist checks, oracle provenance,
-          reserve timelock controls, and honest hackathon safety boundaries.
+          Verified onchain contract addresses, collateral checks, live oracle feeds, and reserve
+          timelock parameters.
         </p>
       </div>
 
-      {/* Honest Security Boundary Banner */}
+      {/* Risk & Eligibility Disclosure */}
       <Card className="p-5 border-[var(--status-warn)]/35 bg-[var(--status-warn-bg)] space-y-2">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <ShieldAlert className="w-4 h-4 text-[var(--status-warn)]" />
-          Pre-Production &amp; Issuer Risk Disclosure
+          Network &amp; Risk Disclosure
         </div>
         <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Merged is an <strong>unaudited hackathon prototype</strong> running strictly on Base
-          Sepolia (84532). Base Mainnet lending is hard-blocked in both deployment scripts and the
-          TypeScript SDK. Market price feeds do not price issuer insolvency, custody failure, or B20
-          transfer freezes. Not available to US users.
+          Merged currently operates on Base Sepolia testnet using unaudited smart contracts. Market
+          price feeds reflect market prices only and do not price issuer insolvency, custody
+          failure, or transfer freezes. Not available to US users.
         </p>
       </Card>
 
       {/* Core Deployed Contracts */}
       <Card className="p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Core Protocol Contracts (Base Sepolia)</h2>
+          <h2 className="text-sm font-semibold">Core Protocol Contracts</h2>
           <span className="text-xs font-mono text-[var(--text-muted)]">
             Reserve Timelock:{" "}
-            {data ? `${Number(data.transparency.timelockDelay) / 3600}h` : "—"} · Floor:{" "}
-            {data ? formatUsdc(data.transparency.reserveFloor) : "—"}
+            {data ? `${Number(data.transparency.timelockDelay) / 3600}h` : "--"} · Floor:{" "}
+            {data ? formatUsdc(data.transparency.reserveFloor) : "--"}
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -135,7 +155,7 @@ export default function TransparencyPage() {
               className="p-3 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <p className="font-semibold capitalize">{name}</p>
+                <p className="font-semibold">{CONTRACT_LABELS[name] ?? name}</p>
                 <p className="font-mono text-[11px] text-[var(--text-muted)] truncate">{addr}</p>
               </div>
               <a
@@ -152,10 +172,10 @@ export default function TransparencyPage() {
         </div>
       </Card>
 
-      {/* 7-Step B20 Allowlist Verification Report */}
+      {/* Verified Collateral Assets */}
       <Card className="p-5 space-y-4">
         <h2 className="text-sm font-semibold">
-          Live 7-Step B20 Collateral Allowlist Verification
+          Verified Collateral Assets
         </h2>
         {isLoading ? (
           <Skeleton className="h-32 w-full" />
@@ -184,13 +204,17 @@ export default function TransparencyPage() {
                       ) : (
                         <ShieldAlert className="w-3.5 h-3.5 text-[var(--status-danger)] shrink-0" />
                       )}
-                      <span className="text-[var(--text-secondary)]">{k}</span>
+                      <span className="text-[var(--text-secondary)]">
+                        {CHECK_LABELS[k] ?? k}
+                      </span>
                     </div>
                   ))}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-[11px]">
-                  <TestAssetTag label={rep.disclaimer ?? "Test asset — not a real stock"} />
+                  <span className="text-[var(--text-muted)]">
+                    {rep.disclaimer ?? "Test asset, not a real stock"}
+                  </span>
                   <span className="font-mono text-[var(--text-muted)]">
                     Multiplier:{" "}
                     {rep.onchainMultiplierWad ? formatMultiplier(rep.onchainMultiplierWad) : "1.0000x"}
@@ -202,33 +226,22 @@ export default function TransparencyPage() {
         )}
       </Card>
 
-      {/* Role-Gated Testnet Admin Surface (Blueprint Section 3.11) */}
-      <Card className="p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#0052FF]" />
-            <h2 className="text-sm font-semibold">Testnet Admin Controls (Role-Gated Onchain)</h2>
+      {/* Admin Controls: strictly hidden from ordinary users */}
+      {isConnected && isTestnetAdmin ? (
+        <Card className="p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#0052FF]" />
+              <h2 className="text-sm font-semibold">Liquidity &amp; Asset Controls</h2>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)]">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Authorized Operator
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)]">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            {isTestnetAdmin ? "Authorized Deployer Admin" : "Read-Only (Non-Admin Wallet)"}
-          </span>
-        </div>
 
-        <TxFeedbackBanner state={txState} onReset={reset} />
+          <TxFeedbackBanner state={txState} onReset={reset} />
 
-        {!isConnected ? (
-          <p className="text-xs text-[var(--text-secondary)]">
-            Connect the Base Sepolia deployer admin wallet to access role-gated testnet mint
-            controls. Ordinary users have read-only transparency access.
-          </p>
-        ) : !isTestnetAdmin ? (
-          <p className="text-xs text-[var(--text-secondary)]">
-            Connected wallet does not hold onchain <code className="font-mono">MINTER_ROLE</code>.
-            Privileged testnet configuration is strictly restricted onchain via OpenZeppelin{" "}
-            <code className="font-mono">AccessControl</code>.
-          </p>
-        ) : (
           <div className="flex flex-wrap gap-2.5">
             <Button size="sm" disabled={busy} onClick={handleAdminMintTestBundle}>
               Mint 10,000 mUSDC
@@ -250,8 +263,8 @@ export default function TransparencyPage() {
               Mint 50 mNVDA
             </Button>
           </div>
-        )}
-      </Card>
+        </Card>
+      ) : null}
     </div>
   );
 }

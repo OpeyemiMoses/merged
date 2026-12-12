@@ -23,9 +23,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Merged — Borrow Against Tokenized Stocks on Base",
+  title: "Merged | Borrow Against Tokenized Stocks on Base",
   description:
-    "Non-custodial, open-ended lending protocol for borrowing USDC against allowlisted B20 tokenized stocks on Base Sepolia without selling them.",
+    "Non-custodial, open-ended lending protocol for borrowing USDC against tokenized stocks on Base without selling them.",
   icons: {
     icon: "/brand/favicon.svg",
   },

@@ -119,8 +119,8 @@ function SupplyFlowInner() {
       <div className="space-y-1">
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Supply USDC</h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Supply USDC into isolated or unified ERC-4626 lending vaults to earn realized borrower
-          interest (90% supplier / 10% protocol reserve).
+          Supply USDC into isolated or unified lending vaults to earn realized borrower interest
+          (90% supplier / 10% protocol reserve).
         </p>
       </div>
 
@@ -271,7 +271,7 @@ function SupplyFlowInner() {
                 </label>
                 <span className="font-mono text-[var(--text-muted)] tabular-nums">
                   {mode === "deposit"
-                    ? `Wallet: ${walletBalances ? formatUsdc(walletBalances.usdcBalance) : "—"}`
+                    ? `Wallet: ${walletBalances ? formatUsdc(walletBalances.usdcBalance) : "--"}`
                     : `Free Withdraw: ${formatUsdc(maxWithdraw)}`}
                 </span>
               </div>

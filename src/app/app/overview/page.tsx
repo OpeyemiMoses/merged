@@ -127,7 +127,7 @@ export default function OverviewPage() {
               </p>
             )}
             <p className="text-[11px] text-white/70">
-              Utilization: {stats ? `${stats.utilPct.toFixed(2)}%` : "—"}
+              Utilization: {stats ? `${stats.utilPct.toFixed(2)}%` : "--"}
             </p>
           </div>
 
@@ -314,12 +314,12 @@ export default function OverviewPage() {
           {!isConnected ? (
             <EmptyState
               title="Wallet not connected"
-              description="Connect your wallet to view your ERC-4626 supply vault shares, underlying USDC claim, and available withdrawal liquidity."
+              description="Connect your wallet to view your supply vault shares, underlying USDC claim, and available withdrawal liquidity."
             />
           ) : activeSupplierPositions.length === 0 ? (
             <EmptyState
               title="No supplied liquidity yet"
-              description="Supply USDC into an isolated or unified portfolio ERC-4626 vault to earn variable yield from realized borrower interest."
+              description="Supply USDC into an isolated or unified portfolio lending vault to earn variable yield from realized borrower interest."
               action={
                 <Link href="/app/supply">
                   <Button size="sm" variant="secondary">
@@ -359,9 +359,8 @@ export default function OverviewPage() {
         <div className="flex items-center gap-2 text-[var(--text-secondary)]">
           <ShieldCheck className="w-4 h-4 text-[var(--status-healthy)] shrink-0" aria-hidden="true" />
           <span>
-            All collateral assets are strictly verified by contract address in{" "}
-            <code className="font-mono text-[var(--text-primary)]">MarketRegistry</code>. Stale
-            oracles or sequencer downtime fail closed on new borrows and risky withdrawals.
+            All collateral assets are verified onchain before borrowing is enabled. Stale price
+            feeds or network interruptions pause new borrows and risky withdrawals automatically.
           </span>
         </div>
         <Link href="/app/transparency" className="text-[#3B82F6] font-medium hover:underline">

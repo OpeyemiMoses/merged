@@ -26,11 +26,11 @@ import { formatRayPercent, formatUsdc } from "@/lib/formatting/format";
 import { getMascotForTokenAddress } from "@/lib/utils";
 
 const FIVE_ORBS = [
-  { ticker: "AAPL", status: "Live · mAAPL", live: true, tilt: -6, src: "/brand/mascots/mascot-aapl.png" },
-  { ticker: "NVDA", status: "Live · mNVDA", live: true, tilt: 6, src: "/brand/mascots/mascot-nvda.png" },
-  { ticker: "MSFT", status: "Allowlist Theme", live: false, tilt: -5, src: "/brand/mascots/mascot-msft.png" },
-  { ticker: "AMZN", status: "Allowlist Theme", live: false, tilt: 6, src: "/brand/mascots/mascot-amzn.png" },
-  { ticker: "TSLA", status: "Allowlist Theme", live: false, tilt: -6, src: "/brand/mascots/mascot-tsla.png" },
+  { ticker: "AAPL", status: "Live", live: true, tilt: -6, src: "/brand/mascots/mascot-aapl.png" },
+  { ticker: "NVDA", status: "Live", live: true, tilt: 6, src: "/brand/mascots/mascot-nvda.png" },
+  { ticker: "MSFT", status: "Coming soon", live: false, tilt: -5, src: "/brand/mascots/mascot-msft.png" },
+  { ticker: "AMZN", status: "Coming soon", live: false, tilt: 6, src: "/brand/mascots/mascot-amzn.png" },
+  { ticker: "TSLA", status: "Coming soon", live: false, tilt: -6, src: "/brand/mascots/mascot-tsla.png" },
 ] as const;
 
 export default function LandingPage() {
@@ -89,10 +89,6 @@ export default function LandingPage() {
             >
               {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--brand-blue-tint)] text-[#0047FF]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0047FF] animate-pulse" aria-hidden="true" />
-              Base Sepolia
-            </span>
             <Link href="/app/overview">
               <Button size="sm">Launch App</Button>
             </Link>
@@ -110,20 +106,10 @@ export default function LandingPage() {
           />
 
           <div className="max-w-4xl mx-auto text-center space-y-6 relative">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-surface)]/90 border border-[var(--border-subtle)] shadow-sm text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0047FF]"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0047FF]" />
-              Base Stocks Maxxing · Programmable Stock Markets
-            </motion.div>
-
             <motion.h1
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
               className="font-display text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.04em] leading-[1.01] text-[#0047FF]"
             >
               Your stocks.
@@ -134,11 +120,11 @@ export default function LandingPage() {
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
               className="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed"
             >
-              Unlock USDC against allowlisted Coinbase B20 tokenized stocks on Base — without ever
-              selling your long-term shares.
+              Unlock USDC against tokenized stocks on Base without ever selling your long-term
+              shares.
             </motion.p>
 
             <motion.div
@@ -217,7 +203,7 @@ export default function LandingPage() {
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
                 {isLoading || !liveStats ? "…" : formatUsdc(liveStats.supplied, 0)}
               </p>
-              <p className="text-xs text-white/80">Total Supplied (Base Sepolia)</p>
+              <p className="text-xs text-white/80">Total Supplied Liquidity</p>
             </div>
             <div className="lg:px-6 space-y-1">
               <p className="font-display text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-white">
@@ -256,8 +242,8 @@ export default function LandingPage() {
                   borrowing.
                 </h2>
                 <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                  Drag the sliders to test live Base Sepolia collateral limits. Every health check
-                  is mirrored from Solidity and enforced strictly onchain.
+                  Drag the sliders to preview your live borrowing limits. Every health check is
+                  calculated transparently and enforced automatically onchain.
                 </p>
               </div>
 
@@ -265,27 +251,27 @@ export default function LandingPage() {
                 <li className="py-3 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">Strict B20 Allowlist</p>
+                    <p className="font-semibold text-[var(--text-primary)]">Verified Stock Collateral</p>
                     <p className="text-[var(--text-secondary)] mt-0.5">
-                      Verified by contract address — fake tickers are rejected automatically.
+                      Every supported stock is verified by its onchain identity so counterfeit tokens are rejected automatically.
                     </p>
                   </div>
                 </li>
                 <li className="py-3 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">Chainlink + Sequencer Guard</p>
+                    <p className="font-semibold text-[var(--text-primary)]">Live Price Protection</p>
                     <p className="text-[var(--text-secondary)] mt-0.5">
-                      Stale feeds or sequencer outages block risky borrows while preserving repayment.
+                      Stale price feeds or network interruptions pause risky borrows while keeping repayment open.
                     </p>
                   </div>
                 </li>
                 <li className="py-3 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#0047FF] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">Zero-Dust Settlement</p>
+                    <p className="font-semibold text-[var(--text-primary)]">Clean Full Repayment</p>
                     <p className="text-[var(--text-secondary)] mt-0.5">
-                      One-click <code className="font-mono">repayMax()</code> clears exact accrued debt to zero.
+                      One-click full repayment clears exact accrued debt to zero with no leftover dust.
                     </p>
                   </div>
                 </li>
@@ -370,7 +356,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 5: Split Feature Band — "Hold your upside. Unlock real USDC." (Pure White) */}
+        {/* SECTION 5: Split Feature Band (Pure White) */}
         <section className="bg-[var(--bg-surface)] py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
@@ -399,25 +385,25 @@ export default function LandingPage() {
                   <div className="flex items-center gap-2.5">
                     <BrandLogo compact />
                     <div>
-                      <p className="text-xs font-bold">PositionManager.sol</p>
-                      <p className="text-[11px] text-[var(--text-muted)] font-mono">
-                        Base Sepolia · Open-Ended Loan Semantics
+                      <p className="text-xs font-bold">Open-Ended Credit</p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        No fixed maturity date or late fees
                       </p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-mono font-semibold px-3 py-1 rounded-full bg-[var(--brand-blue-tint)] text-[#0047FF]">
+                  <span className="text-xs font-semibold text-[#0047FF]">
                     0% Late Penalty
                   </span>
                 </div>
 
                 <blockquote className="font-display text-xl sm:text-2xl font-bold tracking-tight leading-snug">
-                  &ldquo;Repay partially anytime to trim debt, or hit{" "}
-                  <span className="text-[#0047FF] font-mono">repayMax()</span> to clear exact
-                  accrued interest to zero and unlock 100% of your B20 shares.&rdquo;
+                  &ldquo;Repay partially anytime to trim debt, or use{" "}
+                  <span className="text-[#0047FF]">Full Repay</span> to settle exact accrued
+                  interest to zero and unlock 100% of your shares.&rdquo;
                 </blockquote>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
-                  <span>Health Factor enforced atomically on every borrow &amp; withdrawal</span>
+                  <span>Health Factor enforced atomically on every borrow and withdrawal</span>
                   <a
                     href={`https://sepolia.basescan.org/address/${BASE_SEPOLIA_CONFIG.contracts.positionManager}`}
                     target="_blank"
@@ -432,7 +418,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 6: Full-Bleed Base Cobalt Blue Split Band — "One risk engine. Three live pools." */}
+        {/* SECTION 6: Full-Bleed Base Cobalt Blue Split Band */}
         <section className="merged-blue-band py-20 sm:py-28 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
@@ -442,9 +428,8 @@ export default function LandingPage() {
                 Three live pools.
               </h2>
               <p className="text-sm sm:text-[15px] text-white/80 leading-relaxed">
-                Each market runs its own dedicated USDC pool and ERC-4626{" "}
-                <code className="font-mono text-white">SupplyVault</code> — keeping supplier yield
-                100% backed by real borrower interest.
+                Each market runs its own dedicated USDC pool and yield-bearing supply vault,
+                keeping supplier returns backed strictly by real borrower interest.
               </p>
               <div>
                 <Link href="/app/supply">
@@ -574,20 +559,20 @@ export default function LandingPage() {
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5 space-y-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0047FF]">
-                Security &amp; Invariants
+                Security &amp; Safeguards
               </p>
               <h2 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08]">
-                Every invariant.
+                Every safeguard.
                 <br />
                 Verified onchain.
               </h2>
               <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                Hover or tap any orbiting Merged Orb to inspect the accounting and oracle guards
-                verified across 2,048 Foundry stateful calls and live Base Sepolia tests.
+                Hover or tap any orbiting Merged Orb to explore how collateral verification,
+                interest accounting, and price protection work behind every position.
               </p>
               <div>
                 <Link href="/app/transparency">
-                  <Button size="md">Inspect Transparency Report</Button>
+                  <Button size="md">View Transparency</Button>
                 </Link>
               </div>
             </ScrollReveal>
@@ -611,7 +596,7 @@ export default function LandingPage() {
                 And onchain clarity.
               </h2>
               <p className="text-sm sm:text-[15px] text-white/80">
-                Real lending primitives from top to bottom — zero fabricated yield or hidden queues.
+                Real lending mechanics from top to bottom with zero fabricated yield or hidden queues.
               </p>
             </ScrollReveal>
 
@@ -625,7 +610,7 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="font-display text-lg font-bold text-white">ERC-4626 Supply Vaults</h3>
+                  <h3 className="font-display text-lg font-bold text-white">USDC Supply Vaults</h3>
                   <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
                     Suppliers receive composable vault shares accruing 90% of realized borrower
                     interest, bounded strictly by free liquidity.
@@ -657,8 +642,8 @@ export default function LandingPage() {
                 <div className="space-y-1.5">
                   <h3 className="font-display text-lg font-bold text-white">Kinked Utilization Rates</h3>
                   <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                    Fixed-point RAY interest accrual before every state change — honest APR vs.
-                    estimated APY labeling everywhere.
+                    Real-time per-second interest accrual before every balance change, with clear
+                    APR and estimated APY reporting everywhere.
                   </p>
                 </div>
               </ScrollReveal>
@@ -715,8 +700,8 @@ export default function LandingPage() {
                     <span
                       className={
                         orb.live
-                          ? "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--status-healthy-bg)] text-[var(--status-healthy)]"
-                          : "text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+                          ? "text-xs font-semibold text-[var(--status-healthy)]"
+                          : "text-xs font-medium text-[var(--text-muted)]"
                       }
                     >
                       {orb.status}
@@ -732,9 +717,6 @@ export default function LandingPage() {
         <section className="merged-blue-band py-16 px-4 sm:px-6">
           <ScrollReveal className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/75">
-                Base Sepolia Live · Chain ID 84532
-              </p>
               <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] text-white">
                 Your stock-backed liquidity
                 <br />
@@ -753,7 +735,7 @@ export default function LandingPage() {
                   type="button"
                   className="px-5 py-2.5 rounded-full border border-white/35 text-white hover:bg-white/12 active:scale-[0.97] text-sm font-semibold transition-all cursor-pointer"
                 >
-                  Inspect Contracts
+                  Transparency
                 </button>
               </Link>
             </div>
@@ -768,13 +750,13 @@ export default function LandingPage() {
             <div className="md:col-span-5 space-y-4">
               <BrandLogo forceVariant="dark" />
               <p className="text-xs leading-relaxed max-w-sm text-slate-400">
-                Non-custodial, open-ended lending infrastructure for Coinbase B20 tokenized stocks
-                on Base. Borrow USDC transparently without selling long-term equity exposure.
+                Non-custodial, open-ended lending infrastructure for tokenized stocks on Base.
+                Borrow USDC transparently without selling long-term equity exposure.
               </p>
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">
+              <p className="inline-flex items-center gap-2 text-xs text-slate-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#3B82F6]" />
-                Base Sepolia Testnet · Chain ID 84532
-              </div>
+                Live on Base Sepolia
+              </p>
             </div>
 
             <div className="md:col-span-2 space-y-3 text-xs">
@@ -840,7 +822,7 @@ export default function LandingPage() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 hover:text-white transition-colors"
                   >
-                    MarketRegistry (BaseScan) <ExternalLink className="w-3 h-3" />
+                    Verified Contracts <ExternalLink className="w-3 h-3" />
                   </a>
                 </li>
                 <li>
@@ -853,24 +835,14 @@ export default function LandingPage() {
                     GitHub Repository <ExternalLink className="w-3 h-3" />
                   </a>
                 </li>
-                <li>
-                  <a
-                    href="https://www.base.org/stocksmaxxing"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                  >
-                    Base Stocks Maxxing <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
               </ul>
             </div>
           </div>
 
           <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-slate-500">
             <p>
-              Hackathon prototype (unaudited). Do not treat as production-ready, insured, or legally
-              approved. Not available to US users.
+              Currently operating on Base Sepolia testnet. Unaudited software. Not available to US
+              users.
             </p>
             <p className="font-mono shrink-0">Merged · Base Sepolia</p>
           </div>

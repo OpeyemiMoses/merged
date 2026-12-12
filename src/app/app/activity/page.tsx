@@ -42,7 +42,7 @@ export default function ActivityPage() {
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Onchain Activity</h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Live protocol events indexed directly from Base Sepolia logs — every entry links to its
+            Live protocol events indexed directly from Base Sepolia. Every entry links to its
             confirmed BaseScan transaction.
           </p>
         </div>

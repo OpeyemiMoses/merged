@@ -227,17 +227,17 @@ export default function MarketDetailPage() {
                     <span className="font-sans text-[var(--text-muted)] block">Oracle Price</span>
                     {oracle
                       ? `$${Number(formatUnits(oracle.price, oracle.decimals)).toFixed(2)}`
-                      : "—"}
+                      : "--"}
                   </div>
                   <div>
                     <span className="font-sans text-[var(--text-muted)] block">Max LTV / Liq</span>
                     {cfg
                       ? `${formatBpsPercent(cfg.collateralFactorBps, 0)} / ${formatBpsPercent(cfg.liquidationThresholdBps, 0)}`
-                      : "—"}
+                      : "--"}
                   </div>
                   <div>
                     <span className="font-sans text-[var(--text-muted)] block">Liq Bonus</span>
-                    {cfg ? formatBpsPercent(cfg.liquidationBonusBps, 0) : "—"}
+                    {cfg ? formatBpsPercent(cfg.liquidationBonusBps, 0) : "--"}
                   </div>
                 </div>
 

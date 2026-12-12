@@ -2,7 +2,7 @@ import { getAddress, type Address } from "viem";
 import type { AllowlistedAssetRecord } from "../types/protocol";
 import { BASE_SEPOLIA_CONFIG } from "./contracts";
 
-export const TEST_ASSET_DISCLAIMER = "Test asset — not a real stock";
+export const TEST_ASSET_DISCLAIMER = "Test asset, not a real stock";
 
 /**
  * Strict protocol allowlist for Base Sepolia (chainId 84532).

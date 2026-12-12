@@ -392,7 +392,7 @@ export default function PositionDetailPage() {
                   </label>
                   <span className="font-mono text-[var(--text-muted)] tabular-nums">
                     Debt: {position ? formatUsdc(position.debtAssets) : "$0.00"} · Wallet:{" "}
-                    {walletBalances ? formatUsdc(walletBalances.usdcBalance) : "—"}
+                    {walletBalances ? formatUsdc(walletBalances.usdcBalance) : "--"}
                   </span>
                 </div>
                 <input

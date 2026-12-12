@@ -440,7 +440,7 @@ function BorrowFlowInner() {
                   Borrow Amount (mUSDC)
                 </label>
                 <span className="font-mono text-[var(--text-muted)] tabular-nums">
-                  Pool Free Liquidity: {market ? formatUsdc(market.availableLiquidity) : "—"}
+                  Pool Free Liquidity: {market ? formatUsdc(market.availableLiquidity) : "--"}
                 </span>
               </div>
 
@@ -482,7 +482,7 @@ function BorrowFlowInner() {
             <div className="rounded-lg border border-[var(--status-warn)]/35 bg-[var(--status-warn-bg)] p-3 flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
               <AlertTriangle className="w-4 h-4 text-[var(--status-warn)] shrink-0 mt-0.5" />
               <span>
-                Stock collateral is locked in <code className="font-mono">CollateralVault</code> and{" "}
+                Stock collateral is held in a non-custodial smart contract vault and{" "}
                 <strong className="text-[var(--text-primary)]">can be liquidated</strong> if your
                 Health Factor drops to or below 1.00 due to price movement or accrued interest.
               </span>
@@ -519,19 +519,19 @@ function BorrowFlowInner() {
               <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
                 <dt className="text-[var(--text-secondary)]">Projected Collateral Value</dt>
                 <dd className="font-mono font-semibold">
-                  {riskPreview ? formatWadUsd(riskPreview.collateralValueUsdWad) : "—"}
+                  {riskPreview ? formatWadUsd(riskPreview.collateralValueUsdWad) : "--"}
                 </dd>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
                 <dt className="text-[var(--text-secondary)]">Projected Borrow Power</dt>
                 <dd className="font-mono font-medium">
-                  {riskPreview ? formatWadUsd(riskPreview.borrowPowerUsdWad) : "—"}
+                  {riskPreview ? formatWadUsd(riskPreview.borrowPowerUsdWad) : "--"}
                 </dd>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
                 <dt className="text-[var(--text-secondary)]">Projected Total Debt</dt>
                 <dd className="font-mono font-semibold">
-                  {riskPreview ? formatUsdc(riskPreview.debtAssets) : "—"}
+                  {riskPreview ? formatUsdc(riskPreview.debtAssets) : "--"}
                 </dd>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
@@ -543,7 +543,7 @@ function BorrowFlowInner() {
               <div className="flex justify-between py-1.5 border-b border-[var(--border-subtle)]">
                 <dt className="text-[var(--text-secondary)]">Variable Borrow APR</dt>
                 <dd className="font-mono font-medium">
-                  {market ? formatRayPercent(market.borrowAprRay) : "—"}
+                  {market ? formatRayPercent(market.borrowAprRay) : "--"}
                 </dd>
               </div>
               <div className="flex justify-between py-1.5">
@@ -555,7 +555,7 @@ function BorrowFlowInner() {
             <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
               <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0052FF]" />
-                Solidity-parity preview
+                Live onchain preview
               </span>
               {market && userPosition && (userPosition.collateralValueUsdWad > 0n || userPosition.debtAssets > 0n) ? (
                 <Link

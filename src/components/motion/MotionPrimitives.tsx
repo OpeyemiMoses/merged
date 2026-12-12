@@ -64,7 +64,7 @@ export function OrbInteractive({
 
 /**
  * Interactive Borrow Simulator Card for Landing Section 3.
- * Uses live Base Sepolia oracle prices + exact Solidity-parity riskEngine math.
+ * Uses live Base Sepolia oracle prices and onchain risk engine math.
  */
 export function InteractiveLandingSimulator({
   markets,
@@ -291,8 +291,8 @@ const ORBIT_ITEMS = [
     id: "msft",
     src: "/brand/mascots/mascot-msft.png",
     ticker: "MSFT",
-    title: "Strict Allowlist Verification",
-    detail: "Every collateral token is verified by contract address — fake tickers always revert.",
+    title: "Verified Collateral Only",
+    detail: "Every stock token is verified onchain so counterfeit assets are rejected automatically.",
     pos: "top-6 -right-3",
     tilt: 8,
   },
@@ -330,7 +330,7 @@ export function InteractiveOrbitalShowcase() {
         {/* Center Convergence Lens Hub */}
         <div className="relative z-10 flex flex-col items-center gap-1.5 text-center px-4">
           <BrandLogo compact />
-          <span className="text-[11px] font-mono font-bold text-[#0047FF]">20 Invariants</span>
+          <span className="text-[11px] font-semibold text-[#0047FF]">Verified Onchain</span>
         </div>
 
         {/* Interactive Orbiting 3D Merged Orbs */}

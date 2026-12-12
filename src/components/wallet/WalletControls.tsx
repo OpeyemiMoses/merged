@@ -115,23 +115,23 @@ export function WalletControls() {
                 <div className="flex justify-between">
                   <span className="text-[var(--text-secondary)]">Base Sepolia ETH</span>
                   <span>
-                    {balances ? Number(formatUnits(balances.ethBalance, 18)).toFixed(4) : "—"} ETH
+                    {balances ? Number(formatUnits(balances.ethBalance, 18)).toFixed(4) : "--"} ETH
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--text-secondary)]">mUSDC</span>
-                  <span>{balances ? formatUsdc(balances.usdcBalance) : "—"}</span>
+                  <span>{balances ? formatUsdc(balances.usdcBalance) : "--"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--text-secondary)]">mAAPL</span>
                   <span>
-                    {balances ? Number(formatUnits(balances.aapl.rawBalance, 18)).toFixed(2) : "—"}
+                    {balances ? Number(formatUnits(balances.aapl.rawBalance, 18)).toFixed(2) : "--"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--text-secondary)]">mNVDA</span>
                   <span>
-                    {balances ? Number(formatUnits(balances.nvda.rawBalance, 18)).toFixed(2) : "—"}
+                    {balances ? Number(formatUnits(balances.nvda.rawBalance, 18)).toFixed(2) : "--"}
                   </span>
                 </div>
               </div>
@@ -239,7 +239,7 @@ export function WalletControls() {
                   Connect to Base Sepolia
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Non-custodial wallet connection · Chain ID 84532
+                  Non-custodial wallet connection
                 </p>
               </div>
               <button
@@ -277,7 +277,7 @@ export function WalletControls() {
             ) : null}
 
             <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-              Connected to Base Sepolia (84532). Never send Base Mainnet assets to testnet contracts.
+              Connected to Base Sepolia. Never send mainnet assets to testnet contracts.
             </p>
           </div>
         </div>

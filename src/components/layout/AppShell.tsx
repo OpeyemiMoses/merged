@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <BrandLogo compact forceVariant="dark" />
             <span>
-              Merged · Base Sepolia (84532) · Unaudited testnet · Not available to US users
+              Merged · Base Sepolia · Unaudited testnet · Not available to US users
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-5">

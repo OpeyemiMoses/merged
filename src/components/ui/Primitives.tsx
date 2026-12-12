@@ -140,7 +140,7 @@ export function HealthBadge({ healthFactorWad }: { healthFactorWad: bigint }) {
   );
 }
 
-export function TestAssetTag({ label = "Test asset — not a real stock" }: { label?: string }) {
+export function TestAssetTag({ label = "Test asset, not a real stock" }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[var(--brand-blue-tint)] text-[#3B82F6] border border-[#0052FF]/25">
       {label}
@@ -186,8 +186,7 @@ export function WrongNetworkBanner() {
       <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-primary)]">
         <AlertTriangle className="w-4 h-4 text-[var(--status-warn)] shrink-0" aria-hidden="true" />
         <span>
-          Connected to unsupported network (chainId {chainId}). Switch to{" "}
-          <strong>Base Sepolia (84532)</strong> to transact safely.
+          Connected to an unsupported network. Switch to <strong>Base Sepolia</strong> to continue.
         </span>
       </div>
       <Button

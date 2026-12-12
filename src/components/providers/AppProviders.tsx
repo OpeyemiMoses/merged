@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import { WagmiProvider } from "wagmi";
 import { wagmiConfig } from "@/config/wagmi";
 
@@ -60,10 +61,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const themeValue = useMemo(() => ({ theme, toggleTheme }), [theme]);
 
   return (
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <ThemeContext.Provider value={themeValue}>{children}</ThemeContext.Provider>
-      </QueryClientProvider>
-    </WagmiProvider>
+    <MotionConfig reducedMotion="user">
+      <WagmiProvider config={wagmiConfig}>
+        <QueryClientProvider client={queryClient}>
+          <ThemeContext.Provider value={themeValue}>{children}</ThemeContext.Provider>
+        </QueryClientProvider>
+      </WagmiProvider>
+    </MotionConfig>
   );
 }

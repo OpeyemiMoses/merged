@@ -28,7 +28,7 @@ export function Button({
   size?: "sm" | "md" | "lg";
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium rounded-full transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-150 active:scale-[0.97] hover:-translate-y-0.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0";
   const variants = {
     primary:
       "bg-[#0047FF] hover:bg-[#0035CC] text-white shadow-[0_6px_20px_-6px_rgba(0,71,255,0.55)]",

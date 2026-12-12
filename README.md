@@ -13,7 +13,7 @@ Merged is a non-custodial, open-ended lending protocol on Base that lets holders
 | **Category** | Non-Custodial Tokenized Equity Lending Protocol (DeFi / RWA) |
 | **Status** | Live Testnet Prototype (Base Sepolia, `chainId: 84532`) |
 | **Hackathon Track** | Base Stocks Maxxing Season: Programmable Stock Markets |
-| **Live App URL** | Localhost ready (`pnpm run dev`); public web hosting pending |
+| **Live App URL** | [merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app) |
 | **Repository** | [github.com/OpeyemiMoses/merged](https://github.com/OpeyemiMoses/merged) |
 | **License** | [MIT](LICENSE) |
 
@@ -30,8 +30,11 @@ Merged is a non-custodial, open-ended lending protocol on Base that lets holders
 
 ### Live Demo & Access
 
-- **Live Smart Contracts:** Deployed and seeded with `100,000+ mUSDC` liquidity across 3 active pools on **Base Sepolia** (`chainId: 84532`).
-- **Frontend Web App:** Public hosting URL and demo video will be linked here once hosted. To run the complete web app locally in under 60 seconds against the live Base Sepolia contracts:
+- **Live Web Application (Railway):** [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app)
+- **Live 24/7 Autonomous Repay Keeper:** Running continuously on Railway (`merged-repay-keeper` worker), polling Base Sepolia every 20 seconds for armed `MergedRepayAgent` policies.
+- **Live Smart Contracts:** Deployed and seeded with `100,000+ mUSDC` liquidity across 3 active pools + `MergedRepayAgent` on **Base Sepolia** (`chainId: 84532`).
+- **Demo Video:** To be linked here once recorded for submission.
+- **Run Locally (Optional):**
 
 ```bash
 git clone https://github.com/OpeyemiMoses/merged.git
@@ -260,8 +263,9 @@ forge test -vv
 
 ## Deployment & Infrastructure
 
-- **Onchain Layer:** Live on Base Sepolia (`84532`), configured via [config/base-sepolia.json](config/base-sepolia.json).
-- **Frontend Layer:** Stateless Next.js 15 App Router build with zero backend database and zero server-side wallet private keys required (the faucet is 100% wallet-signed onchain). Ready for one-click deployment on Vercel or any Node.js host; `metadataBase` automatically picks up `NEXT_PUBLIC_SITE_URL` or `VERCEL_PROJECT_PRODUCTION_URL` for social link previews.
+- **Onchain Layer:** Live on Base Sepolia (`84532`), configured via [config/base-sepolia.json](config/base-sepolia.json) and verified on Sourcify.
+- **Frontend & API (`merged-web` on Railway):** Hosted live at [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app) on Next.js 15.5.29 with OpenGraph/Twitter link previews and live Coinbase Tokenized Stocks API proxy (`/api/b20-directory`).
+- **Autonomous Worker (`merged-repay-keeper` on Railway):** Dedicated 24/7 background service running `pnpm run agent:keeper`, scanning Base Sepolia every 20 seconds and executing eligible `MergedRepayAgent.executeAutoRepay()` calls hands-free with Base Builder Code `bc_gc42f3o2`.
 
 ---
 
@@ -297,15 +301,16 @@ cd contracts && forge test -vv
 
 ### Completed
 
-- Core Solidity protocol (`9` modules) + 20-invariant Foundry test suite (`17/17` passing)
+- Core Solidity protocol (`10` modules incl. `MergedRepayAgent`) + 20-invariant Foundry test suite (`21/21` passing)
 - Live Base Sepolia deployment, liquidity seeding, E2E smoke test, and Sourcify verification
 - Wallet-signed `MergedTestnetFaucet` (`10,000 mUSDC`, `50 mAAPL`, `50 mNVDA`)
-- TypeScript B20 discovery, Chainlink oracle service, Solidity-parity BigInt risk engine, and chunked event indexer (`13/13` tests passing)
-- Full Next.js 15 web app (9 routes), custom Stock Ninja brand suite, kinetic typography, shimmer skeleton reveals, and per-route OpenGraph/Twitter previews
+- Live Coinbase Tokenized Stocks API directory (`/api/b20-directory`), Base Builder Codes (`bc_gc42f3o2`), and ERC-8056 `balanceOfUI` adapter support (`19/19` Vitest tests passing)
+- Full Next.js 15 web app (10 routes), custom Stock Ninja brand suite, kinetic typography, shimmer skeleton reveals, and per-route OpenGraph/Twitter previews
+- Live Railway production deployment (`merged-web` + 24/7 `merged-repay-keeper` worker)
 
 ### In Progress
 
-- Public web hosting deployment and demo video walkthrough
+- Demo video walkthrough & final hackathon submission form
 
 ### Planned
 
@@ -347,6 +352,7 @@ Released under the [MIT License](LICENSE).
 
 ## Contact & Links
 
+- **Live App:** [https://merged-web-production-84af5b79.up.railway.app](https://merged-web-production-84af5b79.up.railway.app)
 - **GitHub:** [github.com/OpeyemiMoses/merged](https://github.com/OpeyemiMoses/merged)
 - **Onchain Registry (BaseScan):** [0x1c04...1aBb](https://sepolia.basescan.org/address/0x1c04AB593c40A8c4d9713402b8CF2b9045931aBb)
 - **Architecture Docs:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md) | [docs/SECURITY_AND_RULES.md](docs/SECURITY_AND_RULES.md) | [docs/BRAND.md](docs/BRAND.md) | [docs/UI_ARCHITECTURE.md](docs/UI_ARCHITECTURE.md)

@@ -3,12 +3,20 @@ import { createPublicClient, http } from "viem";
 
 export type MergedPublicClient = ReturnType<typeof createBaseSepoliaPublicClient>;
 
-export const SUPPORTED_CHAIN = baseSepolia;
 export const BASE_SEPOLIA_CHAIN_ID = 84532;
 export const BASE_MAINNET_CHAIN_ID = 8453;
 
 export const DEFAULT_BASE_SEPOLIA_RPC_URL = "https://base-sepolia-rpc.publicnode.com";
 export const BASE_SEPOLIA_EXPLORER_URL = "https://sepolia.basescan.org";
+
+export const SUPPORTED_CHAIN = {
+  ...baseSepolia,
+  rpcUrls: {
+    default: {
+      http: [DEFAULT_BASE_SEPOLIA_RPC_URL],
+    },
+  },
+} as const;
 
 /**
  * Hard safety boundary matching blueprint Section 0 & Section 16:
